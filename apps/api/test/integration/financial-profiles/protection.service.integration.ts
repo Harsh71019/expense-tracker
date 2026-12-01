@@ -47,7 +47,15 @@ describe("ProtectionService", () => {
       new AuditRepository(testDb.db),
       new IdempotencyPostgresService(testDb.db, new IdempotencyPostgresRepository(testDb.db))
     );
-    for (const userId of ["user-a", "user-b", "user-concurrent", "user-future", "user-audit"]) {
+    for (const userId of [
+      "user-a",
+      "user-b",
+      "user-concurrent",
+      "user-future",
+      "user-audit",
+      "user-latest",
+      "user-latest-empty"
+    ]) {
       await insertTestUser(testDb.db, userId);
     }
   }, 60_000);
@@ -190,6 +198,44 @@ describe("ProtectionService", () => {
     expect(state.limitations).toContain(
       "A future-dated protection snapshot exists and is not reflected above."
     );
+  });
+
+  it("exposes the newest snapshot as latest, even past the first upcoming one", async () => {
+    await service.upsertProtection(
+      "user-latest",
+      input({ effectiveFrom: new Date("2026-01-01T00:00:00.000Z"), termCoverStatus: "none" }),
+      key("aaaa0001")
+    );
+    await service.upsertProtection(
+      "user-latest",
+      input({ effectiveFrom: new Date("2027-01-01T00:00:00.000Z"), termCoverStatus: "not_sure" }),
+      key("aaaa0002")
+    );
+    await service.upsertProtection(
+      "user-latest",
+      input({
+        effectiveFrom: new Date("2027-02-01T00:00:00.000Z"),
+        healthCoverStatus: "both",
+        independentHealthBaseCoverMinor: 5_00_000_00,
+        independentHealthSuperTopUpMinor: 20_00_000_00,
+        employerHealthCoverMinor: 3_00_000_00
+      }),
+      key("aaaa0003")
+    );
+
+    const state = await service.getState("user-latest", ASOF);
+
+    expect(state.currentSnapshot?.termCoverStatus).toBe("none");
+    expect(state.upcomingSnapshot?.termCoverStatus).toBe("not_sure");
+    expect(state.latestSnapshot?.healthCoverStatus).toBe("both");
+    expect(state.latestSnapshot?.independentHealthSuperTopUpMinor).toBe(20_00_000_00);
+    expect(state.latestSnapshot?.employerHealthCoverMinor).toBe(3_00_000_00);
+  });
+
+  it("reports no latest snapshot before any answers exist", async () => {
+    const state = await service.getState("user-latest-empty", ASOF);
+
+    expect(state.latestSnapshot).toBeNull();
   });
 
   it("rejects a second snapshot on the same effective date instead of overwriting history", async () => {

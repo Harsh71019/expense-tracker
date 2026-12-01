@@ -141,16 +141,18 @@ export function deriveProtectionState(
   input: Readonly<{
     snapshot: ProtectionSnapshot | null;
     upcomingSnapshot: ProtectionSnapshot | null;
+    latestSnapshot: ProtectionSnapshot | null;
     asOf: Date;
   }>
 ): ProtectionState {
-  const { snapshot, upcomingSnapshot, asOf } = input;
+  const { snapshot, upcomingSnapshot, latestSnapshot, asOf } = input;
 
   if (snapshot === null) {
     return ProtectionStateSchema.parse({
       configured: false,
       currentSnapshot: null,
       upcomingSnapshot,
+      latestSnapshot,
       asOf,
       dataQuality: "unavailable",
       termCover: NOT_CONFIGURED,
@@ -195,6 +197,7 @@ export function deriveProtectionState(
     configured: true,
     currentSnapshot: snapshot,
     upcomingSnapshot,
+    latestSnapshot,
     asOf,
     dataQuality: deriveDataQuality(termCover, healthCover),
     termCover,

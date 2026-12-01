@@ -1,6 +1,12 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Asset, DeclaredDebt, DeclaredDebtPage, ProtectionState } from "@treasury-ops/shared";
+import type {
+  Asset,
+  DeclaredDebt,
+  DeclaredDebtPage,
+  ProtectionSnapshot,
+  ProtectionState
+} from "@treasury-ops/shared";
 import type { Mock } from "vitest";
 import { describe, expect, it, vi } from "vitest";
 
@@ -67,6 +73,7 @@ const NOT_CONFIGURED: ProtectionState = {
   configured: false,
   currentSnapshot: null,
   upcomingSnapshot: null,
+  latestSnapshot: null,
   asOf: new Date("2026-08-16T00:00:00.000Z"),
   dataQuality: "unavailable",
   termCover: {
@@ -148,6 +155,66 @@ function renderPanel() {
     />
   );
 }
+
+const CURRENT_SNAPSHOT: ProtectionSnapshot = {
+  id: "44444444-4444-4444-8444-444444444444",
+  userId: "user-a",
+  effectiveFrom: new Date("2026-08-01T00:00:00.000Z"),
+  termCoverStatus: "none",
+  independentTermCoverMinor: null,
+  employerTermCoverMinor: null,
+  independentTermExpiresOn: null,
+  termNotApplicableReason: null,
+  healthCoverStatus: "independent",
+  independentHealthBaseCoverMinor: 5_00_000_00,
+  independentHealthSuperTopUpMinor: null,
+  employerHealthCoverMinor: null,
+  independentHealthExpiresOn: null,
+  dependantCount: 0,
+  createdAt: new Date("2026-08-01T00:00:00.000Z")
+};
+
+const LATEST_SNAPSHOT: ProtectionSnapshot = {
+  ...CURRENT_SNAPSHOT,
+  id: "55555555-5555-4555-8555-555555555555",
+  effectiveFrom: new Date("2026-12-03T18:30:00.000Z"),
+  healthCoverStatus: "both",
+  independentHealthSuperTopUpMinor: 20_00_000_00,
+  employerHealthCoverMinor: 3_00_000_00,
+  createdAt: new Date("2026-12-01T00:00:00.000Z")
+};
+
+describe("ProtectionDebtPanel form prefill", () => {
+  it("prefills the form from the newest answers, including future-dated ones", () => {
+    reset();
+    mocks.protection.current = {
+      ...NOT_CONFIGURED,
+      configured: true,
+      currentSnapshot: CURRENT_SNAPSHOT,
+      upcomingSnapshot: LATEST_SNAPSHOT,
+      latestSnapshot: LATEST_SNAPSHOT
+    };
+    renderPanel();
+
+    expect(screen.getByLabelText(/Super top-up cover/)).toHaveValue("₹20,00,000.00");
+    expect(screen.getByLabelText(/Employer health cover/)).toHaveValue("₹3,00,000.00");
+    expect(screen.getByText(/Prefilled from your answers effective/)).toBeVisible();
+  });
+
+  it("prefills from the current answers when nothing newer exists", () => {
+    reset();
+    mocks.protection.current = {
+      ...NOT_CONFIGURED,
+      configured: true,
+      currentSnapshot: CURRENT_SNAPSHOT,
+      latestSnapshot: CURRENT_SNAPSHOT
+    };
+    renderPanel();
+
+    expect(screen.getByLabelText(/Your own base cover/)).toHaveValue("₹5,00,000.00");
+    expect(screen.queryByText(/Prefilled from your answers effective/)).toBeNull();
+  });
+});
 
 describe("ProtectionDebtPanel composition", () => {
   it("renders the server-loaded protection and debt data", () => {

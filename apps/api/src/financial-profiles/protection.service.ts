@@ -42,11 +42,12 @@ export class ProtectionService {
   ) {}
 
   async getState(userId: string, asOf: Date = new Date()): Promise<ProtectionState> {
-    const [snapshot, upcomingSnapshot] = await Promise.all([
+    const [snapshot, upcomingSnapshot, latestSnapshot] = await Promise.all([
       this.protection.findEffectiveSnapshot(userId, asOf),
-      this.protection.findUpcomingSnapshot(userId, asOf)
+      this.protection.findUpcomingSnapshot(userId, asOf),
+      this.protection.findLatestSnapshot(userId)
     ]);
-    return deriveProtectionState({ snapshot, upcomingSnapshot, asOf });
+    return deriveProtectionState({ snapshot, upcomingSnapshot, latestSnapshot, asOf });
   }
 
   /**

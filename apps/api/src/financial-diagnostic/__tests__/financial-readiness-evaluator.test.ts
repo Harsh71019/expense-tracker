@@ -36,6 +36,7 @@ function createFixture(overrides: Partial<ReadinessEvaluatorInput> = {}): Readin
     configured: false,
     currentSnapshot: null,
     upcomingSnapshot: null,
+    latestSnapshot: null,
     asOf: ASOF,
     dataQuality: "unavailable",
     termCover: {
@@ -391,6 +392,7 @@ describe("evaluateFinancialReadiness pure evaluator", () => {
           createdAt: ASOF
         },
         upcomingSnapshot: null,
+        latestSnapshot: null,
         asOf: ASOF,
         dataQuality: "complete",
         termCover: {
@@ -580,6 +582,7 @@ describe("evaluateFinancialReadiness pure evaluator", () => {
           createdAt: ASOF
         },
         upcomingSnapshot: null,
+        latestSnapshot: null,
         asOf: ASOF,
         dataQuality: "complete",
         termCover: {

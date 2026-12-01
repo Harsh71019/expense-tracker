@@ -95,6 +95,7 @@ describe("FinancialDiagnosticService", () => {
       configured: false,
       currentSnapshot: null,
       upcomingSnapshot: null,
+      latestSnapshot: null,
       asOf: ASOF,
       dataQuality: "unavailable",
       termCover: {
@@ -370,6 +371,7 @@ describe("FinancialDiagnosticService", () => {
           configured: false,
           currentSnapshot: null,
           upcomingSnapshot: null,
+          latestSnapshot: null,
           asOf: ASOF,
           dataQuality: "unavailable",
           termCover: {

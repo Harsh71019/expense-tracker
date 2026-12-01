@@ -1,8 +1,9 @@
 import { getSessionCookie } from "better-auth/cookies";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
 
 vi.mock("better-auth/cookies", () => ({ getSessionCookie: vi.fn() }));
 
@@ -53,4 +54,15 @@ describe("proxy", () => {
       expect(mockedGetSessionCookie).not.toHaveBeenCalled();
     }
   );
+
+  it.each(["/icon.svg", "/apple-icon.png", "/favicon.ico"])(
+    "serves the site icon %s without running the auth check",
+    (path) => {
+      expect(unstable_doesMiddlewareMatch({ config, url: path })).toBe(false);
+    }
+  );
+
+  it("still runs the auth check on app pages", () => {
+    expect(unstable_doesMiddlewareMatch({ config, url: "/transactions" })).toBe(true);
+  });
 });

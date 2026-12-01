@@ -41,7 +41,7 @@ export function proxy(request: NextRequest): NextResponse {
 
 export const config = {
   matcher: [
-    "/((?!login|register|api|images|_next/static|_next/image|favicon.ico).*)",
+    "/((?!login|register|api|images|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png).*)",
     "/login",
     "/register"
   ]

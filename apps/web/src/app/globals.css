@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+}
+
 @theme {
   --color-surface: #f6f7fb;
   --color-surface-muted: #edf0f7;
@@ -31,9 +36,6 @@
   --color-chart-5: #d97706;
   --color-chart-6: #0284c7;
   --color-chart-7: #db2777;
-
-  --font-sans: var(--font-bricolage), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 
   /* Micro label size — the codebase's de facto smallest text step (uppercase mono
      labels, stat-card captions, badges) collapsed into one token. */

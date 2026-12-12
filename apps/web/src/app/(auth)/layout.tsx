@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { IndianRupee } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Aurora, GradientText, SpotlightCard } from "@/components/bits";
@@ -44,8 +45,8 @@ export default async function AuthLayout({
             className="p-6 sm:p-8"
           >
             <div className="mb-8 flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line-strong bg-surface-elevated font-mono text-xl font-bold text-accent shadow-glow">
-                ₹
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line-strong bg-surface-elevated text-accent shadow-glow">
+                <IndianRupee className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
               </span>
               <div>
                 <GradientText className="text-lg font-bold tracking-[0.14em] uppercase">

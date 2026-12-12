@@ -51,14 +51,14 @@ export function LineSidebar({
     <nav
       aria-label={ariaLabel}
       onPointerLeave={() => setHoveredKey(null)}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-3.5"
     >
       {groups.map((group) => (
-        <div key={group.id} className="flex flex-col gap-1">
+        <div key={group.id} className="flex flex-col gap-0.5">
           {compact ? (
             <div className="mx-auto my-1 h-px w-6 bg-line" aria-hidden="true" />
           ) : (
-            <p className="mb-1 flex items-center gap-2 px-3 font-mono text-2xs font-semibold tracking-[0.16em] text-foreground-muted/80 uppercase">
+            <p className="mb-1 flex items-center gap-2 px-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-foreground-muted/70 uppercase">
               <span
                 className="h-1.5 w-1.5 rounded-full"
                 style={{ backgroundColor: group.accent }}
@@ -84,8 +84,8 @@ export function LineSidebar({
                 aria-current={active ? "page" : undefined}
                 onPointerEnter={() => setHoveredKey(item.href)}
                 className={[
-                  "group relative z-0 flex items-center rounded-2xl text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-                  compact ? "mx-auto h-10 w-10 justify-center" : "gap-2.5 px-3 py-2",
+                  "group relative z-0 flex items-center rounded-xl text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  compact ? "mx-auto h-9 w-9 justify-center" : "gap-2.5 px-2.5 py-1.5",
                   active
                     ? "font-semibold text-foreground"
                     : "text-foreground-muted hover:text-foreground"
@@ -114,7 +114,7 @@ export function LineSidebar({
                         ? { duration: 0 }
                         : { type: "spring", stiffness: 420, damping: 34, mass: 0.8 }
                     }
-                    className="absolute inset-0 -z-10 rounded-2xl border border-line-strong bg-surface-elevated/90 shadow-sm"
+                    className="absolute inset-0 -z-10 rounded-xl border border-line-strong bg-surface-elevated/90 shadow-sm"
                     style={{
                       boxShadow: `0 0 22px color-mix(in srgb, ${group.accent} 22%, transparent)`
                     }}

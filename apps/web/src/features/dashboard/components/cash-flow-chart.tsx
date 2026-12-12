@@ -1,6 +1,6 @@
 "use client";
 
-import { formatSignedCompactMinor, type CashflowBucket } from "@treasury-ops/shared";
+import { type CashflowBucket } from "@treasury-ops/shared";
 import { useId } from "react";
 import type { ReactNode } from "react";
 import {
@@ -13,16 +13,10 @@ import {
   YAxis
 } from "recharts";
 
-import { ChartTooltip } from "@/components/charts";
+import { ChartTooltip, formatChartAxisMinor } from "@/components/charts";
 import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 type CashFlowChartProps = Readonly<{ buckets: readonly CashflowBucket[] }>;
-
-function formatYAxisTick(value: number, privacyMode: boolean): string {
-  if (privacyMode) return "•••";
-  if (value === 0) return "₹0";
-  return formatSignedCompactMinor(Math.round(value));
-}
 
 export function CashFlowChart({ buckets }: CashFlowChartProps): ReactNode {
   const { privacyMode } = usePrivacy();
@@ -52,7 +46,7 @@ export function CashFlowChart({ buckets }: CashFlowChartProps): ReactNode {
         height="100%"
         initialDimension={{ width: 640, height: 248 }}
       >
-        <AreaChart data={data} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 10, right: 20, left: 4, bottom: 0 }}>
           <defs>
             <linearGradient id={incomeGradId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--color-income)" stopOpacity={0.32} />
@@ -78,8 +72,8 @@ export function CashFlowChart({ buckets }: CashFlowChartProps): ReactNode {
           <YAxis
             axisLine={false}
             tickLine={false}
-            width={56}
-            tickFormatter={(v: number) => formatYAxisTick(v, privacyMode)}
+            width={68}
+            tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
             tick={{
               fill: "var(--color-foreground-muted)",
               fontSize: 11,

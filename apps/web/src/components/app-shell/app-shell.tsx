@@ -14,6 +14,7 @@ import {
   FolderKanban,
   HandCoins,
   Inbox,
+  IndianRupee,
   Landmark,
   Layers,
   PiggyBank,
@@ -156,183 +157,185 @@ export function AppShell({ email, theme, children }: AppShellProps): ReactNode {
   const PrivacyIcon = privacyMode ? EyeOff : Eye;
 
   return (
-    <div className="relative isolate min-h-dvh overflow-x-clip md:flex">
+    <div className="relative isolate min-h-dvh overflow-x-clip">
       {/* Ambient WebGL2 Aurora sky backdrop recolored per active hub */}
       <div
-        className={`pointer-events-none fixed inset-x-0 top-0 -z-10 h-[70vh] transition-opacity duration-500 ${
-          isLight ? "opacity-45" : "opacity-65"
+        className={`pointer-events-none fixed inset-x-0 top-0 -z-10 h-[44vh] transition-opacity duration-500 ${
+          isLight ? "opacity-25" : "opacity-30"
         }`}
         aria-hidden="true"
       >
         <Aurora
           key={`${hub.id}-${isLight ? "light" : "dark"}`}
           colorStops={hub.aurora}
-          amplitude={0.95}
-          blend={0.62}
-          speed={0.48}
+          amplitude={0.85}
+          blend={0.68}
+          speed={0.42}
           lightMode={isLight}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--color-surface) 48%, transparent) 55%, var(--color-surface) 100%)"
+              "linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--color-surface) 58%, transparent) 52%, var(--color-surface) 92%)"
           }}
         />
       </div>
 
-      {/* Floating translucent React Bits Line Sidebar (desktop) */}
-      <aside
-        className={`glass-card hidden shrink-0 flex-col rounded-3xl shadow-2xl transition-[width] duration-300 ease-out motion-reduce:transition-none md:sticky md:top-5 md:my-5 md:ml-5 md:flex md:self-start md:max-h-[calc(100dvh-2.5rem)] ${
-          compact ? "w-[76px] p-3" : "w-64 p-4"
-        }`}
-      >
-        {/* Brand + Collapse */}
-        <div
-          className={`flex items-center gap-2.5 ${compact ? "flex-col" : "justify-between px-1"}`}
+      <div className="min-h-dvh w-full md:flex">
+        {/* Floating translucent React Bits Line Sidebar (desktop) */}
+        <aside
+          className={`glass-card hidden shrink-0 flex-col rounded-3xl shadow-2xl transition-[width] duration-300 ease-out motion-reduce:transition-none md:sticky md:top-4 md:my-4 md:ml-4 md:flex md:h-[calc(100dvh-2rem)] md:self-start ${
+            compact ? "w-[72px] p-2.5" : "w-[260px] p-3.5"
+          }`}
         >
-          <Link
-            href="/"
-            className="inline-flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          {/* Brand + Collapse */}
+          <div
+            className={`flex items-center gap-2 ${compact ? "flex-col" : "justify-between px-1"}`}
           >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-line-strong bg-surface-elevated font-mono text-sm font-bold text-accent shadow-sm">
-              ₹
-            </span>
-            {compact ? null : (
-              <GradientText className="truncate text-sm font-semibold tracking-[0.18em] uppercase">
-                treasury.ops
-              </GradientText>
-            )}
-          </Link>
+            <Link
+              href="/"
+              className="inline-flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-line-strong bg-surface-elevated text-accent shadow-sm">
+                <IndianRupee className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+              </span>
+              {compact ? null : (
+                <GradientText className="whitespace-nowrap text-[13px] font-semibold tracking-[0.08em] uppercase">
+                  treasury.ops
+                </GradientText>
+              )}
+            </Link>
 
-          <button
-            type="button"
-            onClick={toggleCompact}
-            aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
-            title={compact ? "Expand sidebar" : "Collapse sidebar"}
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <ChevronLeft
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${compact ? "rotate-180" : ""}`}
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-
-        {/* Quick Add + Search */}
-        <div className={`mt-4 flex gap-2 ${compact ? "flex-col items-center" : ""}`}>
-          <button
-            type="button"
-            onClick={() => setShowCreateSheet(true)}
-            title="Add transaction"
-            aria-label="Add transaction"
-            className={`inline-flex items-center justify-center gap-1.5 rounded-2xl bg-accent font-semibold text-accent-foreground shadow-glow transition-transform duration-150 hover:bg-accent-strong active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              compact ? "h-10 w-10" : "h-10 flex-1 px-3 text-xs"
-            }`}
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            {compact ? null : <span>Add transaction</span>}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowCommandPalette(true)}
-            aria-label="Open command palette"
-            title="Search or jump (⌘K)"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-line bg-surface-muted/50 text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <Search className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Scrollable Line Sidebar navigation */}
-        <div className="custom-scrollbar mt-4 min-h-0 flex-1 overflow-y-auto pr-0.5">
-          <LineSidebar groups={SIDEBAR_GROUPS} activeHref={pathname} compact={compact} />
-        </div>
-
-        {/* Footer controls */}
-        <div className="mt-4 flex flex-col gap-2 border-t border-line pt-3">
-          <div className={`flex items-center gap-2 ${compact ? "flex-col" : ""}`}>
-            <ThemeToggle current={theme} compact={compact} />
             <button
               type="button"
-              onClick={togglePrivacyMode}
-              aria-label={privacyMode ? "Show amounts" : "Hide amounts"}
-              aria-pressed={privacyMode}
-              title={privacyMode ? "Show amounts (⌘P)" : "Hide amounts (⌘P)"}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-muted/45 text-xs font-medium text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                compact ? "h-10 w-10" : "h-10 px-3"
-              }`}
+              onClick={toggleCompact}
+              aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+              title={compact ? "Expand sidebar" : "Collapse sidebar"}
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line bg-surface-muted/60 text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <PrivacyIcon className="h-4 w-4" aria-hidden="true" />
-              {compact ? null : <span>{privacyMode ? "Hidden" : "Visible"}</span>}
+              <ChevronLeft
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${compact ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
             </button>
           </div>
 
-          <Link
-            href="/settings"
-            title={email}
-            className={`flex items-center gap-2 rounded-xl border border-line bg-surface-muted/35 text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground ${
-              compact ? "mx-auto h-9 w-9 justify-center" : "px-3 py-2"
-            }`}
-          >
-            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent/15 font-mono text-[10px] font-bold text-accent">
-              {(email.split("@")[0] ?? "?").slice(0, 1).toUpperCase()}
-            </span>
-            {compact ? null : <span className="truncate font-mono text-2xs">{email}</span>}
-          </Link>
-        </div>
-      </aside>
+          {/* Quick Add + Search */}
+          <div className={`mt-4 flex gap-2 ${compact ? "flex-col items-center" : ""}`}>
+            <button
+              type="button"
+              onClick={() => setShowCreateSheet(true)}
+              title="Add transaction"
+              aria-label="Add transaction"
+              className={`inline-flex items-center justify-center gap-1.5 rounded-2xl bg-accent font-semibold text-accent-foreground shadow-glow transition-transform duration-150 hover:bg-accent-strong active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                compact ? "h-10 w-10" : "h-10 flex-1 px-3 text-xs"
+              }`}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {compact ? null : <span>Add transaction</span>}
+            </button>
 
-      {/* Content Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Compact mobile top bar */}
-        <header className="flex items-center justify-between gap-2 px-4 pt-4 md:hidden">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <span className="grid h-7 w-7 place-items-center rounded-xl border border-line-strong bg-surface-elevated font-mono text-xs font-bold text-accent">
-              ₹
-            </span>
-            <GradientText className="text-xs font-semibold tracking-[0.18em] uppercase">
-              treasury.ops
-            </GradientText>
-          </Link>
-
-          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setShowCommandPalette(true)}
               aria-label="Open command palette"
-              className="glass-card grid h-9 w-9 place-items-center rounded-full text-foreground-muted"
+              title="Search or jump (⌘K)"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-line bg-surface-muted/50 text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={togglePrivacyMode}
-              aria-label={privacyMode ? "Show amounts" : "Hide amounts"}
-              className="glass-card grid h-9 w-9 place-items-center rounded-full text-foreground-muted"
-            >
-              <PrivacyIcon className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <ThemeToggle current={theme} compact />
-            <button
-              type="button"
-              onClick={() => setShowCreateSheet(true)}
-              aria-label="Add transaction"
-              className="grid h-9 w-9 place-items-center rounded-full bg-accent text-accent-foreground shadow-glow"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-            </button>
           </div>
-        </header>
 
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="app-main-mobile-padding mx-auto w-full max-w-6xl flex-1 px-4 pt-5 sm:px-6 lg:px-8 outline-none"
-        >
-          {children}
-        </main>
+          {/* Scrollable Line Sidebar navigation */}
+          <div className="custom-scrollbar -mx-1 mt-4 min-h-0 flex-1 overflow-y-auto px-1">
+            <LineSidebar groups={SIDEBAR_GROUPS} activeHref={pathname} compact={compact} />
+          </div>
+
+          {/* Footer controls */}
+          <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
+            <div className={`flex items-center gap-2 ${compact ? "flex-col" : ""}`}>
+              <ThemeToggle current={theme} compact={compact} />
+              <button
+                type="button"
+                onClick={togglePrivacyMode}
+                aria-label={privacyMode ? "Show amounts" : "Hide amounts"}
+                aria-pressed={privacyMode}
+                title={privacyMode ? "Show amounts (⌘P)" : "Hide amounts (⌘P)"}
+                className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-surface-muted/45 text-xs font-medium text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  compact ? "h-11 w-11" : "h-10 min-w-0 flex-1 px-3"
+                }`}
+              >
+                <PrivacyIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {compact ? null : <span>{privacyMode ? "Hidden" : "Visible"}</span>}
+              </button>
+            </div>
+
+            <Link
+              href="/settings"
+              title={email}
+              className={`flex items-center gap-2 rounded-xl border border-line bg-surface-muted/35 text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground ${
+                compact ? "mx-auto h-9 w-9 justify-center" : "px-3 py-2"
+              }`}
+            >
+              <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent/15 font-mono text-[10px] font-bold text-accent">
+                {(email.split("@")[0] ?? "?").slice(0, 1).toUpperCase()}
+              </span>
+              {compact ? null : <span className="truncate font-mono text-2xs">{email}</span>}
+            </Link>
+          </div>
+        </aside>
+
+        {/* Content Column */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Compact mobile top bar */}
+          <header className="flex items-center justify-between gap-2 px-4 pt-4 md:hidden">
+            <Link href="/" className="inline-flex items-center gap-2">
+              <span className="grid h-7 w-7 place-items-center rounded-xl border border-line-strong bg-surface-elevated text-accent">
+                <IndianRupee className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
+              </span>
+              <GradientText className="text-xs font-semibold tracking-[0.18em] uppercase">
+                treasury.ops
+              </GradientText>
+            </Link>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowCommandPalette(true)}
+                aria-label="Open command palette"
+                className="glass-card grid h-9 w-9 place-items-center rounded-full text-foreground-muted"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={togglePrivacyMode}
+                aria-label={privacyMode ? "Show amounts" : "Hide amounts"}
+                className="glass-card grid h-9 w-9 place-items-center rounded-full text-foreground-muted"
+              >
+                <PrivacyIcon className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <ThemeToggle current={theme} compact />
+              <button
+                type="button"
+                onClick={() => setShowCreateSheet(true)}
+                aria-label="Add transaction"
+                className="grid h-9 w-9 place-items-center rounded-full bg-accent text-accent-foreground shadow-glow"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </header>
+
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="app-main-mobile-padding w-full flex-1 px-4 pt-5 sm:px-6 lg:px-8 xl:px-10 outline-none"
+          >
+            {children}
+          </main>
+        </div>
       </div>
 
       <MobileBottomNav />

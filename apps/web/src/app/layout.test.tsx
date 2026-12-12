@@ -15,8 +15,8 @@ const mocks = vi.hoisted(
 );
 
 vi.mock("next/font/google", () => ({
-  Geist_Mono: () => ({ variable: "font-mono" }),
-  Bricolage_Grotesque: () => ({ variable: "font-sans" })
+  Inter: () => ({ variable: "font-sans" }),
+  JetBrains_Mono: () => ({ variable: "font-mono" })
 }));
 
 vi.mock("../lib/theme-server", () => ({ getStoredTheme: async () => mocks.theme }));

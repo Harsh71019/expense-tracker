@@ -1,6 +1,6 @@
 "use client";
 
-import { formatSignedCompactMinor, type WeeklySpendingBucket } from "@treasury-ops/shared";
+import { type WeeklySpendingBucket } from "@treasury-ops/shared";
 import { useId } from "react";
 import type { ReactNode } from "react";
 import {
@@ -13,7 +13,7 @@ import {
   YAxis
 } from "recharts";
 
-import { ChartTooltip } from "@/components/charts";
+import { ChartTooltip, formatChartAxisMinor } from "@/components/charts";
 
 const dayFormatter = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -23,12 +23,6 @@ const dayFormatter = new Intl.DateTimeFormat("en-IN", {
 
 function bucketLabel(bucket: WeeklySpendingBucket): string {
   return `${dayFormatter.format(bucket.startAt)}–${dayFormatter.format(bucket.endAt)}`;
-}
-
-function formatAxisTick(value: number, privacyMode: boolean): string {
-  if (privacyMode) return "•••";
-  if (value === 0) return "₹0";
-  return formatSignedCompactMinor(Math.round(value));
 }
 
 export function WeeklySpendingChart({
@@ -60,7 +54,7 @@ export function WeeklySpendingChart({
         height="100%"
         initialDimension={{ width: 640, height: 192 }}
       >
-        <AreaChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 10, right: 20, left: 4, bottom: 0 }}>
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--color-expense)" stopOpacity={0.32} />
@@ -82,8 +76,8 @@ export function WeeklySpendingChart({
           <YAxis
             axisLine={false}
             tickLine={false}
-            width={52}
-            tickFormatter={(v: number) => formatAxisTick(v, privacyMode)}
+            width={68}
+            tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
             tick={{
               fill: "var(--color-foreground-muted)",
               fontSize: 11,

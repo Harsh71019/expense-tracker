@@ -1,3 +1,4 @@
+export { formatChartAxisMinor } from "./axis-format";
 export { ChartCard } from "./chart-card";
 export type { ChartCardProps } from "./chart-card";
 export { ChartTooltip } from "./chart-tooltip";

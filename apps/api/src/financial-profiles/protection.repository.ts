@@ -69,6 +69,18 @@ export class ProtectionRepository {
     return row === undefined ? null : ProtectionSnapshotSchema.parse(row);
   }
 
+  /** Newest snapshot by effective date regardless of `asOf`, tie-broken by descending id. */
+  async findLatestSnapshot(userId: string, tx?: DbTx): Promise<ProtectionSnapshot | null> {
+    const executor = tx ?? this.db;
+    const [row] = await executor
+      .select()
+      .from(protectionSnapshots)
+      .where(eq(protectionSnapshots.userId, userId))
+      .orderBy(desc(protectionSnapshots.effectiveFrom), desc(protectionSnapshots.id))
+      .limit(1);
+    return row === undefined ? null : ProtectionSnapshotSchema.parse(row);
+  }
+
   /** Earliest snapshot that has not taken effect yet, if any. */
   async findUpcomingSnapshot(
     userId: string,

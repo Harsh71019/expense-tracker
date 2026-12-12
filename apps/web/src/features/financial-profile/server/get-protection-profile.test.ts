@@ -7,6 +7,7 @@ const NOT_CONFIGURED = {
   configured: false,
   currentSnapshot: null,
   upcomingSnapshot: null,
+  latestSnapshot: null,
   asOf: "2026-08-16T00:00:00.000Z",
   dataQuality: "unavailable",
   termCover: {

@@ -261,6 +261,12 @@ export const ProtectionStateSchema = z.object({
   configured: z.boolean(),
   currentSnapshot: ProtectionSnapshotSchema.nullable(),
   upcomingSnapshot: ProtectionSnapshotSchema.nullable(),
+  /**
+   * The newest snapshot by effective date, future-dated ones included. The
+   * form prefills from this so a saved-but-not-yet-effective answer is what
+   * the user edits next, rather than silently reverting to today's answer.
+   */
+  latestSnapshot: ProtectionSnapshotSchema.nullable(),
   asOf: z.coerce.date(),
   dataQuality: ProtectionDataQualitySchema,
   termCover: ProtectionCoverageSummarySchema,

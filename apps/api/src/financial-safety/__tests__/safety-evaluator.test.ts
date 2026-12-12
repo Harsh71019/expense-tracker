@@ -126,6 +126,7 @@ function protection(overrides: Partial<ProtectionState> = {}): ProtectionState {
     configured: true,
     currentSnapshot: baseSnapshot(),
     upcomingSnapshot: null,
+    latestSnapshot: null,
     asOf: ASOF,
     dataQuality: "complete",
     termCover: {

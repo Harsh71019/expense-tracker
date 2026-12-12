@@ -5131,6 +5131,106 @@
               "createdAt"
             ]
           },
+          "latestSnapshot": {
+            "type": ["object", "null"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "userId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "effectiveFrom": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "termCoverStatus": {
+                "type": "string",
+                "enum": [
+                  "independent",
+                  "employer_only",
+                  "both",
+                  "none",
+                  "not_sure",
+                  "not_applicable"
+                ]
+              },
+              "independentTermCoverMinor": {
+                "type": ["integer", "null"],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "employerTermCoverMinor": {
+                "type": ["integer", "null"],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "independentTermExpiresOn": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "termNotApplicableReason": {
+                "type": ["string", "null"],
+                "enum": [
+                  "no_financial_dependants",
+                  "covered_by_existing_family_arrangement",
+                  "other_personal_reason",
+                  null
+                ]
+              },
+              "healthCoverStatus": {
+                "type": "string",
+                "enum": ["independent", "employer_only", "both", "none", "not_sure"]
+              },
+              "independentHealthBaseCoverMinor": {
+                "type": ["integer", "null"],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "independentHealthSuperTopUpMinor": {
+                "type": ["integer", "null"],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "employerHealthCoverMinor": {
+                "type": ["integer", "null"],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "independentHealthExpiresOn": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "dependantCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "createdAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "id",
+              "userId",
+              "effectiveFrom",
+              "termCoverStatus",
+              "independentTermCoverMinor",
+              "employerTermCoverMinor",
+              "independentTermExpiresOn",
+              "termNotApplicableReason",
+              "healthCoverStatus",
+              "independentHealthBaseCoverMinor",
+              "independentHealthSuperTopUpMinor",
+              "employerHealthCoverMinor",
+              "independentHealthExpiresOn",
+              "dependantCount",
+              "createdAt"
+            ]
+          },
           "asOf": {
             "type": ["string", "null"],
             "format": "date-time"
@@ -5230,6 +5330,7 @@
           "configured",
           "currentSnapshot",
           "upcomingSnapshot",
+          "latestSnapshot",
           "asOf",
           "dataQuality",
           "termCover",
@@ -28410,7 +28511,7 @@
                   "disposalDate": {
                     "type": ["string", "null"],
                     "format": "date-time",
-                    "default": "2026-11-07T05:32:44.769Z"
+                    "default": "2026-12-01T10:03:47.444Z"
                   },
                   "quoteOverrideMicroRupeesPerUnit": {
                     "type": "integer",

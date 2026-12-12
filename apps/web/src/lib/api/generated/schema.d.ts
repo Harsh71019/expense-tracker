@@ -10734,6 +10734,36 @@ export interface components {
         /** Format: date-time */
         createdAt: string | null;
       } | null;
+      latestSnapshot: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: date-time */
+        effectiveFrom: string | null;
+        /** @enum {string} */
+        termCoverStatus:
+          "independent" | "employer_only" | "both" | "none" | "not_sure" | "not_applicable";
+        independentTermCoverMinor: number | null;
+        employerTermCoverMinor: number | null;
+        /** Format: date-time */
+        independentTermExpiresOn: string | null;
+        /** @enum {string|null} */
+        termNotApplicableReason:
+          | "no_financial_dependants"
+          | "covered_by_existing_family_arrangement"
+          | "other_personal_reason"
+          | null;
+        /** @enum {string} */
+        healthCoverStatus: "independent" | "employer_only" | "both" | "none" | "not_sure";
+        independentHealthBaseCoverMinor: number | null;
+        independentHealthSuperTopUpMinor: number | null;
+        employerHealthCoverMinor: number | null;
+        /** Format: date-time */
+        independentHealthExpiresOn: string | null;
+        dependantCount: number;
+        /** Format: date-time */
+        createdAt: string | null;
+      } | null;
       /** Format: date-time */
       asOf: string | null;
       /** @enum {string} */
@@ -16358,7 +16388,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-11-07T05:32:44.769Z
+           * @default 2026-12-01T10:03:47.444Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

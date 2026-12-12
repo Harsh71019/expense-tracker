@@ -45,6 +45,7 @@ function state(overrides: Partial<ProtectionState> = {}): ProtectionState {
     configured: true,
     currentSnapshot: snapshot(),
     upcomingSnapshot: null,
+    latestSnapshot: null,
     asOf: new Date("2026-08-16T00:00:00.000Z"),
     dataQuality: "complete",
     termCover: cover(),

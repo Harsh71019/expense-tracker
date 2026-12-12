@@ -34,13 +34,19 @@ function stateOf(overrides: Partial<ProtectionSnapshot> = {}, asOf: Date = ASOF)
   return deriveProtectionState({
     snapshot: snapshot(overrides),
     upcomingSnapshot: null,
+    latestSnapshot: null,
     asOf
   });
 }
 
 describe("deriveProtectionState — not configured", () => {
   it("reports an explicit unknown state rather than a safe default", () => {
-    const state = deriveProtectionState({ snapshot: null, upcomingSnapshot: null, asOf: ASOF });
+    const state = deriveProtectionState({
+      snapshot: null,
+      upcomingSnapshot: null,
+      latestSnapshot: null,
+      asOf: ASOF
+    });
 
     expect(state).toMatchObject({
       configured: false,
@@ -56,10 +62,16 @@ describe("deriveProtectionState — not configured", () => {
 
   it("still surfaces a future-dated snapshot before it takes effect", () => {
     const upcoming = snapshot({ effectiveFrom: new Date("2027-01-01T00:00:00.000Z") });
-    const state = deriveProtectionState({ snapshot: null, upcomingSnapshot: upcoming, asOf: ASOF });
+    const state = deriveProtectionState({
+      snapshot: null,
+      upcomingSnapshot: upcoming,
+      latestSnapshot: upcoming,
+      asOf: ASOF
+    });
 
     expect(state.configured).toBe(false);
     expect(state.upcomingSnapshot?.effectiveFrom).toEqual(new Date("2027-01-01T00:00:00.000Z"));
+    expect(state.latestSnapshot?.effectiveFrom).toEqual(new Date("2027-01-01T00:00:00.000Z"));
   });
 });
 
@@ -177,6 +189,7 @@ describe("deriveProtectionState — coverage states", () => {
     const state = deriveProtectionState({
       snapshot: snapshot(),
       upcomingSnapshot: snapshot({ effectiveFrom: new Date("2027-01-01T00:00:00.000Z") }),
+      latestSnapshot: snapshot({ effectiveFrom: new Date("2027-01-01T00:00:00.000Z") }),
       asOf: ASOF
     });
 

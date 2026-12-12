@@ -136,6 +136,7 @@ vi.mock("@/features/financial-profile/server/get-protection-profile", () => ({
     configured: false,
     currentSnapshot: null,
     upcomingSnapshot: null,
+    latestSnapshot: null,
     asOf: new Date("2026-08-16T00:00:00.000Z"),
     dataQuality: "unavailable",
     termCover: {

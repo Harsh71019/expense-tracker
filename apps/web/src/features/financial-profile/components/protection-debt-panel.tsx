@@ -84,7 +84,24 @@ export function ProtectionDebtPanel({
             — nothing has been changed.
           </p>
         ) : (
-          <ProtectionProfileForm snapshot={protection.currentSnapshot} onSaved={announce} />
+          <>
+            {prefillIsFutureDated(protection) && protection.latestSnapshot !== null ? (
+              <p
+                role="status"
+                className="rounded-2xl border border-accent/30 bg-accent-glow/30 px-4 py-3 text-xs text-foreground-muted"
+              >
+                Prefilled from your answers effective{" "}
+                <strong className="text-foreground">
+                  {formatEffectiveDate(protection.latestSnapshot.effectiveFrom)}
+                </strong>
+                , which have not taken effect yet.
+              </p>
+            ) : null}
+            <ProtectionProfileForm
+              snapshot={protection.latestSnapshot ?? protection.currentSnapshot}
+              onSaved={announce}
+            />
+          </>
         )}
       </section>
 
@@ -123,4 +140,23 @@ export function ProtectionDebtPanel({
       )}
     </div>
   );
+}
+
+/**
+ * The form edits the newest saved answers, not today's effective ones, so a
+ * future-dated save does not appear to vanish on reload. Say so when they differ.
+ */
+function prefillIsFutureDated(state: ProtectionState): boolean {
+  return (
+    state.latestSnapshot !== null && state.latestSnapshot.id !== (state.currentSnapshot?.id ?? null)
+  );
+}
+
+function formatEffectiveDate(value: Date): string {
+  return value.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata"
+  });
 }

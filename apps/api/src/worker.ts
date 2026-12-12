@@ -58,7 +58,8 @@ async function bootstrapWorker(): Promise<void> {
   const billStatementsWorker = startBillStatementsWorker(
     app.get(RuntimeConfigService),
     app.get(BillReconciliationService),
-    logger
+    logger,
+    loggingContext
   );
   const spendingWarningsWorker = startSpendingWarningsWorker(
     app.get(RuntimeConfigService),
@@ -84,7 +85,12 @@ async function bootstrapWorker(): Promise<void> {
     logger,
     loggingContext
   );
-  const forecastingWorker = startForecastingWorker(config, app.get(ForecastingService), logger);
+  const forecastingWorker = startForecastingWorker(
+    config,
+    app.get(ForecastingService),
+    logger,
+    loggingContext
+  );
   let isShuttingDown = false;
   const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
     if (isShuttingDown) return;

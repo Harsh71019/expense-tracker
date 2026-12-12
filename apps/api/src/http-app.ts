@@ -17,6 +17,12 @@ import { RuntimeConfigService } from "./common/config/runtime-config.service.js"
 import { ProblemJsonFilter } from "./common/errors/problem-json.filter.js";
 import { JSON_BODY_LIMIT_BYTES } from "./common/http/request-limits.js";
 import { ImportsQueue } from "./imports/imports.queue.js";
+import { ForecastingQueue } from "./insights/forecasting/forecasting.queue.js";
+import { NotificationsQueue } from "./notifications/notifications.queue.js";
+import { PortfolioImportsQueue } from "./portfolio-imports/portfolio-import.queue.js";
+import { RecurringDetectionQueue } from "./recurring-detection/recurring-detection.queue.js";
+import { SpendingChangeDetectionQueue } from "./spending-change-detection/spending-change-detection.queue.js";
+import { SpendingWarningsQueue } from "./spending-warnings/spending-warnings.queue.js";
 
 const BULL_BOARD_BASE_PATH = "/api/admin/queues";
 
@@ -49,7 +55,13 @@ export async function createHttpApp(): Promise<INestApplication> {
   createBullBoard({
     queues: [
       new BullMQAdapter(app.get(ImportsQueue).getQueue()),
-      new BullMQAdapter(app.get(BillStatementsQueue).getQueue())
+      new BullMQAdapter(app.get(BillStatementsQueue).getQueue()),
+      new BullMQAdapter(app.get(NotificationsQueue).getQueue()),
+      new BullMQAdapter(app.get(SpendingWarningsQueue).getQueue()),
+      new BullMQAdapter(app.get(RecurringDetectionQueue).getQueue()),
+      new BullMQAdapter(app.get(SpendingChangeDetectionQueue).getQueue()),
+      new BullMQAdapter(app.get(PortfolioImportsQueue).getQueue()),
+      new BullMQAdapter(app.get(ForecastingQueue).getQueue())
     ],
     serverAdapter: bullBoardServerAdapter
   });

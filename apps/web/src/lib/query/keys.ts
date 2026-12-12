@@ -2,6 +2,7 @@ import type {
   DashboardRange,
   DeclaredDebtStatus,
   GoalStatus,
+  ListEmiPlansQuery,
   ListReceivablesQuery,
   ListTransactionsQuery
 } from "@treasury-ops/shared";
@@ -14,6 +15,7 @@ const goalRoot = ["goals"] as const;
 const budgetRoot = ["budgets"] as const;
 const dashboardRoot = ["dashboard"] as const;
 const billRoot = ["bills"] as const;
+const emiRoot = ["emis"] as const;
 const financialProfileRoot = ["financial-profile"] as const;
 const financialSafetyRoot = ["financial-safety"] as const;
 const receivableRoot = ["receivables"] as const;
@@ -42,6 +44,10 @@ export const qk = {
   billDetail: (billId: string) => [...billRoot, "detail", billId] as const,
   billStatementRows: (billId: string, filters: object) =>
     [...billRoot, "detail", billId, "statement-rows", filters] as const,
+  emis: () => emiRoot,
+  emiSummary: () => [...emiRoot, "summary"] as const,
+  emiList: (filters: Partial<ListEmiPlansQuery>) => [...emiRoot, "list", filters] as const,
+  emiDetail: (emiId: string) => [...emiRoot, "detail", emiId] as const,
   categories: () => ["categories"] as const,
   categoryList: (includeArchived: boolean) => ["categories", "list", { includeArchived }] as const,
   categoryRecommendations: () => ["category-recommendations"] as const,

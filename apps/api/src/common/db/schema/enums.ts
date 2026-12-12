@@ -323,3 +323,4 @@ export const receivableEventKindEnum = pgEnum("receivable_event_kind", [
   "legacy_increase",
   "legacy_decrease"
 ]);
+export const emiPlanStatusEnum = pgEnum("emi_plan_status", ["active", "completed", "cancelled"]);

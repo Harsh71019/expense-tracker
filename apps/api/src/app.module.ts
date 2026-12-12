@@ -38,6 +38,7 @@ import { BudgetsModule } from "./budgets/budgets.module.js";
 import { CategoriesModule } from "./categories/categories.module.js";
 import { CategoryRulesModule } from "./category-rules/category-rules.module.js";
 import { DashboardModule } from "./dashboard/dashboard.module.js";
+import { EmisModule } from "./emis/emis.module.js";
 import { ExportModule } from "./export/export.module.js";
 import { FinancialProfilesModule } from "./financial-profiles/financial-profiles.module.js";
 import { FinancialDiagnosticModule } from "./financial-diagnostic/financial-diagnostic.module.js";
@@ -105,6 +106,7 @@ function isUnthrottledPath(context: ExecutionContext): boolean {
     AuditModule,
     TransactionsModule,
     BillsModule,
+    EmisModule,
     AssetsModule,
     AssetFundingsModule,
     TransactionAssetFundingHookModule,

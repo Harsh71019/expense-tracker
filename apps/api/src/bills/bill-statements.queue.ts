@@ -5,6 +5,7 @@ import { Queue } from "bullmq";
 
 import { RuntimeConfigService } from "../common/config/runtime-config.service.js";
 import { createQueueConnection } from "../common/queue/queue-connection.js";
+import { QUEUE_RETENTION } from "../common/queue/queue-policy.js";
 
 export const BILL_STATEMENTS_QUEUE_NAME = "bill-statements";
 export const PARSE_BILL_STATEMENT_JOB_NAME = "parse";
@@ -35,7 +36,8 @@ export class BillStatementsQueue implements OnModuleDestroy {
     await this.queue.add(PARSE_BILL_STATEMENT_JOB_NAME, data, {
       jobId: data.uploadId,
       attempts: 3,
-      backoff: { type: "exponential", delay: 5_000 }
+      backoff: { type: "exponential", delay: 5_000 },
+      ...QUEUE_RETENTION
     });
   }
 

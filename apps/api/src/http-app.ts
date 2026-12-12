@@ -32,10 +32,18 @@ export async function createHttpApp(): Promise<INestApplication> {
   const auth = app.get(AuthService);
   const httpAdapter = app.getHttpAdapter().getInstance();
   httpAdapter.set("trust proxy", 1);
+
+  // Security headers, CORS, and cookies run before raw Express mounts (/api/auth/*, Bull Board)
+  // so auth endpoints get CORS/Helmet protection. express.json() stays after /api/auth/* because
+  // Better Auth's toNodeHandler parses its own request stream.
+  app.enableCors({
+    origin: config.trustedOrigins(),
+    credentials: true
+  });
+  app.use(helmet());
+  app.use(cookieParser());
   httpAdapter.all("/api/auth/*any", toNodeHandler(auth.auth));
 
-  // Mounted before helmet() so Bull Board's own UI assets (inline
-  // scripts/styles) aren't blocked by the API's default CSP.
   const bullBoardServerAdapter = new ExpressAdapter();
   bullBoardServerAdapter.setBasePath(BULL_BOARD_BASE_PATH);
   createBullBoard({
@@ -45,16 +53,20 @@ export async function createHttpApp(): Promise<INestApplication> {
     ],
     serverAdapter: bullBoardServerAdapter
   });
-  httpAdapter.use(BULL_BOARD_BASE_PATH, requireSession(auth), bullBoardServerAdapter.getRouter());
+  httpAdapter.use(
+    BULL_BOARD_BASE_PATH,
+    requireSession(auth),
+    (_req: express.Request, res: express.Response, next: express.NextFunction) => {
+      // Bull Board's bundled UI uses inline scripts/styles; relax CSP only for this path
+      // while keeping all other Helmet headers (X-Frame-Options, HSTS, nosniff).
+      res.removeHeader("Content-Security-Policy");
+      next();
+    },
+    bullBoardServerAdapter.getRouter()
+  );
 
   app.useGlobalFilters(new ProblemJsonFilter(app.get(Logger)));
   app.setGlobalPrefix("api");
-  app.use(helmet());
-  app.use(cookieParser());
   app.use(express.json({ limit: JSON_BODY_LIMIT_BYTES }));
-  app.enableCors({
-    origin: config.trustedOrigins(),
-    credentials: true
-  });
   return app;
 }

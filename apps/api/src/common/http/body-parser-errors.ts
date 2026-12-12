@@ -19,3 +19,9 @@ export function isMulterFileTooLarge(exception: unknown): boolean {
     isRecord(exception) && exception.name === "MulterError" && exception.code === "LIMIT_FILE_SIZE"
   );
 }
+
+export function isMulterClientError(exception: unknown): boolean {
+  return (
+    isRecord(exception) && exception.name === "MulterError" && exception.code !== "LIMIT_FILE_SIZE"
+  );
+}

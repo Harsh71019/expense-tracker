@@ -8,6 +8,7 @@ import { ZodError } from "zod";
 import {
   isExpressMalformedJson,
   isExpressPayloadTooLarge,
+  isMulterClientError,
   isMulterFileTooLarge
 } from "../http/body-parser-errors.js";
 import { DomainError } from "./domain-error.js";
@@ -175,6 +176,8 @@ function codeForStatus(status: number): ErrorCode {
       return "auth.rate_limited";
     case HttpStatus.NOT_FOUND:
       return "common.not_found";
+    case HttpStatus.UNPROCESSABLE_ENTITY:
+      return "common.validation_failed";
     case HttpStatus.SERVICE_UNAVAILABLE:
       return "common.dependency_unavailable";
     default:
@@ -192,11 +195,10 @@ function requestId(response: Response): string {
 }
 
 function isExpectedException(exception: unknown): boolean {
-  return (
-    exception instanceof ZodError ||
-    exception instanceof DomainError ||
-    exception instanceof HttpException
-  );
+  if (exception instanceof ZodError) return true;
+  if (exception instanceof DomainError) return exception.status < 500;
+  if (exception instanceof HttpException) return exception.getStatus() < 500;
+  return false;
 }
 
 function normalizeRequestException(exception: unknown): unknown {
@@ -208,6 +210,9 @@ function normalizeRequestException(exception: unknown): unknown {
   }
   if (isMulterFileTooLarge(exception)) {
     return new ImportFileTooLargeError();
+  }
+  if (isMulterClientError(exception)) {
+    return new MalformedRequestError();
   }
   return exception;
 }

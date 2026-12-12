@@ -11,6 +11,7 @@ import {
 import type { Request } from "express";
 
 import { AuthService } from "../auth/auth.service.js";
+import { EntityNotFoundError } from "../common/errors/entity-not-found.error.js";
 import {
   IdempotencyPostgresService,
   type IdempotentResult
@@ -79,22 +80,43 @@ export class ApiKeysService {
 
   async update(userId: string, keyId: string, input: UpdateApiKey): Promise<ApiKey> {
     const { permissions, ...rest } = input;
-    const updated = await this.authService.auth.api.updateApiKey({
-      body: {
-        keyId,
-        userId,
-        ...rest,
-        ...(permissions === undefined ? {} : { permissions: toPluginPermissions(permissions) })
+    try {
+      const updated = await this.authService.auth.api.updateApiKey({
+        body: {
+          keyId,
+          userId,
+          ...rest,
+          ...(permissions === undefined ? {} : { permissions: toPluginPermissions(permissions) })
+        }
+      });
+      return toApiKey(updated);
+    } catch (error: unknown) {
+      if (isBetterAuthNotFoundError(error)) {
+        throw new EntityNotFoundError("API key");
       }
-    });
-    return toApiKey(updated);
+      throw error;
+    }
   }
 
   async revoke(userId: string, keyId: string): Promise<void> {
-    await this.authService.auth.api.updateApiKey({
-      body: { keyId, userId, enabled: false }
-    });
+    try {
+      await this.authService.auth.api.updateApiKey({
+        body: { keyId, userId, enabled: false }
+      });
+    } catch (error: unknown) {
+      if (isBetterAuthNotFoundError(error)) {
+        throw new EntityNotFoundError("API key");
+      }
+      throw error;
+    }
   }
+}
+
+function isBetterAuthNotFoundError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  if ("statusCode" in error && error.statusCode === 404) return true;
+  if ("status" in error && (error.status === "NOT_FOUND" || error.status === 404)) return true;
+  return false;
 }
 
 function secondsUntil(date: Date): number {

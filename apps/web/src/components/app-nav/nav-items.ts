@@ -10,6 +10,7 @@ export const mainNavItems: readonly NavItem[] = [
   { href: "/recurring", label: "Recurring transactions", icon: "↻" },
   { href: "/transfers", label: "Transfers", icon: "⤢" },
   { href: "/bills", label: "Credit card bills", icon: "▤" },
+  { href: "/emis", label: "EMI plans", icon: "◷" },
   { href: "/categories", label: "Categories", icon: "▤" },
   { href: "/category-rules", label: "Category rules", icon: "⌁" },
   { href: "/imports", label: "Imports", icon: "↥" },

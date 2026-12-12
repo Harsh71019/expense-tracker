@@ -1221,3 +1221,39 @@ export type {
   SafetyEvaluationRefreshRequest,
   SafetyEvaluationRefreshResponse
 } from "./financial-safety.js";
+export {
+  CreateEmiInstallmentSchema,
+  CreateEmiPlanSchema,
+  EmiAccountSummarySchema,
+  EmiInstallmentIdSchema,
+  EmiInstallmentMutationResultSchema,
+  EmiInstallmentSchema,
+  EmiPlanDetailSchema,
+  EmiPlanIdSchema,
+  EmiPlanPageSchema,
+  EmiPlanSchema,
+  EmiPlanStatusSchema,
+  EmiSummarySchema,
+  ListEmiPlansQuerySchema,
+  NextExpectedEmiInstallmentSchema,
+  UpdateEmiInstallmentSchema,
+  UpdateEmiPlanSchema
+} from "./emi.js";
+export type {
+  CreateEmiInstallment,
+  CreateEmiPlan,
+  EmiAccountSummary,
+  EmiInstallment,
+  EmiInstallmentId,
+  EmiInstallmentMutationResult,
+  EmiPlan,
+  EmiPlanDetail,
+  EmiPlanId,
+  EmiPlanPage,
+  EmiPlanStatus,
+  EmiSummary,
+  ListEmiPlansQuery,
+  NextExpectedEmiInstallment,
+  UpdateEmiInstallment,
+  UpdateEmiPlan
+} from "./emi.js";

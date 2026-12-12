@@ -691,10 +691,11 @@ export class TransactionRepository {
   async findByIds(
     userId: string,
     transactionIds: readonly string[],
-    tx: DbTx
+    tx?: DbTx
   ): Promise<Transaction[]> {
     if (transactionIds.length === 0) return [];
-    const rows = await tx
+    const executor = tx ?? this.db;
+    const rows = await executor
       .select()
       .from(transactions)
       .where(and(eq(transactions.userId, userId), inArray(transactions.id, [...transactionIds])));

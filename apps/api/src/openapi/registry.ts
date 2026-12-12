@@ -51,6 +51,8 @@ import {
   CreateCategorySchema,
   CreateCategoryRuleSchema,
   CreateCreditCardPaymentSchema,
+  CreateEmiInstallmentSchema,
+  CreateEmiPlanSchema,
   CreateTransactionSchema,
   CreditCardBillIdSchema,
   CreditCardBillSchema,
@@ -60,6 +62,16 @@ import {
   DashboardStatsQuerySchema,
   DashboardStatsSchema,
   DashboardSummarySchema,
+  EmiInstallmentIdSchema,
+  EmiInstallmentMutationResultSchema,
+  EmiPlanDetailSchema,
+  EmiPlanIdSchema,
+  EmiPlanPageSchema,
+  EmiPlanSchema,
+  EmiSummarySchema,
+  ListEmiPlansQuerySchema,
+  UpdateEmiInstallmentSchema,
+  UpdateEmiPlanSchema,
   MonthlySpendingSchema,
   ExportCsvQuerySchema,
   ListTransactionsQuerySchema,
@@ -3022,6 +3034,181 @@ registry.registerPath({
       ...json(PortfolioImportBatchSchema)
     },
     404: { description: "Batch not found", ...json(ProblemDetails) },
+    ...idempotencyConflictResponse,
+    ...problemResponses
+  }
+});
+
+const emiIdParams = z.object({ emiId: EmiPlanIdSchema });
+const emiInstallmentParams = z.object({
+  emiId: EmiPlanIdSchema,
+  installmentId: EmiInstallmentIdSchema
+});
+
+const EmiPlanComponent = EmiPlanSchema.meta({ id: "EmiPlan" });
+const EmiPlanPageComponent = EmiPlanPageSchema.meta({ id: "EmiPlanPage" });
+const EmiPlanDetailComponent = EmiPlanDetailSchema.meta({ id: "EmiPlanDetail" });
+const EmiSummaryComponent = EmiSummarySchema.meta({ id: "EmiSummary" });
+const EmiInstallmentMutationResultComponent = EmiInstallmentMutationResultSchema.meta({
+  id: "EmiInstallmentMutationResult"
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/emis",
+  operationId: "listEmiPlans",
+  security: secured,
+  request: { query: ListEmiPlansQuerySchema },
+  responses: {
+    200: { description: "Cursor-paginated list of EMI plans", ...json(EmiPlanPageComponent) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/v1/emis",
+  operationId: "createEmiPlan",
+  security: secured,
+  request: { body: json(CreateEmiPlanSchema), headers: idempotencyKeyHeaders },
+  responses: {
+    200: {
+      description: "Idempotent replay of EMI plan creation",
+      headers: replayedHeaders,
+      ...json(EmiPlanComponent)
+    },
+    201: {
+      description: "Created EMI plan",
+      ...json(EmiPlanComponent)
+    },
+    404: { description: "Account or linked transaction not found", ...json(ProblemDetails) },
+    ...idempotencyConflictResponse,
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/emis/summary",
+  operationId: "getEmiSummary",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Aggregate EMI summary and per-card breakdown (remaining principal kept within card liability)",
+      ...json(EmiSummaryComponent)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/emis/{emiId}",
+  operationId: "getEmiPlan",
+  security: secured,
+  request: { params: emiIdParams },
+  responses: {
+    200: {
+      description:
+        "EMI plan detail with linked transactions, installment history, and next expected installment",
+      ...json(EmiPlanDetailComponent)
+    },
+    404: { description: "EMI plan not found", ...json(ProblemDetails) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "patch",
+  path: "/v1/emis/{emiId}",
+  operationId: "updateEmiPlan",
+  security: secured,
+  request: {
+    params: emiIdParams,
+    body: json(UpdateEmiPlanSchema),
+    headers: idempotencyKeyHeaders
+  },
+  responses: {
+    200: {
+      description: "Updated EMI plan",
+      headers: optionalReplayHeaders,
+      ...json(EmiPlanComponent)
+    },
+    404: { description: "EMI plan or transaction not found", ...json(ProblemDetails) },
+    ...idempotencyConflictResponse,
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/v1/emis/{emiId}/installments",
+  operationId: "recordEmiInstallment",
+  security: secured,
+  request: {
+    params: emiIdParams,
+    body: json(CreateEmiInstallmentSchema),
+    headers: idempotencyKeyHeaders
+  },
+  responses: {
+    200: {
+      description: "Idempotent replay of EMI installment creation",
+      headers: replayedHeaders,
+      ...json(EmiInstallmentMutationResultComponent)
+    },
+    201: {
+      description:
+        "Recorded billed EMI installment linked to principal and optional interest transactions",
+      ...json(EmiInstallmentMutationResultComponent)
+    },
+    404: { description: "EMI plan or linked transaction not found", ...json(ProblemDetails) },
+    ...idempotencyConflictResponse,
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "patch",
+  path: "/v1/emis/{emiId}/installments/{installmentId}",
+  operationId: "updateEmiInstallment",
+  security: secured,
+  request: {
+    params: emiInstallmentParams,
+    body: json(UpdateEmiInstallmentSchema),
+    headers: idempotencyKeyHeaders
+  },
+  responses: {
+    200: {
+      description: "Updated EMI installment link or metadata",
+      headers: optionalReplayHeaders,
+      ...json(EmiInstallmentMutationResultComponent)
+    },
+    404: {
+      description: "EMI plan, installment, or transaction not found",
+      ...json(ProblemDetails)
+    },
+    ...idempotencyConflictResponse,
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "delete",
+  path: "/v1/emis/{emiId}/installments/{installmentId}",
+  operationId: "deleteEmiInstallment",
+  security: secured,
+  request: {
+    params: emiInstallmentParams,
+    headers: idempotencyKeyHeaders
+  },
+  responses: {
+    200: {
+      description: "Removed EMI installment link (ledger transactions remain untouched)",
+      headers: optionalReplayHeaders,
+      ...json(EmiPlanComponent)
+    },
+    404: { description: "EMI plan or installment not found", ...json(ProblemDetails) },
     ...idempotencyConflictResponse,
     ...problemResponses
   }

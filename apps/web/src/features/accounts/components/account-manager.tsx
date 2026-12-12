@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
+import { AnimatedList, AnimatedListItem, SpotlightCard } from "@/components/bits";
 import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { DialogSurface } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Money, SignedMoney } from "@/components/ui/money";
+import { PageHeader } from "@/components/ui/page-header";
 import { userErrorMessage } from "@/lib/errors";
 import { toast } from "@/lib/toast";
 import { formatBillDate } from "@/features/bills/model/bill-presentation";
@@ -27,7 +29,7 @@ type TypeMeta = {
   filterLabel: string;
   icon: string;
   badgeStyle: string;
-  accentBorder: string;
+  spotlightColor: string;
 };
 
 const accountTypes: readonly TypeMeta[] = [
@@ -36,8 +38,8 @@ const accountTypes: readonly TypeMeta[] = [
     label: "Bank",
     filterLabel: "Bank",
     icon: "🏦",
-    badgeStyle: "bg-surface-muted text-foreground-muted border border-border",
-    accentBorder: "hover:border-accent/40"
+    badgeStyle: "bg-surface-muted/60 text-foreground-muted border border-line",
+    spotlightColor: "var(--color-chart-1)"
   },
   {
     value: "credit_card",
@@ -45,7 +47,7 @@ const accountTypes: readonly TypeMeta[] = [
     filterLabel: "Cards",
     icon: "💳",
     badgeStyle: "bg-expense/10 text-expense border border-expense/25",
-    accentBorder: "hover:border-expense/40"
+    spotlightColor: "var(--color-expense)"
   },
   {
     value: "cash",
@@ -53,7 +55,7 @@ const accountTypes: readonly TypeMeta[] = [
     filterLabel: "Cash",
     icon: "💵",
     badgeStyle: "bg-income/10 text-income border border-income/25",
-    accentBorder: "hover:border-income/40"
+    spotlightColor: "var(--color-income)"
   },
   {
     value: "wallet",
@@ -61,15 +63,15 @@ const accountTypes: readonly TypeMeta[] = [
     filterLabel: "Wallets",
     icon: "👛",
     badgeStyle: "bg-accent/10 text-accent border border-accent/25",
-    accentBorder: "hover:border-accent/40"
+    spotlightColor: "var(--color-accent)"
   },
   {
     value: "investment",
     label: "Investment",
     filterLabel: "Investments",
     icon: "📈",
-    badgeStyle: "bg-surface-muted text-foreground border border-border",
-    accentBorder: "hover:border-accent/40"
+    badgeStyle: "bg-surface-muted/60 text-foreground border border-line",
+    spotlightColor: "var(--color-chart-4)"
   }
 ];
 
@@ -83,10 +85,10 @@ type Filter = "all" | AccountType;
 
 const pillClasses = (active: boolean): string =>
   [
-    "inline-flex items-center gap-1.5 min-h-10 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent select-none",
+    "inline-flex items-center gap-1.5 min-h-10 rounded-full px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent select-none",
     active
       ? "border border-accent/40 bg-accent-glow/50 text-accent shadow-xs font-bold"
-      : "border border-border/70 bg-surface-muted/60 text-foreground-muted hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground"
+      : "border border-line bg-surface-muted/45 text-foreground-muted hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground"
   ].join(" ");
 
 export function AccountManager({ initialAccounts }: { initialAccounts: Account[] }): ReactNode {
@@ -228,31 +230,33 @@ export function AccountManager({ initialAccounts }: { initialAccounts: Account[]
   }
 
   return (
-    <section className="space-y-4.5 animate-fade-in">
+    <section className="space-y-5 animate-fade-in">
       {/* Accounts Header */}
-      <header className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-baseline sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Accounts</h1>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            Active balances, asset allocation, and liability accounts.
-          </p>
-        </div>
-        <Button className="w-full sm:w-auto shadow-glow" type="button" onClick={openCreate}>
-          <span className="mr-1 text-base leading-none">+</span> New account
-        </Button>
-      </header>
+      <PageHeader
+        eyebrow="Money / Accounts"
+        title="Accounts"
+        description="Active balances, asset allocation, and liability accounts."
+        action={
+          <Button className="w-full sm:w-auto shadow-glow" type="button" onClick={openCreate}>
+            <span className="mr-1 text-base leading-none">+</span> New account
+          </Button>
+        }
+      />
 
       {/* Net Worth & Liquidity Overview Deck */}
       {items.length === 0 ? null : (
-        <div className="glass-card relative overflow-hidden rounded-2xl p-4.5 sm:p-5 shadow-xs">
-          <div className="absolute -top-24 -right-24 h-48 w-48 rounded-full bg-accent-glow opacity-60 blur-3xl pointer-events-none" />
+        <SpotlightCard
+          spotlightColor="var(--color-chart-1)"
+          spotlightSize={460}
+          className="p-5 sm:p-6"
+        >
           <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <p className="font-mono text-2xs font-bold tracking-[0.15em] text-foreground-muted uppercase">
                   Net Worth Overview
                 </p>
-                <span className="inline-flex items-center rounded-md border border-accent/30 bg-accent-glow/50 px-2 py-0.5 font-mono text-2xs font-semibold text-accent">
+                <span className="inline-flex items-center rounded-full border border-accent/30 bg-accent-glow/50 px-2.5 py-0.5 font-mono text-2xs font-semibold text-accent">
                   {active.length} {active.length === 1 ? "active account" : "active accounts"}
                 </span>
               </div>
@@ -262,26 +266,26 @@ export function AccountManager({ initialAccounts }: { initialAccounts: Account[]
             </div>
 
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <div className="flex-1 sm:flex-none min-w-[145px] rounded-xl border border-income/25 bg-income/10 p-3.5 shadow-2xs">
+              <div className="flex-1 sm:flex-none min-w-[145px] rounded-2xl border border-income/25 bg-income/10 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-2xs font-bold tracking-wider text-income uppercase">
                     Assets
                   </span>
                   <span className="text-xs text-income font-bold">↗</span>
                 </div>
-                <div className="mt-1">
+                <div className="mt-1.5">
                   <Money minor={assetsTotal} size="lg" />
                 </div>
               </div>
 
-              <div className="flex-1 sm:flex-none min-w-[145px] rounded-xl border border-expense/25 bg-expense/10 p-3.5 shadow-2xs">
+              <div className="flex-1 sm:flex-none min-w-[145px] rounded-2xl border border-expense/25 bg-expense/10 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-2xs font-bold tracking-wider text-expense uppercase">
                     Liabilities
                   </span>
                   <span className="text-xs text-expense font-bold">↘</span>
                 </div>
-                <div className="mt-1">
+                <div className="mt-1.5">
                   <Money
                     minor={Math.abs(liabilitiesTotal)}
                     variant={liabilitiesTotal < 0 ? "expense" : "neutral"}
@@ -291,16 +295,14 @@ export function AccountManager({ initialAccounts }: { initialAccounts: Account[]
               </div>
             </div>
           </div>
-        </div>
+        </SpotlightCard>
       )}
 
       {/* Filter & Search Toolbar */}
       {items.length === 0 ? null : (
         <div
-          className={`flex flex-wrap items-center gap-3.5 rounded-2xl border p-3.5 backdrop-blur transition-all duration-200 ${
-            searchQuery.trim() !== "" || filter !== "all" || showArchived
-              ? "border-accent/40 bg-surface-elevated/90 shadow-sm"
-              : "border-border/80 bg-surface-elevated/90 shadow-xs"
+          className={`glass-card flex flex-wrap items-center gap-3.5 rounded-3xl p-4 transition-all duration-200 ${
+            searchQuery.trim() !== "" || filter !== "all" || showArchived ? "border-accent/40" : ""
           }`}
         >
           <div className="relative flex-1 min-w-[200px] sm:w-64 sm:flex-none">
@@ -358,7 +360,7 @@ export function AccountManager({ initialAccounts }: { initialAccounts: Account[]
           ) : null}
 
           {(searchQuery.trim() !== "" || filter !== "all" || showArchived) && (
-            <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-border/60 pt-2.5">
+            <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-line pt-2.5">
               <span className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
                 Active:
               </span>
@@ -425,109 +427,112 @@ export function AccountManager({ initialAccounts }: { initialAccounts: Account[]
           description="Try a different filter or search term."
         />
       ) : (
-        <div className="grid gap-4.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((account) => {
+        <AnimatedList className="grid gap-4.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((account, index) => {
             const meta = typeMeta(account.type);
             return (
-              <article
-                key={account.id}
-                className={`glass-card group relative flex flex-col justify-between rounded-2xl p-5 shadow-xs transition-all duration-200 hover:border-accent/40 hover:shadow-md ${meta.accentBorder} ${
-                  account.isArchived ? "opacity-60" : ""
-                }`}
-              >
-                <Link
-                  href={`/accounts/${account.id}`}
-                  aria-label={`View details for ${account.name}`}
-                  className="absolute inset-0 z-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                />
+              <AnimatedListItem key={account.id} index={index} className="h-full">
+                <SpotlightCard
+                  as="article"
+                  spotlightColor={meta.spotlightColor}
+                  className={`group flex h-full flex-col justify-between p-5 sm:p-6 ${
+                    account.isArchived ? "opacity-60" : ""
+                  }`}
+                >
+                  <Link
+                    href={`/accounts/${account.id}`}
+                    aria-label={`View details for ${account.name}`}
+                    className="absolute inset-0 z-0 rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  />
 
-                <div className="pointer-events-none relative z-10 space-y-3.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xl shadow-2xs ${meta.badgeStyle}`}
-                      >
-                        {meta.icon}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-base font-bold text-foreground tracking-tight">
-                          {account.name}
-                        </p>
-                        <p className="mt-0.5 font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
-                          {meta.label}
-                        </p>
+                  <div className="pointer-events-none relative z-10 space-y-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xl shadow-2xs ${meta.badgeStyle}`}
+                        >
+                          {meta.icon}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-base font-bold text-foreground tracking-tight">
+                            {account.name}
+                          </p>
+                          <p className="mt-0.5 font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+                            {meta.label}
+                          </p>
+                        </div>
+                      </div>
+                      {account.isArchived ? (
+                        <span className="shrink-0 rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 font-mono text-2xs font-bold tracking-wider text-foreground-muted">
+                          ARCHIVED
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div className="rounded-2xl border border-line bg-surface-muted/45 p-3.5">
+                      <p className="font-mono text-2xs font-extrabold tracking-[0.15em] text-foreground-muted uppercase">
+                        Current Balance
+                      </p>
+                      <div className="mt-1">
+                        <SignedMoney minor={account.balanceMinor} size="lg" />
                       </div>
                     </div>
-                    {account.isArchived ? (
-                      <span className="shrink-0 rounded-md border border-border bg-surface-muted px-2 py-0.5 font-mono text-2xs font-bold tracking-wider text-foreground-muted">
-                        ARCHIVED
-                      </span>
-                    ) : null}
                   </div>
 
-                  <div className="rounded-xl border border-border/70 bg-surface-muted/60 p-3.5">
-                    <p className="font-mono text-2xs font-extrabold tracking-[0.15em] text-foreground-muted uppercase">
-                      Current Balance
-                    </p>
-                    <div className="mt-1">
-                      <SignedMoney minor={account.balanceMinor} size="lg" />
+                  <div className="pointer-events-none relative z-10 mt-4 border-t border-line pt-3 flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-mono text-2xs text-foreground-muted">
+                        Opening <SignedMoney minor={account.openingBalanceMinor} size="sm" />
+                      </span>
+                      {account.type === "credit_card" && account.creditCardConfig !== undefined ? (
+                        <span className="inline-flex items-center rounded-full border border-accent/25 bg-accent-glow/50 px-2.5 py-0.5 font-mono text-2xs font-semibold text-accent">
+                          Next stmt: {formatBillDate(account.creditCardConfig.nextStatementAt)}
+                        </span>
+                      ) : null}
                     </div>
-                  </div>
-                </div>
 
-                <div className="pointer-events-none relative z-10 mt-3.5 border-t border-border/60 pt-3 flex flex-col gap-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-mono text-2xs text-foreground-muted">
-                      Opening <SignedMoney minor={account.openingBalanceMinor} size="sm" />
-                    </span>
-                    {account.type === "credit_card" && account.creditCardConfig !== undefined ? (
-                      <span className="inline-flex items-center rounded-md border border-accent/25 bg-accent-glow/50 px-2 py-0.5 font-mono text-2xs font-semibold text-accent">
-                        Next stmt: {formatBillDate(account.creditCardConfig.nextStatementAt)}
-                      </span>
+                    {account.type === "credit_card" ? (
+                      <p className="text-xs text-foreground-muted font-medium">
+                        {account.creditCardConfig === undefined
+                          ? "Billing cycle not configured"
+                          : `Statement day ${account.creditCardConfig.statementDay} · due day ${account.creditCardConfig.dueDay}`}
+                      </p>
                     ) : null}
-                  </div>
 
-                  {account.type === "credit_card" ? (
-                    <p className="text-xs text-foreground-muted font-medium">
-                      {account.creditCardConfig === undefined
-                        ? "Billing cycle not configured"
-                        : `Statement day ${account.creditCardConfig.statementDay} · due day ${account.creditCardConfig.dueDay}`}
-                    </p>
-                  ) : null}
-
-                  {account.isArchived ? null : (
-                    <div className="pointer-events-auto flex items-center justify-end gap-2 pt-1">
-                      {account.type === "credit_card" ? (
+                    {account.isArchived ? null : (
+                      <div className="pointer-events-auto flex items-center justify-end gap-2 pt-1">
+                        {account.type === "credit_card" ? (
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              openCardConfig(account);
+                            }}
+                            className="min-h-9 rounded-lg px-2.5 text-xs font-semibold text-accent hover:bg-accent-glow/60 hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+                          >
+                            {account.creditCardConfig === undefined
+                              ? "Set billing cycle"
+                              : "Edit billing cycle"}
+                          </button>
+                        ) : null}
                         <button
                           type="button"
                           onClick={(event) => {
                             event.stopPropagation();
-                            openCardConfig(account);
+                            setConfirming(account);
                           }}
-                          className="min-h-9 rounded-lg px-2.5 text-xs font-semibold text-accent hover:bg-accent-glow/60 hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+                          className="min-h-9 rounded-lg px-2.5 text-xs font-medium text-foreground-muted hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
                         >
-                          {account.creditCardConfig === undefined
-                            ? "Set billing cycle"
-                            : "Edit billing cycle"}
+                          Archive
                         </button>
-                      ) : null}
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setConfirming(account);
-                        }}
-                        className="min-h-9 rounded-lg px-2.5 text-xs font-medium text-foreground-muted hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
-                      >
-                        Archive
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </article>
+                      </div>
+                    )}
+                  </div>
+                </SpotlightCard>
+              </AnimatedListItem>
             );
           })}
-        </div>
+        </AnimatedList>
       )}
 
       {/* Create Account Modal */}

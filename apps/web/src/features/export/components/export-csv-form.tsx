@@ -4,8 +4,10 @@ import { ExportCsvQuerySchema } from "@treasury-ops/shared";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
+import { PageHeader } from "@/components/ui/page-header";
 import { toast } from "@/lib/toast";
 
 import { useExportCsv } from "../hooks/use-export-csv";
@@ -65,23 +67,18 @@ export function ExportCsvForm(): ReactNode {
 
   return (
     <section className="space-y-6">
-      <header>
-        <h1 className="text-xl font-semibold tracking-tight">Export transactions</h1>
-        <p className="mt-1.5 text-sm text-foreground-muted">
-          Download posted transactions as a formula-injection-safe CSV with exact signed INR
-          amounts.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Tools / Export"
+        title="Export transactions"
+        description="Download posted transactions as a formula-injection-safe CSV with exact signed INR amounts."
+      />
 
-      <form
-        className="space-y-5 rounded-xl border border-border bg-surface-elevated p-5 sm:p-7"
-        onSubmit={submit}
-      >
+      <form className="glass-card space-y-5 rounded-3xl p-5 sm:p-7" onSubmit={submit}>
         <fieldset className="space-y-3">
           <legend className="font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
             Date range
           </legend>
-          <label className="flex min-h-11 items-center gap-3 rounded-lg border border-border px-4 text-sm">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface-muted/45 px-4 text-sm transition-colors has-[:checked]:border-accent/50 has-[:checked]:bg-accent-glow/30">
             <input
               type="radio"
               name="date-range-mode"
@@ -90,7 +87,7 @@ export function ExportCsvForm(): ReactNode {
             />
             All posted transactions
           </label>
-          <label className="flex min-h-11 items-center gap-3 rounded-lg border border-border px-4 text-sm">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface-muted/45 px-4 text-sm transition-colors has-[:checked]:border-accent/50 has-[:checked]:bg-accent-glow/30">
             <input
               type="radio"
               name="date-range-mode"
@@ -137,13 +134,13 @@ export function ExportCsvForm(): ReactNode {
         </Button>
       </form>
 
-      <section className="rounded-xl border border-border bg-surface-elevated p-5">
-        <h2 className="font-bold">Included columns</h2>
+      <SpotlightCard as="section" hoverable={false} className="p-5 sm:p-6">
+        <h2 className="font-bold text-foreground">Included columns</h2>
         <p className="mt-2 text-sm text-foreground-muted">
           Date, type, status, account, category, description, tags, and amount. Reversed and
           reversal entries are excluded.
         </p>
-      </section>
+      </SpotlightCard>
     </section>
   );
 }

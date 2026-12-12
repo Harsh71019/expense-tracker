@@ -41,7 +41,7 @@ export function ReviewFeedbackDialog({
       labelledBy="review-feedback-title"
       describedBy="review-feedback-description"
       onClose={onClose}
-      panelClassName="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl"
+      panelClassName="glass-card w-full max-w-md rounded-3xl border border-line-strong p-6 shadow-xl"
     >
       <div className="space-y-4">
         <div>
@@ -63,7 +63,7 @@ export function ReviewFeedbackDialog({
               className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                 action === "accepted"
                   ? "border-income/40 bg-income/10 text-income font-bold"
-                  : "border-border bg-surface-muted/50 text-foreground-muted hover:text-foreground"
+                  : "border-line bg-surface-muted/45 text-foreground-muted hover:text-foreground"
               }`}
             >
               ✓ Confirm Accuracy
@@ -71,10 +71,10 @@ export function ReviewFeedbackDialog({
             <button
               type="button"
               onClick={() => setAction("modified")}
-              className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+              className={`rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
                 action === "modified"
                   ? "border-accent/40 bg-accent-glow text-accent font-bold"
-                  : "border-border bg-surface-muted/50 text-foreground-muted hover:text-foreground"
+                  : "border-line bg-surface-muted/45 text-foreground-muted hover:text-foreground"
               }`}
             >
               ✎ Modified / Adjusted
@@ -82,10 +82,10 @@ export function ReviewFeedbackDialog({
             <button
               type="button"
               onClick={() => setAction("rejected")}
-              className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+              className={`rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
                 action === "rejected"
                   ? "border-expense/40 bg-expense/10 text-expense font-bold"
-                  : "border-border bg-surface-muted/50 text-foreground-muted hover:text-foreground"
+                  : "border-line bg-surface-muted/45 text-foreground-muted hover:text-foreground"
               }`}
             >
               ✕ Inaccurate
@@ -106,10 +106,10 @@ export function ReviewFeedbackDialog({
                 key={star}
                 type="button"
                 onClick={() => setRating(star)}
-                className={`h-9 w-9 rounded-lg border text-sm font-bold transition-colors ${
+                className={`h-9 w-9 rounded-xl border text-sm font-bold transition-colors ${
                   rating >= star
                     ? "border-accent/50 bg-accent-glow text-accent"
-                    : "border-border bg-surface-muted/50 text-foreground-muted"
+                    : "border-line bg-surface-muted/45 text-foreground-muted"
                 }`}
               >
                 ★
@@ -131,7 +131,7 @@ export function ReviewFeedbackDialog({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g. Expected higher sensitivity for variable amounts"
-            className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs text-foreground placeholder:text-foreground-muted/60 focus:border-accent focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-line bg-surface-muted/45 px-3 py-2 text-xs text-foreground placeholder:text-foreground-muted/60 focus:border-accent focus:outline-none"
             maxLength={200}
           />
         </div>

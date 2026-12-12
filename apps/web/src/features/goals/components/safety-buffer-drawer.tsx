@@ -92,12 +92,15 @@ export function SafetyBufferDrawer({
       variant="drawer"
       panelClassName="max-w-lg"
     >
-      <div className="flex items-center justify-between border-b border-border pb-4">
+      <div className="flex items-center justify-between border-b border-line pb-4">
         <div>
-          <h2 id="safety-buffer-title" className="text-lg font-bold text-foreground">
+          <p className="font-mono text-2xs font-bold tracking-[0.2em] text-accent uppercase">
+            Reserve cushion
+          </p>
+          <h2 id="safety-buffer-title" className="mt-1 text-lg font-bold text-foreground">
             Safety Buffer Settings
           </h2>
-          <p className="text-xs text-foreground-muted">
+          <p className="mt-0.5 text-xs text-foreground-muted">
             Configure your reserve cushion before cash is allocated to goals
           </p>
         </div>
@@ -105,33 +108,35 @@ export function SafetyBufferDrawer({
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className="rounded-lg p-2 text-foreground-muted hover:bg-surface-muted hover:text-foreground"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line-strong bg-surface-muted/60 text-foreground-muted transition-colors hover:text-foreground"
         >
           ✕
         </button>
       </div>
 
       {state ? (
-        <div className="my-4 space-y-1 rounded-xl border border-border bg-surface-muted/50 p-3.5 text-xs text-foreground-muted">
+        <div className="my-4 space-y-1.5 rounded-2xl border border-line bg-surface-muted/45 p-4 text-xs text-foreground-muted">
           <div className="flex justify-between">
             <span>Current Liquid Reserve:</span>
-            <span className="font-semibold text-foreground">
+            <span className="tnum font-mono font-semibold text-foreground">
               {formatMinor(state.liquidBalanceMinor)}
             </span>
           </div>
           <div className="flex justify-between">
             <span>Target Safety Cushion:</span>
-            <span className="font-semibold text-foreground">{formatMinor(state.targetMinor)}</span>
+            <span className="tnum font-mono font-semibold text-foreground">
+              {formatMinor(state.targetMinor)}
+            </span>
           </div>
           {state.bufferGapMinor > 0 ? (
             <div className="flex justify-between font-medium text-warning">
               <span>Reserve Shortfall (to replenish first):</span>
-              <span>{formatMinor(state.bufferGapMinor)}</span>
+              <span className="tnum font-mono">{formatMinor(state.bufferGapMinor)}</span>
             </div>
           ) : (
             <div className="flex justify-between font-medium text-income">
               <span>Buffer Surplus (fully funded):</span>
-              <span>+{formatMinor(state.bufferSurplusMinor)}</span>
+              <span className="tnum font-mono">+{formatMinor(state.bufferSurplusMinor)}</span>
             </div>
           )}
         </div>
@@ -139,15 +144,17 @@ export function SafetyBufferDrawer({
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         <div>
-          <p className="mb-1.5 block text-xs font-semibold text-foreground-muted">Cushion Method</p>
+          <p className="mb-1.5 block font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
+            Cushion Method
+          </p>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => setMode("essential_months")}
-              className={`rounded-lg border px-3 py-2 text-center text-xs font-medium transition-colors ${
+              className={`rounded-xl border px-3 py-2 text-center text-xs font-medium transition-colors ${
                 mode === "essential_months"
-                  ? "border-accent bg-accent/10 font-semibold text-accent"
-                  : "border-border bg-surface text-foreground hover:bg-surface-muted"
+                  ? "border-accent bg-accent-glow font-semibold text-accent"
+                  : "border-line bg-surface-muted/45 text-foreground hover:bg-surface-muted"
               }`}
             >
               Expense Months
@@ -155,10 +162,10 @@ export function SafetyBufferDrawer({
             <button
               type="button"
               onClick={() => setMode("fixed_amount")}
-              className={`rounded-lg border px-3 py-2 text-center text-xs font-medium transition-colors ${
+              className={`rounded-xl border px-3 py-2 text-center text-xs font-medium transition-colors ${
                 mode === "fixed_amount"
-                  ? "border-accent bg-accent/10 font-semibold text-accent"
-                  : "border-border bg-surface text-foreground hover:bg-surface-muted"
+                  ? "border-accent bg-accent-glow font-semibold text-accent"
+                  : "border-line bg-surface-muted/45 text-foreground hover:bg-surface-muted"
               }`}
             >
               Fixed Amount
@@ -166,10 +173,10 @@ export function SafetyBufferDrawer({
             <button
               type="button"
               onClick={() => setMode("emergency_fund_goal")}
-              className={`rounded-lg border px-3 py-2 text-center text-xs font-medium transition-colors ${
+              className={`rounded-xl border px-3 py-2 text-center text-xs font-medium transition-colors ${
                 mode === "emergency_fund_goal"
-                  ? "border-accent bg-accent/10 font-semibold text-accent"
-                  : "border-border bg-surface text-foreground hover:bg-surface-muted"
+                  ? "border-accent bg-accent-glow font-semibold text-accent"
+                  : "border-line bg-surface-muted/45 text-foreground hover:bg-surface-muted"
               }`}
             >
               Linked Goal
@@ -181,7 +188,7 @@ export function SafetyBufferDrawer({
           <div>
             <label
               htmlFor="buffer-months"
-              className="mb-1 block text-xs font-semibold text-foreground-muted"
+              className="mb-1 block font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase"
             >
               Number of Essential Expense Months
             </label>
@@ -189,7 +196,7 @@ export function SafetyBufferDrawer({
               id="buffer-months"
               value={months}
               onChange={(event) => setMonths(Number(event.target.value))}
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-line-strong bg-surface-muted/60 px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
             >
               {[1, 2, 3, 4, 5, 6, 9, 12].map((monthCount) => (
                 <option key={monthCount} value={monthCount}>
@@ -197,7 +204,7 @@ export function SafetyBufferDrawer({
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-2xs text-foreground-muted">
+            <p className="mt-1.5 text-2xs text-foreground-muted">
               Multiplies monthly recurring commitments and credit card bills.
             </p>
           </div>
@@ -217,7 +224,7 @@ export function SafetyBufferDrawer({
           <div>
             <label
               htmlFor="buffer-goal"
-              className="mb-1 block text-xs font-semibold text-foreground-muted"
+              className="mb-1 block font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase"
             >
               Select Linked Emergency Goal
             </label>
@@ -228,7 +235,7 @@ export function SafetyBufferDrawer({
                 id="buffer-goal"
                 value={emergencyFundGoalId}
                 onChange={(event) => setEmergencyFundGoalId(event.target.value)}
-                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-line-strong bg-surface-muted/60 px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
               >
                 {activeGoals.map((goal) => (
                   <option key={goal.id} value={goal.id}>
@@ -244,7 +251,7 @@ export function SafetyBufferDrawer({
           <p className="text-xs font-medium text-expense">{error}</p>
         ) : null}
 
-        <div className="flex justify-end gap-2 border-t border-border pt-4">
+        <div className="flex justify-end gap-2 border-t border-line pt-4">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             Cancel
           </Button>

@@ -1,8 +1,8 @@
 "use client";
 
 import {
-  formatMinor,
   formatMicroUnits,
+  formatMinor,
   formatPricePerUnit,
   MAX_PORTFOLIO_IMPORT_FILE_SIZE_BYTES,
   type Asset,
@@ -10,9 +10,6 @@ import {
   type PortfolioImportRow,
   type PortfolioImportRowAction
 } from "@treasury-ops/shared";
-import Link from "next/link";
-import { useState } from "react";
-import type { ChangeEvent, DragEvent, ReactNode } from "react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -25,10 +22,15 @@ import {
   Trash2,
   Upload
 } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import type { ChangeEvent, DragEvent, ReactNode } from "react";
 
+import { AnimatedList, AnimatedListItem, SpotlightCard } from "@/components/bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DialogSurface } from "@/components/ui/dialog";
+import { PageHeader } from "@/components/ui/page-header";
 import { toast } from "@/lib/toast";
 
 import {
@@ -154,40 +156,41 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/assets"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-foreground-muted hover:text-foreground"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to Assets
-            </Link>
-          </div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl mt-1">
-            CAS Portfolio Import
-          </h1>
-          <p className="text-xs text-foreground-muted">
-            Import mutual fund holdings and transactions from CAMS / KFintech Consolidated Account
-            Statements.
-          </p>
-        </div>
-        {activeBatchId !== undefined && (
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              setActiveBatchId(undefined);
-              setFile(undefined);
-            }}
-          >
-            + Upload New Statement
-          </Button>
-        )}
-      </header>
+      <div className="space-y-2">
+        <Link
+          href="/assets"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Assets
+        </Link>
+        <PageHeader
+          eyebrow="Wealth / CAS import"
+          title="CAS Portfolio Import"
+          size="compact"
+          description="Import mutual fund holdings and transactions from CAMS / KFintech Consolidated Account Statements."
+          action={
+            activeBatchId !== undefined ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setActiveBatchId(undefined);
+                  setFile(undefined);
+                }}
+              >
+                + Upload New Statement
+              </Button>
+            ) : undefined
+          }
+        />
+      </div>
 
       {activeBatchId === undefined ? (
-        <div className="rounded-2xl border border-border bg-surface-elevated p-6 space-y-5">
+        <SpotlightCard
+          spotlightColor="var(--color-accent)"
+          spotlightSize={480}
+          className="space-y-5 p-6"
+        >
           <label
             onDragOver={(e) => {
               e.preventDefault();
@@ -195,12 +198,12 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
             }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleFileDrop}
-            className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition-colors cursor-pointer ${
+            className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${
               isDragging
                 ? "border-accent bg-accent/5"
                 : file !== undefined
-                  ? "border-emerald-500/50 bg-emerald-500/5"
-                  : "border-border hover:border-foreground-muted/40 hover:bg-surface-muted/30"
+                  ? "border-income/50 bg-income/5"
+                  : "border-line-strong bg-surface-muted/35 hover:border-accent/40 hover:bg-surface-muted/55"
             }`}
           >
             <input
@@ -218,9 +221,9 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
                 }
               }}
             />
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted text-foreground-muted">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-surface-muted/65 text-foreground-muted">
               {file !== undefined ? (
-                <FileText className="h-6 w-6 text-emerald-500" />
+                <FileText className="h-6 w-6 text-income" />
               ) : (
                 <Upload className="h-6 w-6" />
               )}
@@ -234,10 +237,10 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
             </p>
           </label>
 
-          <div className="grid gap-2 max-w-md">
-            <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+          <div className="grid max-w-md gap-2">
+            <label className="flex items-center justify-between text-xs font-semibold text-foreground">
               <span>PDF Password (if protected)</span>
-              <span className="text-foreground-muted font-normal">Usually your PAN or DOB</span>
+              <span className="font-normal text-foreground-muted">Usually your PAN or DOB</span>
             </label>
             <div className="relative">
               <input
@@ -245,17 +248,17 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="e.g. ABCDE1234F or DDMMYYYY"
-                className="w-full rounded-xl border border-border bg-surface-muted/50 px-3.5 py-2 text-sm text-foreground placeholder:text-foreground-muted/50 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent pr-10"
+                className="w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2 pr-10 text-sm text-foreground placeholder:text-foreground-muted/50 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground-muted hover:text-foreground"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-foreground-muted hover:text-foreground"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            <p className="text-[11px] text-foreground-muted flex items-center gap-1 mt-0.5">
+            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-foreground-muted">
               <Lock className="h-3 w-3" /> Password is used only to decrypt in memory and is never
               logged or stored.
             </p>
@@ -277,11 +280,15 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
               )}
             </Button>
           </div>
-        </div>
+        </SpotlightCard>
       ) : (
         <div className="space-y-5">
           {/* Active Batch Banner */}
-          <div className="rounded-2xl border border-border bg-surface-elevated p-5 space-y-3">
+          <SpotlightCard
+            spotlightColor="var(--color-chart-1)"
+            spotlightSize={480}
+            className="space-y-3 p-5 sm:p-6"
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -291,7 +298,7 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
                   {activeBatch && <BatchStatusBadge status={activeBatch.status} />}
                 </div>
                 {activeBatch?.statementAsOf && (
-                  <p className="text-xs text-foreground-muted mt-0.5">
+                  <p className="mt-0.5 text-xs text-foreground-muted">
                     As of: {dateFormatter.format(new Date(activeBatch.statementAsOf))}
                   </p>
                 )}
@@ -325,22 +332,22 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
                     disabled={deleteMutation.isPending}
                     onClick={() => setDeleteTarget(activeBatch)}
                   >
-                    <Trash2 className="h-4 w-4 mr-1.5" /> Delete Import
+                    <Trash2 className="mr-1.5 h-4 w-4" /> Delete Import
                   </Button>
                 )}
               </div>
             </div>
 
             {(activeBatch?.status === "queued" || activeBatch?.status === "parsing") && (
-              <div className="flex items-center gap-2 text-sm text-foreground-muted py-4">
+              <div className="flex items-center gap-2 py-4 text-sm text-foreground-muted">
                 <Loader2 className="h-4 w-4 animate-spin text-accent" />
                 <span>Reading PDF text stream and matching fund schemes with AMFI catalog...</span>
               </div>
             )}
 
             {activeBatch?.status === "failed" && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-500 flex items-start gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 rounded-2xl border border-expense/30 bg-expense/10 p-3.5 text-xs text-expense">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <div>
                   <p className="font-semibold">Statement parsing failed</p>
                   <p className="mt-0.5">
@@ -353,12 +360,17 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
                 </div>
               </div>
             )}
-          </div>
+          </SpotlightCard>
 
           {/* Staged Rows Review Table */}
           {rows.length > 0 && (
-            <div className="rounded-2xl border border-border bg-surface-elevated overflow-hidden">
-              <div className="p-4 border-b border-border flex items-center justify-between">
+            <SpotlightCard
+              spotlightColor="var(--color-chart-4)"
+              spotlightSize={520}
+              hoverable={false}
+              className="overflow-hidden"
+            >
+              <div className="flex items-center justify-between border-b border-line p-4 sm:px-6">
                 <h3 className="text-sm font-semibold text-foreground">
                   Parsed Holdings &amp; Transactions ({rows.length})
                 </h3>
@@ -368,19 +380,19 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-surface-muted/60 border-b border-border text-foreground-muted font-medium">
+                  <thead className="border-b border-line bg-surface-muted/45 font-mono text-2xs font-medium tracking-wider text-foreground-muted uppercase">
                     <tr>
-                      <th className="p-3 w-10 text-center">Inc</th>
+                      <th className="w-10 p-3 text-center">Inc</th>
                       <th className="p-3">Scheme &amp; Folio</th>
                       <th className="p-3">ISIN / Code</th>
                       <th className="p-3 text-right">Units</th>
                       <th className="p-3 text-right">NAV (₹)</th>
-                      <th className="p-3 text-right">Amount (₹)</th>
+                      <th className="p-3 text-right">Amount</th>
                       <th className="p-3">Match Status</th>
                       <th className="p-3">Target Asset</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-line">
                     {rows.map((row) => (
                       <RowItem
                         key={row.id}
@@ -400,74 +412,77 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </SpotlightCard>
           )}
         </div>
       )}
 
       {/* Past Batches History */}
       {batchesQuery.data !== undefined && batchesQuery.data.length > 0 && (
-        <div className="rounded-2xl border border-border bg-surface-elevated p-5 space-y-3 mt-8">
+        <SpotlightCard
+          spotlightColor="var(--color-chart-2)"
+          spotlightSize={480}
+          className="mt-8 space-y-3 p-5 sm:p-6"
+        >
           <h3 className="text-sm font-semibold text-foreground">Past CAS Statements</h3>
-          <div className="divide-y divide-border">
-            {batchesQuery.data.map((batch) => (
-              <div
-                key={batch.id}
-                className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setActiveBatchId(batch.id)}
-                      className="font-medium text-foreground hover:text-accent underline text-left"
-                    >
-                      {batch.filename}
-                    </button>
-                    <BatchStatusBadge status={batch.status} />
+          <AnimatedList className="divide-y divide-line">
+            {batchesQuery.data.map((batch, index) => (
+              <AnimatedListItem key={batch.id} index={index}>
+                <div className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveBatchId(batch.id)}
+                        className="text-left font-medium text-foreground underline hover:text-accent"
+                      >
+                        {batch.filename}
+                      </button>
+                      <BatchStatusBadge status={batch.status} />
+                    </div>
+                    <p className="tnum mt-0.5 text-foreground-muted">
+                      Uploaded {dateFormatter.format(new Date(batch.createdAt))} • {batch.rowCount}{" "}
+                      rows
+                    </p>
                   </div>
-                  <p className="text-foreground-muted mt-0.5">
-                    Uploaded {dateFormatter.format(new Date(batch.createdAt))} • {batch.rowCount}{" "}
-                    rows
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setActiveBatchId(batch.id)}
-                  >
-                    View Details
-                  </Button>
-                  {batch.status === "completed" && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      disabled={revertMutation.isPending}
-                      onClick={() => handleRevert(batch.id)}
-                    >
-                      <RotateCcw className="h-3 w-3 mr-1" /> Revert
-                    </Button>
-                  )}
-                  {isDiscardableStatus(batch.status) && (
+                  <div className="flex items-center gap-2">
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      disabled={deleteMutation.isPending}
-                      onClick={() => setDeleteTarget(batch)}
-                      className="text-expense hover:text-expense"
+                      onClick={() => setActiveBatchId(batch.id)}
                     >
-                      <Trash2 className="h-3 w-3 mr-1" /> Delete
+                      View Details
                     </Button>
-                  )}
+                    {batch.status === "completed" && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={revertMutation.isPending}
+                        onClick={() => handleRevert(batch.id)}
+                      >
+                        <RotateCcw className="mr-1 h-3 w-3" /> Revert
+                      </Button>
+                    )}
+                    {isDiscardableStatus(batch.status) && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => setDeleteTarget(batch)}
+                        className="text-expense hover:text-expense"
+                      >
+                        <Trash2 className="mr-1 h-3 w-3" /> Delete
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </AnimatedListItem>
             ))}
-          </div>
-        </div>
+          </AnimatedList>
+        </SpotlightCard>
       )}
 
       {deleteTarget !== undefined && (
@@ -547,39 +562,39 @@ function RowItem({
   }) => void;
 }>): ReactNode {
   return (
-    <tr className={!row.include ? "opacity-40 bg-surface-muted/20" : ""}>
+    <tr className={!row.include ? "bg-surface-muted/20 opacity-40" : "hover:bg-surface-muted/35"}>
       <td className="p-3 text-center">
         <input
           type="checkbox"
           checked={row.include}
           onChange={(e) => onUpdate({ include: e.target.checked })}
-          className="rounded border-border text-accent focus:ring-accent"
+          className="rounded border-line text-accent focus:ring-accent"
         />
       </td>
-      <td className="p-3 max-w-xs">
-        <p className="font-medium text-foreground truncate">{row.displayName}</p>
+      <td className="max-w-xs p-3">
+        <p className="truncate font-medium text-foreground">{row.displayName}</p>
         <p className="text-[11px] text-foreground-muted">
           Folio: {row.folioReferenceMasked ?? "N/A"} • {row.rowKind}
         </p>
       </td>
-      <td className="p-3 text-foreground-muted font-mono text-[11px]">
+      <td className="p-3 font-mono text-[11px] text-foreground-muted">
         {row.isin ?? row.schemeCode ?? "—"}
       </td>
-      <td className="p-3 text-right font-mono text-foreground">
+      <td className="tnum p-3 text-right font-mono text-foreground">
         {row.quantityMicroUnits !== null ? formatMicroUnits(row.quantityMicroUnits) : "—"}
       </td>
-      <td className="p-3 text-right font-mono text-foreground">
+      <td className="tnum p-3 text-right font-mono text-foreground">
         {row.navMicroRupeesPerUnit !== undefined
           ? `₹${formatPricePerUnit(row.navMicroRupeesPerUnit)}`
           : "—"}
       </td>
-      <td className="p-3 text-right font-mono text-foreground font-semibold">
-        {row.grossAmountMinor !== undefined ? `₹${formatMinor(row.grossAmountMinor)}` : "—"}
+      <td className="tnum p-3 text-right font-mono font-semibold text-foreground">
+        {row.grossAmountMinor !== undefined ? formatMinor(row.grossAmountMinor) : "—"}
       </td>
       <td className="p-3">
         <RowMatchBadge status={row.matchStatus} />
       </td>
-      <td className="p-3 min-w-44">
+      <td className="min-w-44 p-3">
         <select
           value={row.proposedAssetId ?? ""}
           onChange={(e) => {
@@ -589,7 +604,7 @@ function RowItem({
               proposedAction: val !== "" ? "append_event" : "create_asset"
             });
           }}
-          className="w-full rounded-lg border border-border bg-surface-muted/60 px-2 py-1 text-xs text-foreground focus:border-accent focus:outline-none"
+          className="w-full rounded-lg border border-line bg-surface-muted/45 px-2 py-1 text-xs text-foreground focus:border-accent focus:outline-none"
         >
           {assetOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>

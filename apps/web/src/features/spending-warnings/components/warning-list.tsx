@@ -4,6 +4,7 @@ import type { SpendingWarning, SpendingWarningAnalysisStatus } from "@treasury-o
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { AnimatedListItem } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 
 import type { WarningFilterValue } from "../model/filters";
@@ -52,9 +53,11 @@ export function WarningList({
         ) : null
       ) : (
         <ul className="flex flex-col gap-4">
-          {visible.map((item) => (
+          {visible.map((item, index) => (
             <li key={item.id}>
-              <WarningCard warning={item} onDismissed={handleDismissed} />
+              <AnimatedListItem index={index}>
+                <WarningCard warning={item} onDismissed={handleDismissed} />
+              </AnimatedListItem>
             </li>
           ))}
         </ul>

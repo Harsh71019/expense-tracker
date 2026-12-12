@@ -12,7 +12,7 @@ export function AccountSpendingBreakdown({
   const total = sumMinorAmounts(items.map((item) => item.amountMinor));
   if (items.length === 0 || total === 0) {
     return (
-      <div className="grid min-h-56 place-items-center rounded-xl border border-dashed border-border bg-surface-muted/30 px-6 text-center">
+      <div className="grid min-h-56 place-items-center rounded-2xl border border-dashed border-line bg-surface-muted/35 px-6 text-center">
         <div>
           <p className="text-sm font-semibold text-foreground">No categorized spending</p>
           <p className="mt-1 text-xs leading-relaxed text-foreground-muted">

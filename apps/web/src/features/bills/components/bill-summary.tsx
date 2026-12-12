@@ -1,6 +1,7 @@
 import type { BillDetail } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Money } from "@/components/ui/money";
 
 import { billProgress, dueLabel, formatBillDate } from "../model/bill-presentation";
@@ -8,7 +9,12 @@ import { billProgress, dueLabel, formatBillDate } from "../model/bill-presentati
 export function BillSummary({ detail }: Readonly<{ detail: BillDetail }>): ReactNode {
   const progress = billProgress(detail.bill);
   return (
-    <section className="rounded-2xl border border-border bg-surface-elevated p-6 sm:p-7">
+    <SpotlightCard
+      as="section"
+      spotlightColor="var(--color-accent)"
+      spotlightSize={480}
+      className="p-6 sm:p-7"
+    >
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div>
           <p className="font-mono text-2xs font-bold tracking-[0.2em] text-accent uppercase">
@@ -34,7 +40,7 @@ export function BillSummary({ detail }: Readonly<{ detail: BillDetail }>): React
         </div>
       </div>
 
-      <div className="mt-7 grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-3">
+      <div className="mt-7 grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-3">
         <div>
           <p className="text-xs text-foreground-muted">Immutable cycle amount</p>
           <div className="mt-1">
@@ -61,6 +67,6 @@ export function BillSummary({ detail }: Readonly<{ detail: BillDetail }>): React
           </div>
         </div>
       </div>
-    </section>
+    </SpotlightCard>
   );
 }

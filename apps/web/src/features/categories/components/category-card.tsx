@@ -68,7 +68,7 @@ export function CategoryCard({
   const budgetOver = budget !== undefined && budget.remainingMinor < 0;
 
   return (
-    <div className="relative overflow-visible rounded-2xl border border-border/80 bg-surface-elevated p-5 shadow-xs transition-all duration-200 hover:border-accent/40 hover:shadow-md focus-within:z-20">
+    <div className="glass-card glass-card-hover relative overflow-visible rounded-3xl p-5 transition-all duration-200 focus-within:z-20">
       {/* Top Header Row */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0 flex-1">
@@ -100,9 +100,7 @@ export function CategoryCard({
                     className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                       parent.group === "essential"
                         ? "border-accent/30 bg-accent/10 text-accent hover:bg-accent/20"
-                        : parent.group === "lifestyle"
-                          ? "border-border bg-surface-muted text-foreground-muted hover:bg-surface-muted/80 hover:text-foreground"
-                          : "border-border bg-surface-muted text-foreground-muted hover:bg-surface-muted/80 hover:text-foreground"
+                        : "border-line bg-surface-muted/60 text-foreground-muted hover:border-line-strong hover:text-foreground"
                     }`}
                   >
                     <span>
@@ -116,7 +114,7 @@ export function CategoryCard({
                   </button>
 
                   {groupDropdownOpen ? (
-                    <div className="absolute top-7 left-0 z-50 w-48 overflow-hidden rounded-xl border border-border bg-surface-elevated p-1 shadow-xl animate-fade-in">
+                    <div className="glass-card absolute top-7 left-0 z-50 w-48 overflow-hidden rounded-2xl border border-line-strong p-1 shadow-xl animate-fade-in">
                       <p className="px-2.5 py-1 text-2xs font-mono font-bold uppercase tracking-wider text-foreground-muted">
                         50/30/20 Grouping
                       </p>
@@ -152,7 +150,7 @@ export function CategoryCard({
               )}
             </div>
 
-            <p className="mt-0.5 text-xs text-foreground-muted">
+            <p className="tnum mt-0.5 text-xs text-foreground-muted">
               {subcategories.length > 0
                 ? `${subcategories.length} subcategor${subcategories.length === 1 ? "y" : "ies"}`
                 : "Top-level category"}
@@ -167,7 +165,7 @@ export function CategoryCard({
               type="button"
               aria-label={`Add subcategory to ${parent.name}`}
               onClick={() => onAddSubcategory(parent)}
-              className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-border/80 bg-surface-muted/60 px-2.5 py-1.5 text-xs font-medium text-foreground-muted hover:border-accent/40 hover:bg-surface-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="hidden items-center gap-1 rounded-xl border border-line bg-surface-muted/45 px-2.5 py-1.5 text-xs font-medium text-foreground-muted transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:inline-flex"
             >
               <span className="text-sm font-bold leading-none">+</span> Subcategory
             </button>
@@ -178,7 +176,7 @@ export function CategoryCard({
             aria-label={`Actions for ${parent.name}`}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-border/70 bg-surface-muted/60 text-base text-foreground-muted hover:bg-surface-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-surface-muted/45 text-base text-foreground-muted transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             ⋯
           </button>
@@ -195,12 +193,12 @@ export function CategoryCard({
       </div>
 
       {/* Monthly Spend & Activity Row */}
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border/60 bg-surface-muted/40 px-3.5 py-2.5 text-xs">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-line bg-surface-muted/45 px-3.5 py-2.5 text-xs">
         <div className="flex items-center gap-2">
           <span className="font-mono text-2xs font-bold uppercase tracking-wider text-foreground-muted">
             This month:
           </span>
-          <span className="font-semibold text-foreground">
+          <span className="tnum font-semibold text-foreground">
             {hasActivity
               ? isExpense
                 ? `${formatMinor(spentMinor)} spent`
@@ -208,7 +206,7 @@ export function CategoryCard({
               : "No activity this month"}
           </span>
           {hasActivity ? (
-            <span className="text-foreground-muted font-mono text-2xs">
+            <span className="tnum font-mono text-2xs text-foreground-muted">
               ({txnCount} txn{txnCount === 1 ? "" : "s"})
             </span>
           ) : null}
@@ -227,17 +225,17 @@ export function CategoryCard({
 
       {/* Mini Budget Meter if budget exists */}
       {budget !== undefined ? (
-        <div className="mt-2.5 rounded-xl border border-border/60 bg-surface-muted/30 p-2.5 text-xs">
+        <div className="mt-2.5 rounded-2xl border border-line bg-surface-muted/45 p-3 text-xs">
           <div className="flex items-center justify-between text-2xs">
             <span className="font-medium text-foreground-muted">
               Monthly Budget:{" "}
-              <span className="font-semibold text-foreground">
+              <span className="tnum font-semibold text-foreground">
                 {formatSignedCompactMinor(budget.spentMinor)}
               </span>{" "}
-              / {formatSignedCompactMinor(budget.budget.limitMinor)}
+              / <span className="tnum">{formatSignedCompactMinor(budget.budget.limitMinor)}</span>
             </span>
             <span
-              className={`font-mono font-bold ${
+              className={`tnum font-mono font-bold ${
                 budgetOver
                   ? "text-expense"
                   : budget.state === "approaching"
@@ -248,7 +246,7 @@ export function CategoryCard({
               {budgetOver ? "Exceeded" : `${budgetUtilization}%`}
             </span>
           </div>
-          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-border">
+          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
             <div
               style={{ width: `${budgetUtilization}%` }}
               className={`h-full rounded-full transition-all duration-300 ${
@@ -265,8 +263,8 @@ export function CategoryCard({
 
       {/* Subcategories Tree Section */}
       {subcategories.length === 0 ? null : (
-        <div className="mt-4 space-y-1.5 border-t border-border/70 pt-3.5">
-          <p className="mb-2 font-mono text-2xs font-bold uppercase tracking-wider text-foreground-muted">
+        <div className="mt-4 space-y-1.5 border-t border-line pt-3.5">
+          <p className="tnum mb-2 font-mono text-2xs font-bold uppercase tracking-wider text-foreground-muted">
             Subcategories ({subcategories.length})
           </p>
           {subcategories.map((child) => (
@@ -310,7 +308,7 @@ function CategoryTreeItem({
 
   return (
     <div style={{ marginLeft: Math.min(depth, 4) * 12 }}>
-      <div className="group relative flex min-h-10 items-center justify-between gap-2 rounded-xl border border-border/80 bg-surface-muted/70 py-1.5 pr-1.5 pl-2 text-xs font-semibold text-foreground hover:border-accent/30 hover:bg-surface-muted transition-colors">
+      <div className="group relative flex min-h-10 items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted/45 py-1.5 pr-1.5 pl-2 text-xs font-semibold text-foreground transition-colors hover:border-line-strong hover:bg-surface-muted/80">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <span
             style={swatchStyle(category.color)}
@@ -336,7 +334,7 @@ function CategoryTreeItem({
           {txnCount > 0 ? (
             <Link
               href={`/transactions?categoryId=${category.id}`}
-              className="font-mono text-2xs font-medium text-foreground-muted hover:text-accent hover:underline transition-colors"
+              className="tnum font-mono text-2xs font-medium text-foreground-muted transition-colors hover:text-accent hover:underline"
             >
               {formatMinor(spentMinor)} ({txnCount})
             </Link>
@@ -365,7 +363,7 @@ function CategoryTreeItem({
       </div>
 
       {children.length === 0 ? null : (
-        <div className="mt-1.5 space-y-1.5 border-l-2 border-border/80 pl-2.5 ml-3">
+        <div className="mt-1.5 ml-3 space-y-1.5 border-l-2 border-line pl-2.5">
           {children.map((child) => (
             <CategoryTreeItem
               key={child.id}
@@ -415,7 +413,7 @@ function CategoryActionMenu({
   return (
     <div
       aria-label={`Actions for ${category.name}`}
-      className="absolute top-8 right-0 z-50 w-44 overflow-hidden rounded-xl border border-border bg-surface-elevated p-1 shadow-xl animate-fade-in"
+      className="glass-card absolute top-8 right-0 z-50 w-44 overflow-hidden rounded-2xl border border-line-strong p-1 shadow-xl animate-fade-in"
     >
       {onAddSubcategory !== undefined && category.parentId === undefined ? (
         <button
@@ -454,7 +452,7 @@ function CategoryActionMenu({
         </>
       ) : null}
 
-      <div className="my-1 border-t border-border/60" />
+      <div className="my-1 border-t border-line" />
 
       <button
         type="button"

@@ -1,42 +1,48 @@
 @import "tailwindcss";
 
 @theme {
-  --color-surface: #f6f8f6;
-  --color-surface-muted: #f0f4f0;
+  --color-surface: #f6f7fb;
+  --color-surface-muted: #edf0f7;
   --color-surface-elevated: #ffffff;
-  --color-border: #e2e8e3;
-  --color-foreground: #0d1512;
-  --color-foreground-muted: #5f6f67;
+  --color-panel: rgba(255, 255, 255, 0.84);
+  --color-border: rgba(15, 23, 42, 0.1);
+  --color-line: rgba(15, 23, 42, 0.08);
+  --color-line-strong: rgba(15, 23, 42, 0.18);
+  --color-grid: rgba(15, 23, 42, 0.07);
+  --color-axis: rgba(15, 23, 42, 0.22);
+  --color-foreground: #0f172a;
+  --color-foreground-muted: #526076;
 
-  --color-accent: #087a4b;
-  --color-accent-strong: #10a367;
+  --color-accent: #2563eb;
+  --color-accent-strong: #1d4ed8;
   --color-accent-foreground: #ffffff;
-  --color-accent-glow: rgba(15, 157, 99, 0.15);
+  --color-accent-glow: rgba(37, 99, 235, 0.16);
 
-  --color-income: #087a4b;
-  --color-expense: #dc2626;
-  --color-warning: #b45309;
-  --color-reversed: #5f6f67;
+  --color-income: #059669;
+  --color-expense: #e11d48;
+  --color-warning: #d97706;
+  --color-reversed: #64748b;
 
-  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
-  --text-2xs: 0.625rem;
-  --text-2xs--line-height: 0.875rem;
+  /* Semantic data & chart palette (independent of user accent) */
+  --color-chart-1: #2563eb;
+  --color-chart-2: #059669;
+  --color-chart-3: #ea580c;
+  --color-chart-4: #7c3aed;
+  --color-chart-5: #d97706;
+  --color-chart-6: #0284c7;
+  --color-chart-7: #db2777;
+
+  --font-sans: var(--font-bricolage), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 
   /* Micro label size — the codebase's de facto smallest text step (uppercase mono
-     labels, stat-card captions, badges) collapsed from ad hoc arbitrary pixel
-     values (8-11.5px) into one token. */
+     labels, stat-card captions, badges) collapsed into one token. */
   --text-2xs: 0.625rem;
   --text-2xs--line-height: 0.875rem;
 
-  /* Micro label size — the codebase's de facto smallest text step (uppercase mono
-     labels, stat-card captions, badges) collapsed from ad hoc arbitrary pixel
-     values (8-11.5px) into one token. */
-  --text-2xs: 0.625rem;
-  --text-2xs--line-height: 0.875rem;
-
-  --shadow-glow: 0 0 20px var(--color-accent-glow);
-  --shadow-glow-strong: 0 0 30px var(--color-accent-glow);
+  --shadow-glow: 0 0 24px var(--color-accent-glow);
+  --shadow-glow-strong: 0 0 36px var(--color-accent-glow);
+  --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 40px -24px rgba(15, 23, 42, 0.14);
 
   --animate-fade-in: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   --animate-scale-up: scale-up 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -45,6 +51,8 @@
   --animate-float-glow: float-glow 12s ease-in-out infinite;
   --animate-sidebar-editor-in: sidebar-editor-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-sidebar-row-in: sidebar-row-in 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-gradient-shift: gradient-shift 7s ease-in-out infinite;
+  --animate-shine-sweep: shine-sweep 4.5s ease-in-out infinite;
 
   @keyframes fade-in {
     from {
@@ -119,67 +127,131 @@
       transform: translateY(0);
     }
   }
+
+  @keyframes gradient-shift {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  @keyframes shine-sweep {
+    0% {
+      background-position: 120% 0%;
+    }
+    100% {
+      background-position: -120% 0%;
+    }
+  }
 }
 
-/* Dark follows system preference by default. */
+/* Dark follows system preference by default — obsidian glass palette inspired by commute-tracker. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-surface: #000000;
-    --color-surface-muted: #12160f;
-    --color-surface-elevated: #0a0d0b;
-    --color-border: #1c2320;
-    --color-foreground: #f2f5f2;
-    --color-foreground-muted: #71817a;
+    --color-surface: #06070b;
+    --color-surface-muted: #0d1018;
+    --color-surface-elevated: #10121a;
+    --color-panel: rgba(16, 18, 26, 0.72);
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-line: rgba(255, 255, 255, 0.08);
+    --color-line-strong: rgba(255, 255, 255, 0.16);
+    --color-grid: rgba(255, 255, 255, 0.07);
+    --color-axis: rgba(255, 255, 255, 0.22);
+    --color-foreground: #f2f3f7;
+    --color-foreground-muted: #8b93a7;
 
-    --color-accent: #34d399;
-    --color-accent-strong: #2cb382;
-    --color-accent-foreground: #04140d;
-    --color-accent-glow: rgba(52, 211, 153, 0.15);
+    --color-accent: #4f8dff;
+    --color-accent-strong: #3b7bff;
+    --color-accent-foreground: #040814;
+    --color-accent-glow: rgba(79, 141, 255, 0.2);
 
-    --color-income: #34d399;
-    --color-expense: #f87171;
-    --color-warning: #fbbf24;
-    --color-reversed: #71817a;
+    --color-income: #2dd4a0;
+    --color-expense: #fb5f78;
+    --color-warning: #ffb347;
+    --color-reversed: #737a8c;
+
+    --color-chart-1: #4f8dff;
+    --color-chart-2: #2dd4a0;
+    --color-chart-3: #ff7a45;
+    --color-chart-4: #9b7bff;
+    --color-chart-5: #ffb347;
+    --color-chart-6: #38bdf8;
+    --color-chart-7: #ff5fa8;
+
+    --shadow-panel: 0 24px 48px -24px rgba(0, 0, 0, 0.72);
   }
 }
 
 /* Explicit choice (cookie-backed toggle) always wins over system preference. */
 :root[data-theme="light"] {
-  --color-surface: #f6f8f6;
-  --color-surface-muted: #f0f4f0;
+  --color-surface: #f6f7fb;
+  --color-surface-muted: #edf0f7;
   --color-surface-elevated: #ffffff;
-  --color-border: #e2e8e3;
-  --color-foreground: #0d1512;
-  --color-foreground-muted: #5f6f67;
+  --color-panel: rgba(255, 255, 255, 0.84);
+  --color-border: rgba(15, 23, 42, 0.1);
+  --color-line: rgba(15, 23, 42, 0.08);
+  --color-line-strong: rgba(15, 23, 42, 0.18);
+  --color-grid: rgba(15, 23, 42, 0.07);
+  --color-axis: rgba(15, 23, 42, 0.22);
+  --color-foreground: #0f172a;
+  --color-foreground-muted: #526076;
 
-  --color-accent: #087a4b;
-  --color-accent-strong: #10a367;
+  --color-accent: #2563eb;
+  --color-accent-strong: #1d4ed8;
   --color-accent-foreground: #ffffff;
-  --color-accent-glow: rgba(15, 157, 99, 0.15);
+  --color-accent-glow: rgba(37, 99, 235, 0.16);
 
-  --color-income: #087a4b;
-  --color-expense: #dc2626;
-  --color-warning: #b45309;
-  --color-reversed: #5f6f67;
+  --color-income: #059669;
+  --color-expense: #e11d48;
+  --color-warning: #d97706;
+  --color-reversed: #64748b;
+
+  --color-chart-1: #2563eb;
+  --color-chart-2: #059669;
+  --color-chart-3: #ea580c;
+  --color-chart-4: #7c3aed;
+  --color-chart-5: #d97706;
+  --color-chart-6: #0284c7;
+  --color-chart-7: #db2777;
+
+  --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 40px -24px rgba(15, 23, 42, 0.14);
 }
 
 :root[data-theme="dark"] {
-  --color-surface: #000000;
-  --color-surface-muted: #12160f;
-  --color-surface-elevated: #0a0d0b;
-  --color-border: #1c2320;
-  --color-foreground: #f2f5f2;
-  --color-foreground-muted: #71817a;
+  --color-surface: #06070b;
+  --color-surface-muted: #0d1018;
+  --color-surface-elevated: #10121a;
+  --color-panel: rgba(16, 18, 26, 0.72);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+  --color-grid: rgba(255, 255, 255, 0.07);
+  --color-axis: rgba(255, 255, 255, 0.22);
+  --color-foreground: #f2f3f7;
+  --color-foreground-muted: #8b93a7;
 
-  --color-accent: #34d399;
-  --color-accent-strong: #2cb382;
-  --color-accent-foreground: #04140d;
-  --color-accent-glow: rgba(52, 211, 153, 0.15);
+  --color-accent: #4f8dff;
+  --color-accent-strong: #3b7bff;
+  --color-accent-foreground: #040814;
+  --color-accent-glow: rgba(79, 141, 255, 0.2);
 
-  --color-income: #34d399;
-  --color-expense: #f87171;
-  --color-warning: #fbbf24;
-  --color-reversed: #71817a;
+  --color-income: #2dd4a0;
+  --color-expense: #fb5f78;
+  --color-warning: #ffb347;
+  --color-reversed: #737a8c;
+
+  --color-chart-1: #4f8dff;
+  --color-chart-2: #2dd4a0;
+  --color-chart-3: #ff7a45;
+  --color-chart-4: #9b7bff;
+  --color-chart-5: #ffb347;
+  --color-chart-6: #38bdf8;
+  --color-chart-7: #ff5fa8;
+
+  --shadow-panel: 0 24px 48px -24px rgba(0, 0, 0, 0.72);
 }
 
 /* Presets define both variants once; the mapping below selects the active theme. */
@@ -388,19 +460,58 @@ body,
 
 /* Glassmorphism & Depth Utilities */
 .glass-card {
-  background-color: color-mix(in srgb, var(--color-surface-elevated) 85%, transparent);
-  backdrop-filter: blur(12px);
-  border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+  background-color: var(--color-panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-panel);
 }
 
 .glass-card-hover {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-card-hover:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
-  box-shadow: var(--shadow-glow);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-line));
+  box-shadow: var(--shadow-panel), var(--shadow-glow);
   transform: translateY(-1px);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes live-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  80%,
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  animation: live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 /* Interactive Active Scaling Utility */

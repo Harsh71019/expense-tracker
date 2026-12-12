@@ -250,26 +250,30 @@ export function TxnList({
       <TxnFilters filters={filters} />
 
       {/* Table Subheader & Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <div className="flex flex-wrap items-center gap-3">
-          <p className="font-mono text-xs font-semibold text-foreground" aria-live="polite">
+          <p className="tnum font-mono text-xs font-semibold text-foreground" aria-live="polite">
             {transactions.length} {transactions.length === 1 ? "entry" : "entries"} loaded
           </p>
-          <div className="hidden h-3 w-px bg-border sm:block" />
+          <div className="hidden h-3 w-px bg-line sm:block" />
           {/* Quick Net Strip */}
           <div className="hidden flex-wrap items-center gap-3 text-xs text-foreground-muted sm:flex">
             <span>
               Inflow:{" "}
-              <span className="font-mono font-bold text-income">+{formatMinor(totalInflow)}</span>
+              <span className="tnum font-mono font-bold text-income">
+                +{formatMinor(totalInflow)}
+              </span>
             </span>
             <span>
               Outflow:{" "}
-              <span className="font-mono font-bold text-expense">−{formatMinor(totalOutflow)}</span>
+              <span className="tnum font-mono font-bold text-expense">
+                −{formatMinor(totalOutflow)}
+              </span>
             </span>
             <span>
               Net:{" "}
               <span
-                className={`font-mono font-bold ${netFlow >= 0 ? "text-income" : "text-expense"}`}
+                className={`tnum font-mono font-bold ${netFlow >= 0 ? "text-income" : "text-expense"}`}
               >
                 {netFlow >= 0 ? "+" : "−"}
                 {formatMinor(Math.abs(netFlow))}
@@ -280,11 +284,11 @@ export function TxnList({
 
         {/* View Density Switcher */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-xl border border-border bg-surface-muted p-1 text-xs">
+          <div className="flex items-center rounded-full border border-line bg-surface-muted/45 p-1 text-xs">
             <button
               type="button"
               onClick={() => setDensity("comfortable")}
-              className={`rounded-lg px-2.5 py-1 font-semibold transition-colors ${
+              className={`rounded-full px-3 py-1 font-semibold transition-colors ${
                 density === "comfortable"
                   ? "bg-surface-elevated text-foreground shadow-xs"
                   : "text-foreground-muted hover:text-foreground"
@@ -295,7 +299,7 @@ export function TxnList({
             <button
               type="button"
               onClick={() => setDensity("compact")}
-              className={`rounded-lg px-2.5 py-1 font-semibold transition-colors ${
+              className={`rounded-full px-3 py-1 font-semibold transition-colors ${
                 density === "compact"
                   ? "bg-surface-elevated text-foreground shadow-xs"
                   : "text-foreground-muted hover:text-foreground"
@@ -341,9 +345,9 @@ export function TxnList({
           description="Try widening the date range or clearing active filters."
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border/90 bg-surface-elevated shadow-xs">
+        <div className="glass-card overflow-hidden rounded-3xl">
           {/* Table Header */}
-          <div className="hidden border-b border-border/80 bg-surface-muted/60 md:flex">
+          <div className="hidden border-b border-line bg-surface-muted/45 md:flex">
             <div className="grid w-12 shrink-0 place-items-center">
               <input
                 type="checkbox"
@@ -403,7 +407,7 @@ export function TxnList({
           </div>
 
           {/* Table Rows */}
-          <div className="divide-y divide-border/70">
+          <div className="divide-y divide-line">
             {transactions.map((transaction) => {
               if (transaction.transferGroupId !== undefined) {
                 if (renderedTransfers.has(transaction.transferGroupId)) return null;
@@ -411,7 +415,7 @@ export function TxnList({
                 return (
                   <div
                     key={transaction.transferGroupId}
-                    className="flex items-stretch bg-surface-muted/20"
+                    className="flex items-stretch bg-surface-muted/25"
                   >
                     <div
                       className="grid w-12 shrink-0 place-items-center text-xs text-foreground-muted/40"
@@ -563,7 +567,7 @@ function BatchCategoryBar({
   return (
     <section
       aria-label="Bulk category assignment"
-      className="mb-3 rounded-2xl border border-accent/30 bg-accent/10 p-3.5 shadow-sm sm:p-4.5"
+      className="glass-card mb-3 rounded-3xl border-accent/35 bg-accent/10 p-4 sm:p-5"
     >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">

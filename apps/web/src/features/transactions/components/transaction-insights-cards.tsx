@@ -3,6 +3,7 @@
 import { formatMinor, type TransactionInsights } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { CountUp, SpotlightCard } from "@/components/bits";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconGlyph } from "@/features/categories";
 import { usePrivacy } from "@/lib/privacy/privacy-context";
@@ -17,8 +18,6 @@ const monthFormatter = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata"
 });
 
-const cardClass =
-  "min-w-0 rounded-2xl border border-border/80 bg-surface-elevated/90 p-5 shadow-sm transition-colors duration-200 hover:border-accent/35";
 const labelClass = "font-mono text-2xs font-bold tracking-[0.14em] text-foreground-muted uppercase";
 
 export function TransactionInsightsCards({
@@ -51,33 +50,37 @@ export function TransactionInsightsCards({
       aria-label="Transaction insights"
       className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
     >
-      <article className={`${cardClass} overflow-hidden`}>
+      <SpotlightCard as="article" spotlightColor="var(--color-accent)" className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className={labelClass}>Monthly activity · {monthLabel}</p>
-            <p className="mt-2 font-mono text-3xl font-bold tracking-tight text-foreground">
-              {countFormatter.format(insights.monthlyTransactionCount)}
+            <p className="tnum mt-2 font-mono text-3xl font-bold tracking-tight text-foreground">
+              <CountUp
+                value={insights.monthlyTransactionCount}
+                format={(v) => countFormatter.format(Math.round(v))}
+              />
             </p>
             <p className="mt-0.5 text-xs text-foreground-muted">
               {insights.monthlyTransactionCount === 1 ? "transaction" : "transactions"}
             </p>
           </div>
-          <span className="rounded-full border border-accent/20 bg-accent/10 px-2 py-1 font-mono text-2xs font-bold tracking-wider text-accent uppercase">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 font-mono text-2xs font-bold tracking-wider text-accent uppercase">
+            <span className="live-dot" aria-hidden="true" />
             Live
           </span>
         </div>
-        <div className="mt-4 border-t border-border/70 pt-3">
+        <div className="mt-4 border-t border-line pt-3">
           <TransactionActivityChart activity={insights.dailyActivity} />
         </div>
-      </article>
+      </SpotlightCard>
 
-      <article className={cardClass}>
+      <SpotlightCard as="article" spotlightColor="var(--color-expense)" className="p-5">
         <p className={labelClass}>Highest amount · {monthLabel}</p>
         {highestExpense === null ? (
           <EmptyMetric value="—" description="No posted expenses this month" />
         ) : (
           <>
-            <p className="mt-4 truncate font-mono text-2xl font-bold tracking-tight text-expense">
+            <p className="tnum mt-4 truncate font-mono text-2xl font-bold tracking-tight text-expense">
               {privacyMode ? "₹ ••••••" : formatMinor(highestExpense.amountMinor)}
             </p>
             <p className="mt-3 truncate text-sm font-semibold text-foreground">
@@ -86,9 +89,9 @@ export function TransactionInsightsCards({
             <p className="mt-1 text-xs text-foreground-muted">Largest posted expense</p>
           </>
         )}
-      </article>
+      </SpotlightCard>
 
-      <article className={cardClass}>
+      <SpotlightCard as="article" spotlightColor="var(--color-chart-4)" className="p-5">
         <p className={labelClass}>Highest spending category</p>
         {topCategory === null ? (
           <EmptyMetric value="—" description="No category spending this month" />
@@ -97,7 +100,7 @@ export function TransactionInsightsCards({
             <div className="mt-4 flex min-w-0 items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border bg-surface-muted text-sm"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-line bg-surface-muted/60 text-sm"
                 style={topCategory.color === undefined ? undefined : { color: topCategory.color }}
               >
                 <IconGlyph value={topCategory.icon ?? "●"} size={16} />
@@ -106,7 +109,7 @@ export function TransactionInsightsCards({
                 {topCategory.name}
               </p>
             </div>
-            <p className="mt-3 font-mono text-xl font-bold text-foreground">
+            <p className="tnum mt-3 font-mono text-xl font-bold text-foreground">
               {privacyMode ? "₹ ••••••" : formatMinor(topCategory.amountMinor)}
             </p>
             <p className="mt-1 text-xs text-foreground-muted">
@@ -115,18 +118,21 @@ export function TransactionInsightsCards({
             </p>
           </>
         )}
-      </article>
+      </SpotlightCard>
 
-      <article className={cardClass}>
+      <SpotlightCard as="article" spotlightColor="var(--color-chart-1)" className="p-5">
         <p className={labelClass}>Lifetime transactions</p>
-        <p className="mt-4 font-mono text-3xl font-bold tracking-tight text-foreground">
-          {countFormatter.format(insights.lifetimeTransactionCount)}
+        <p className="tnum mt-4 font-mono text-3xl font-bold tracking-tight text-foreground">
+          <CountUp
+            value={insights.lifetimeTransactionCount}
+            format={(v) => countFormatter.format(Math.round(v))}
+          />
         </p>
         <p className="mt-2 text-sm font-semibold text-foreground">Ledger entries recorded</p>
         <p className="mt-1 text-xs leading-relaxed text-foreground-muted">
           Transfers count once; reversals remain part of the audit trail.
         </p>
-      </article>
+      </SpotlightCard>
     </section>
   );
 }
@@ -150,11 +156,11 @@ function InsightsSkeleton(): ReactNode {
       className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
     >
       {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className={cardClass}>
+        <SpotlightCard key={index} hoverable={false} className="p-5">
           <Skeleton className="h-3 w-32" />
           <Skeleton className="mt-4 h-8 w-24" />
           <Skeleton className="mt-4 h-10 w-full" />
-        </div>
+        </SpotlightCard>
       ))}
     </div>
   );

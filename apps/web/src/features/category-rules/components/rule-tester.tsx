@@ -4,6 +4,7 @@ import type { Category, CategoryRule } from "@treasury-ops/shared";
 import { useEffect, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { glyphFor, IconGlyph, lighten } from "@/features/categories";
 
 function dotStyle(color: string | undefined): CSSProperties | undefined {
@@ -59,7 +60,7 @@ export function RuleTester({ rules, categories, initialValue = "" }: RuleTesterP
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-surface-elevated p-5 shadow-xs">
+    <SpotlightCard hoverable={false} className="p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="grid h-6 w-6 place-items-center rounded-lg bg-accent/10 text-xs text-accent">
@@ -82,7 +83,7 @@ export function RuleTester({ rules, categories, initialValue = "" }: RuleTesterP
           onChange={(event) => setTestText(event.target.value)}
           placeholder="e.g. SWIGGY*ORDER 4821 BANGALORE…"
           aria-label="Test a description against your rules"
-          className="min-h-11 w-full rounded-xl border border-border bg-surface-muted px-3.5 py-3 font-mono text-base text-foreground transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
+          className="min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-3 font-mono text-base text-foreground transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
         />
         {testText !== "" ? (
           <button
@@ -106,7 +107,7 @@ export function RuleTester({ rules, categories, initialValue = "" }: RuleTesterP
             key={sample}
             type="button"
             onClick={() => setTestText(sample)}
-            className="rounded-lg border border-border/80 bg-surface-muted/60 px-2.5 py-1 font-mono text-xs text-foreground-muted transition-colors hover:border-accent/50 hover:bg-surface-muted hover:text-foreground"
+            className="rounded-lg border border-line bg-surface-muted/45 px-2.5 py-1 font-mono text-xs text-foreground-muted transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-foreground"
           >
             {sample}
           </button>
@@ -114,12 +115,12 @@ export function RuleTester({ rules, categories, initialValue = "" }: RuleTesterP
       </div>
 
       {active ? (
-        <div className="mt-4 border-t border-border/80 pt-4">
+        <div className="mt-4 border-t border-line pt-4">
           {matches.length > 0 && primaryMatch !== undefined ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-sm font-medium text-foreground-muted">Would suggest</span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-muted py-1.5 pr-3 pl-2 text-sm font-bold text-foreground shadow-xs">
+                <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-muted/60 py-1.5 pr-3 pl-2 text-sm font-bold text-foreground shadow-xs">
                   <span
                     style={dotStyle(primaryCategory?.color)}
                     className={`grid h-6 w-6 place-items-center overflow-hidden rounded-full text-xs ${
@@ -154,7 +155,7 @@ export function RuleTester({ rules, categories, initialValue = "" }: RuleTesterP
               </div>
 
               {/* Match Details Breakdown */}
-              <div className="rounded-xl border border-border/70 bg-surface-muted/40 p-3 text-xs">
+              <div className="rounded-2xl border border-line bg-surface-muted/45 p-3.5 text-xs">
                 <span className="font-mono font-semibold text-foreground-muted">
                   Matched Narration:{" "}
                 </span>
@@ -184,6 +185,6 @@ export function RuleTester({ rules, categories, initialValue = "" }: RuleTesterP
           )}
         </div>
       ) : null}
-    </div>
+    </SpotlightCard>
   );
 }

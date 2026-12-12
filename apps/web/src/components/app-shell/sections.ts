@@ -1,0 +1,140 @@
+export type HubId = "overview" | "money" | "plan" | "wealth" | "tools";
+
+export type SubLink = Readonly<{
+  label: string;
+  href: string;
+}>;
+
+export type AppHub = Readonly<{
+  id: HubId;
+  label: string;
+  href: string;
+  accent: string;
+  aurora: readonly [string, string, string];
+  sparks: readonly [string, string, string];
+  prefixes: readonly string[];
+  subLinks: readonly SubLink[];
+}>;
+
+export const APP_HUBS: readonly AppHub[] = [
+  {
+    id: "overview",
+    label: "Overview",
+    href: "/",
+    accent: "#4f8dff",
+    aurora: ["#4f8dff", "#2dd4a0", "#9b7bff"],
+    sparks: ["#4f8dff", "#2dd4a0", "#9b7bff"],
+    prefixes: ["/", "/insights", "/reports"],
+    subLinks: [
+      { label: "Dashboard", href: "/" },
+      { label: "Insights", href: "/insights" },
+      { label: "Reports", href: "/reports" }
+    ]
+  },
+  {
+    id: "money",
+    label: "Money",
+    href: "/transactions",
+    accent: "#2dd4a0",
+    aurora: ["#2dd4a0", "#38bdf8", "#4f8dff"],
+    sparks: ["#2dd4a0", "#38bdf8", "#4f8dff"],
+    prefixes: [
+      "/transactions",
+      "/accounts",
+      "/transfers",
+      "/bills",
+      "/recurring",
+      "/debts-given",
+      "/add"
+    ],
+    subLinks: [
+      { label: "Transactions", href: "/transactions" },
+      { label: "Accounts", href: "/accounts" },
+      { label: "Transfers", href: "/transfers" },
+      { label: "Bills", href: "/bills" },
+      { label: "Recurring", href: "/recurring" },
+      { label: "Debts given", href: "/debts-given" }
+    ]
+  },
+  {
+    id: "plan",
+    label: "Plan",
+    href: "/budgets",
+    accent: "#ffb347",
+    aurora: ["#ffb347", "#ff7a45", "#fb5f78"],
+    sparks: ["#ffb347", "#ff7a45", "#fb5f78"],
+    prefixes: ["/budgets", "/goals", "/cash-flow", "/spending-warnings"],
+    subLinks: [
+      { label: "Budgets", href: "/budgets" },
+      { label: "Goals", href: "/goals" },
+      { label: "Cash flow", href: "/cash-flow" },
+      { label: "Patterns", href: "/spending-warnings" }
+    ]
+  },
+  {
+    id: "wealth",
+    label: "Wealth",
+    href: "/assets",
+    accent: "#9b7bff",
+    aurora: ["#9b7bff", "#4f8dff", "#38bdf8"],
+    sparks: ["#9b7bff", "#4f8dff", "#38bdf8"],
+    prefixes: ["/assets", "/portfolio-import"],
+    subLinks: [
+      { label: "Assets & Net Worth", href: "/assets" },
+      { label: "Portfolio import", href: "/portfolio-import" }
+    ]
+  },
+  {
+    id: "tools",
+    label: "Tools",
+    href: "/review",
+    accent: "#38bdf8",
+    aurora: ["#38bdf8", "#9b7bff", "#ff5fa8"],
+    sparks: ["#38bdf8", "#9b7bff", "#ff5fa8"],
+    prefixes: [
+      "/review",
+      "/imports",
+      "/categories",
+      "/category-rules",
+      "/export",
+      "/settings",
+      "/onboarding",
+      "/more"
+    ],
+    subLinks: [
+      { label: "Review", href: "/review" },
+      { label: "Imports", href: "/imports" },
+      { label: "Categories", href: "/categories" },
+      { label: "Rules", href: "/category-rules" },
+      { label: "Export", href: "/export" },
+      { label: "Settings", href: "/settings" }
+    ]
+  }
+] as const;
+
+export function hubForPathname(pathname: string): AppHub {
+  const defaultHub: AppHub = APP_HUBS[0] ?? {
+    id: "overview",
+    label: "Overview",
+    href: "/",
+    accent: "#4f8dff",
+    aurora: ["#4f8dff", "#2dd4a0", "#9b7bff"],
+    sparks: ["#4f8dff", "#2dd4a0", "#9b7bff"],
+    prefixes: ["/"],
+    subLinks: []
+  };
+
+  if (pathname === "/") {
+    return defaultHub;
+  }
+
+  for (const hub of APP_HUBS) {
+    for (const prefix of hub.prefixes) {
+      if (prefix !== "/" && (pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+        return hub;
+      }
+    }
+  }
+
+  return defaultHub;
+}

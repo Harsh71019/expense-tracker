@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -122,7 +123,7 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
       </header>
 
       {/* Forensic Ledger Facts */}
-      <section className="rounded-xl border border-border bg-surface-elevated p-5">
+      <SpotlightCard as="section" spotlightColor="var(--color-accent)" className="p-5 sm:p-6">
         <h2 className="font-bold">Ledger facts</h2>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           <Fact label="Account" value={accountName} />
@@ -155,7 +156,7 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
             }
           />
         </dl>
-      </section>
+      </SpotlightCard>
 
       {/* Linked Ledger Entities */}
       {transaction.recurringRuleId ||
@@ -164,7 +165,7 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
       transaction.assetFunding ||
       transaction.reversalOf ||
       transaction.reversedBy ? (
-        <section className="rounded-xl border border-border/80 bg-surface-muted/50 p-5">
+        <section className="glass-card rounded-3xl p-5 sm:p-6">
           <h2 className="font-bold">Linked ledger subsystems</h2>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
             {transaction.recurringRuleId ? (
@@ -253,7 +254,7 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
       ) : null}
 
       {isTransfer ? (
-        <section className="rounded-xl border border-accent/30 bg-accent/5 p-5">
+        <section className="glass-card rounded-3xl border-accent/30 bg-accent/5 p-5 sm:p-6">
           <h2 className="font-bold">Linked transfer leg</h2>
           <p className="mt-2 text-sm text-foreground-muted">
             Metadata cannot be edited on one leg. Reverse the whole transfer group to correct its
@@ -274,7 +275,7 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
           ) : null}
         </section>
       ) : (
-        <section className="space-y-4 rounded-xl border border-border bg-surface-elevated p-5">
+        <section className="glass-card space-y-4 rounded-3xl p-5 sm:p-6">
           <div className="flex justify-between gap-3">
             <div>
               <h2 className="font-bold">Metadata</h2>

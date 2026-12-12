@@ -2,6 +2,8 @@ import type { AccountType } from "@treasury-ops/shared";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
+
 import { ACCOUNT_TYPE_META } from "./create-account-sheet";
 
 const STARTER_KINDS: readonly AccountType[] = ["bank", "credit_card", "cash", "investment"];
@@ -12,7 +14,12 @@ type ZeroStateProps = Readonly<{
 
 export function ZeroState({ onOpenCreate }: ZeroStateProps): ReactNode {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-surface-elevated p-6 text-center sm:p-16">
+    <SpotlightCard
+      spotlightColor="var(--color-accent)"
+      spotlightSize={560}
+      hoverable={false}
+      className="p-6 text-center sm:p-16"
+    >
       <span
         className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-64 w-64 rounded-full bg-accent-glow blur-3xl"
         aria-hidden="true"
@@ -37,7 +44,7 @@ export function ZeroState({ onOpenCreate }: ZeroStateProps): ReactNode {
                 key={value}
                 type="button"
                 onClick={() => onOpenCreate(value)}
-                className="flex min-h-11 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3.5 text-left transition-colors duration-150 hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex min-h-11 items-center gap-3 rounded-2xl border border-line bg-surface-muted/45 px-4 py-3.5 text-left backdrop-blur-sm transition-colors duration-150 hover:border-accent/50 hover:bg-surface-muted/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <span className="text-lg leading-none">{meta.icon}</span>
                 <span className="text-sm font-semibold text-foreground">
@@ -72,6 +79,6 @@ export function ZeroState({ onOpenCreate }: ZeroStateProps): ReactNode {
           to complete your setup.
         </p>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

@@ -54,7 +54,7 @@ export function AssetHistoryDrawer({ asset, onClose }: AssetHistoryDrawerProps):
         </button>
       </div>
 
-      <div className="mt-5.5 rounded-[14px] border border-border bg-surface-muted p-4.5">
+      <div className="mt-5.5 rounded-2xl border border-line bg-surface-muted/45 p-4.5 backdrop-blur-sm">
         {valuations.isLoading ? (
           <p className="text-sm text-foreground-muted">Loading…</p>
         ) : (
@@ -74,7 +74,7 @@ export function AssetHistoryDrawer({ asset, onClose }: AssetHistoryDrawerProps):
           return (
             <div
               key={valuation.id}
-              className="flex items-center gap-3.5 border-b border-border py-3.5 last:border-b-0"
+              className="flex items-center gap-3.5 border-b border-line py-3.5 last:border-b-0"
             >
               <span
                 style={{ background: projected ? undefined : color }}
@@ -91,7 +91,7 @@ export function AssetHistoryDrawer({ asset, onClose }: AssetHistoryDrawerProps):
                 className={`rounded-[5px] border px-2 py-1 font-mono text-2xs font-semibold tracking-wide ${
                   projected
                     ? "border-warning/30 bg-warning/10 text-warning"
-                    : "border-border bg-surface text-foreground-muted"
+                    : "border-line bg-surface-muted/45 text-foreground-muted"
                 }`}
               >
                 {projected ? "✦ Projected" : "Manual"}
@@ -123,7 +123,7 @@ export function AssetHistoryDrawer({ asset, onClose }: AssetHistoryDrawerProps):
           {(fundings.data?.items ?? []).map((funding) => (
             <div
               key={funding.id}
-              className="flex items-center gap-3.5 border-b border-border py-3.5 last:border-b-0"
+              className="flex items-center gap-3.5 border-b border-line py-3.5 last:border-b-0"
             >
               <span
                 className={`h-2.5 w-2.5 shrink-0 rounded-full ${funding.status === "posted" ? "bg-income" : "bg-warning"}`}
@@ -136,7 +136,7 @@ export function AssetHistoryDrawer({ asset, onClose }: AssetHistoryDrawerProps):
                   {funding.transactionId.slice(0, 8)}…
                 </p>
               </div>
-              <span className="rounded-[5px] border border-border bg-surface px-2 py-1 font-mono text-2xs font-semibold tracking-wide text-foreground-muted">
+              <span className="rounded-[5px] border border-line bg-surface-muted/45 px-2 py-1 font-mono text-2xs font-semibold tracking-wide text-foreground-muted">
                 {funding.status === "posted"
                   ? "Active"
                   : funding.status === "reversed"

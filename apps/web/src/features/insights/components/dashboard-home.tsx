@@ -4,6 +4,7 @@ import type { Account, AccountType, RecentActivityItem } from "@treasury-ops/sha
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { PageHeader } from "@/components/ui/page-header";
 import { useAccounts } from "@/features/accounts";
 
 import { useRecentActivity } from "../hooks/use-recent-activity";
@@ -43,13 +44,18 @@ export function DashboardHome({
   }
 
   return (
-    <section className="flex flex-col gap-8">
-      <div className="flex items-baseline justify-between gap-4">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          {isEmpty ? "Welcome to Ledger" : "Insights"}
-        </h1>
-        <p className="truncate font-mono text-2xs text-foreground-muted">{email}</p>
-      </div>
+    <section className="flex flex-col gap-7">
+      <PageHeader
+        eyebrow="Personal ledger"
+        title={isEmpty ? "Welcome to Ledger" : "Insights"}
+        size="compact"
+        description={
+          isEmpty
+            ? "Set up your first account to begin tracking balances and cash flow."
+            : "Account balances, recent activity, and instant transaction entry."
+        }
+        action={<p className="truncate font-mono text-2xs text-foreground-muted">{email}</p>}
+      />
 
       {isEmpty ? (
         <ZeroState onOpenCreate={openCreate} />

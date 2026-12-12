@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { usePrivacy } from "@/lib/privacy/privacy-context";
@@ -32,13 +33,10 @@ export function EssentialBurnCard({
 
   if (error && !data) {
     return (
-      <div
-        className={[
-          "rounded-2xl border border-border/80 bg-surface p-5 shadow-sm transition-all",
-          className
-        ]
-          .filter(Boolean)
-          .join(" ")}
+      <SpotlightCard
+        spotlightColor="var(--color-chart-3)"
+        spotlightSize={420}
+        className={["p-5 sm:p-6", className].filter(Boolean).join(" ")}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -59,7 +57,7 @@ export function EssentialBurnCard({
             {isFetching ? "Retrying…" : "Retry"}
           </Button>
         </div>
-      </div>
+      </SpotlightCard>
     );
   }
 
@@ -76,13 +74,10 @@ export function EssentialBurnCard({
 
   return (
     <>
-      <div
-        className={[
-          "rounded-2xl border border-border/80 bg-surface p-5 shadow-sm transition-all",
-          className
-        ]
-          .filter(Boolean)
-          .join(" ")}
+      <SpotlightCard
+        spotlightColor="var(--color-chart-3)"
+        spotlightSize={420}
+        className={["p-5 sm:p-6", className].filter(Boolean).join(" ")}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -153,7 +148,7 @@ export function EssentialBurnCard({
             </div>
           </div>
         ) : null}
-      </div>
+      </SpotlightCard>
 
       <BurnBreakdownDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} data={data} />
     </>

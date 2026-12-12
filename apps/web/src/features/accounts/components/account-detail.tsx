@@ -14,9 +14,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { CountUp, SpotlightCard } from "@/components/bits";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Money, SignedMoney } from "@/components/ui/money";
+import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
 import { CreateTxnSheet } from "@/features/transactions";
 import { toast } from "@/lib/toast";
 
@@ -92,7 +94,7 @@ export function AccountDetail({
         </Link>
       </div>
 
-      <header className="relative overflow-hidden rounded-3xl border border-border bg-surface-elevated shadow-sm">
+      <SpotlightCard as="header" spotlightColor="var(--color-accent)" spotlightSize={480}>
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/70 to-transparent" />
         <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_auto] lg:items-start">
           <div className="flex min-w-0 items-start gap-4">
@@ -107,11 +109,11 @@ export function AccountDetail({
                 <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   {account.name}
                 </h1>
-                <span className="rounded-md border border-border bg-surface-muted px-2 py-0.5 font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
+                <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
                   {meta.label}
                 </span>
                 {account.isArchived ? (
-                  <span className="rounded-md border border-warning/30 bg-warning/10 px-2 py-0.5 font-mono text-2xs font-bold tracking-wider text-warning uppercase">
+                  <span className="rounded-full border border-warning/30 bg-warning/10 px-2.5 py-0.5 font-mono text-2xs font-bold tracking-wider text-warning uppercase">
                     Archived
                   </span>
                 ) : null}
@@ -129,7 +131,7 @@ export function AccountDetail({
           )}
         </div>
 
-        <div className="grid gap-5 border-t border-border bg-surface-muted/35 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-7">
+        <div className="grid gap-5 border-t border-line bg-surface-muted/45 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-7">
           <div>
             <p className="font-mono text-2xs font-bold tracking-[0.2em] text-foreground-muted uppercase">
               Current balance
@@ -177,7 +179,7 @@ export function AccountDetail({
             )}
           </dl>
         </div>
-      </header>
+      </SpotlightCard>
 
       <section aria-labelledby="account-range-heading" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -191,7 +193,7 @@ export function AccountDetail({
           </div>
           <nav
             aria-label="Account insight range"
-            className="grid grid-cols-4 rounded-xl border border-border bg-surface-muted p-1"
+            className="grid grid-cols-4 rounded-full border border-line bg-surface-muted/45 p-1"
           >
             {ranges.map((range) => {
               const active = insights.range === range.value;
@@ -200,7 +202,7 @@ export function AccountDetail({
                   key={range.value}
                   href={`/accounts/${account.id}?range=${range.value}`}
                   aria-current={active ? "page" : undefined}
-                  className={`grid min-h-11 place-items-center rounded-lg px-2 text-center text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`grid min-h-10 place-items-center rounded-full px-3 text-center text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     active
                       ? "bg-surface-elevated text-accent shadow-xs"
                       : "text-foreground-muted hover:text-foreground"
@@ -213,46 +215,55 @@ export function AccountDetail({
           </nav>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-2xl border border-income/20 bg-income/5 p-4 sm:p-5">
+        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          <StatCard
+            spotlightColor="var(--color-income)"
+            padding="sm"
+            className="border-income/20 bg-income/5"
+          >
             <p className="flex items-center gap-1.5 font-mono text-2xs font-bold tracking-wider text-income uppercase">
               <ArrowDownLeft size={14} /> Money in
             </p>
             <div className="mt-2">
               <Money minor={insights.summary.incomeMinor} variant="income" signed size="lg" />
             </div>
-          </div>
-          <div className="rounded-2xl border border-expense/20 bg-expense/5 p-4 sm:p-5">
+          </StatCard>
+          <StatCard
+            spotlightColor="var(--color-expense)"
+            padding="sm"
+            className="border-expense/20 bg-expense/5"
+          >
             <p className="flex items-center gap-1.5 font-mono text-2xs font-bold tracking-wider text-expense uppercase">
               <ArrowUpRight size={14} /> Money out
             </p>
             <div className="mt-2">
               <Money minor={insights.summary.expenseMinor} variant="expense" signed size="lg" />
             </div>
-          </div>
-          <div className="rounded-2xl border border-border bg-surface-elevated p-4 sm:p-5">
-            <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-              Net movement
-            </p>
+          </StatCard>
+          <StatCard spotlightColor="var(--color-chart-1)" padding="sm">
+            <StatCardLabel>Net movement</StatCardLabel>
             <div className="mt-2">
               <SignedMoney minor={insights.summary.netMinor} size="lg" />
             </div>
-          </div>
-          <div className="rounded-2xl border border-border bg-surface-elevated p-4 sm:p-5">
+          </StatCard>
+          <StatCard spotlightColor="var(--color-accent)" padding="sm">
             <p className="flex items-center gap-1.5 font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
               <Hash size={13} /> Ledger entries
             </p>
-            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-foreground">
-              {insights.summary.transactionCount}
+            <p className="tnum mt-2 font-mono text-2xl font-semibold text-foreground">
+              <CountUp value={insights.summary.transactionCount} />
             </p>
-          </div>
+          </StatCard>
         </div>
       </section>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(280px,0.8fr)]">
-        <section
+        <SpotlightCard
+          as="section"
           aria-labelledby="balance-trace-title"
-          className="rounded-2xl border border-border bg-surface-elevated p-4 shadow-xs sm:p-5"
+          spotlightColor="var(--color-chart-1)"
+          spotlightSize={440}
+          className="p-5 sm:p-6"
         >
           <div className="mb-4">
             <p className="font-mono text-2xs font-bold tracking-wider text-accent uppercase">
@@ -263,11 +274,14 @@ export function AccountDetail({
             </h2>
           </div>
           <AccountBalanceChart points={insights.balanceSeries} />
-        </section>
+        </SpotlightCard>
 
-        <section
+        <SpotlightCard
+          as="section"
           aria-labelledby="spending-mix-title"
-          className="rounded-2xl border border-border bg-surface-elevated p-5 shadow-xs"
+          spotlightColor="var(--color-chart-3)"
+          spotlightSize={420}
+          className="p-5 sm:p-6"
         >
           <p className="font-mono text-2xs font-bold tracking-wider text-accent uppercase">
             Consumption
@@ -281,12 +295,15 @@ export function AccountDetail({
           <div className="mt-5">
             <AccountSpendingBreakdown items={insights.spendingByCategory} />
           </div>
-        </section>
+        </SpotlightCard>
       </div>
 
-      <section
+      <SpotlightCard
+        as="section"
         aria-labelledby="cash-movement-title"
-        className="rounded-2xl border border-border bg-surface-elevated p-4 shadow-xs sm:p-5"
+        spotlightColor="var(--color-income)"
+        spotlightSize={460}
+        className="p-5 sm:p-6"
       >
         <p className="font-mono text-2xs font-bold tracking-wider text-accent uppercase">
           Physical movement
@@ -300,9 +317,9 @@ export function AccountDetail({
         <div className="mt-4">
           <AccountCashflowChart points={insights.cashflowSeries} />
         </div>
-      </section>
+      </SpotlightCard>
 
-      <section className="rounded-2xl border border-border bg-surface-elevated p-4 sm:p-5">
+      <SpotlightCard as="section" hoverable={false} className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
@@ -316,7 +333,7 @@ export function AccountDetail({
             Copy ID
           </Button>
         </div>
-      </section>
+      </SpotlightCard>
 
       <AccountTransactionLedger
         account={account}

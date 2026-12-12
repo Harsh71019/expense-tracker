@@ -1,5 +1,7 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
+
 const paddingClasses = {
   xs: "p-4 sm:p-5",
   sm: "p-4.5 sm:p-5",
@@ -10,32 +12,30 @@ type StatCardProps = Readonly<{
   as?: ElementType;
   hoverable?: boolean;
   padding?: keyof typeof paddingClasses;
+  spotlightColor?: string;
   children: ReactNode;
 }> &
   Omit<HTMLAttributes<HTMLElement>, "children">;
 
 export function StatCard({
-  as: Tag = "article",
+  as = "article",
   hoverable = true,
   padding = "md",
+  spotlightColor = "var(--color-accent)",
   className,
   children,
   ...props
 }: StatCardProps): ReactNode {
   return (
-    <Tag
-      className={[
-        "glass-card min-w-0 rounded-2xl",
-        paddingClasses[padding],
-        hoverable ? "glass-card-hover" : "",
-        className ?? ""
-      ]
-        .filter(Boolean)
-        .join(" ")}
+    <SpotlightCard
+      as={as}
+      hoverable={hoverable}
+      spotlightColor={spotlightColor}
+      className={[paddingClasses[padding], className ?? ""].filter(Boolean).join(" ")}
       {...props}
     >
       {children}
-    </Tag>
+    </SpotlightCard>
   );
 }
 
@@ -64,7 +64,7 @@ export function StatCardValue({
   return (
     <p
       className={[
-        "mt-2.5 font-mono text-3xl font-bold tracking-tight text-foreground",
+        "tnum mt-2.5 font-mono text-3xl font-bold tracking-tight text-foreground",
         className ?? ""
       ]
         .filter(Boolean)

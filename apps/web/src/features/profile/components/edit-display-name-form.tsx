@@ -4,6 +4,7 @@ import { UserProfileUpdateSchema, type UserProfile } from "@treasury-ops/shared"
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { userErrorMessage, ValidationError } from "@/lib/errors";
@@ -47,7 +48,7 @@ export function EditDisplayNameForm({ initialProfile }: EditDisplayNameFormProps
   const unchanged = displayName === profile.displayName;
 
   return (
-    <section className="glass-card rounded-2xl p-4 shadow-xs sm:p-5">
+    <SpotlightCard as="section" hoverable={false} className="p-5 sm:p-6">
       <header className="flex items-center justify-between pb-2">
         <h2 className="text-sm font-bold tracking-tight text-foreground sm:text-base">
           Display name
@@ -78,6 +79,6 @@ export function EditDisplayNameForm({ initialProfile }: EditDisplayNameFormProps
           {update.isPending ? "Saving…" : "Save Changes"}
         </Button>
       </form>
-    </section>
+    </SpotlightCard>
   );
 }

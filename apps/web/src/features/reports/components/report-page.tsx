@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { PageHeader } from "@/components/ui/page-header";
 import { useAccounts } from "@/features/accounts";
 
 import { useMonthlyRollup } from "../hooks/use-monthly-rollup";
@@ -47,27 +48,24 @@ export function ReportPage({ initialMonth, initialRollup }: ReportPageProps): Re
   }
 
   return (
-    <section className="space-y-4.5">
-      <header className="flex flex-wrap items-baseline justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Monthly report
-          </h1>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            Consumption, asset funding, and cash-flow rollups.
-          </p>
-        </div>
-        <Link
-          href="/budgets"
-          className="inline-flex min-h-10 items-center rounded-lg border border-border bg-surface-elevated px-3.5 py-2 text-xs font-semibold text-foreground hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          Monthly budgets
-        </Link>
-      </header>
+    <section className="space-y-6">
+      <PageHeader
+        eyebrow="Overview / Reports"
+        title="Monthly report"
+        description="Consumption, asset funding, and cash-flow rollups."
+        action={
+          <Link
+            href="/budgets"
+            className="glass-card inline-flex min-h-10 items-center rounded-full px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            Monthly budgets
+          </Link>
+        }
+      />
 
       <Link
         href="/spending-warnings"
-        className="mt-4 flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border bg-surface-elevated px-4 py-3.5 transition-colors duration-150 hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:hidden"
+        className="glass-card flex min-h-11 items-center justify-between gap-3 rounded-2xl px-4 py-3.5 transition-colors duration-150 hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:hidden"
       >
         <span>
           <span className="block text-sm font-semibold text-foreground">Spending patterns</span>
@@ -80,7 +78,7 @@ export function ReportPage({ initialMonth, initialRollup }: ReportPageProps): Re
         </span>
       </Link>
 
-      <div className="mt-6">
+      <div>
         <MonthSelector
           months={months}
           selected={month}
@@ -96,14 +94,14 @@ export function ReportPage({ initialMonth, initialRollup }: ReportPageProps): Re
           <ReportEmptyState month={month} isInProgress={month >= today} />
         ) : (
           <>
-            <p className="mb-4.5 font-mono text-[12.5px] text-foreground-muted">
+            <p className="mb-4.5 font-mono text-xs text-foreground-muted">
               Computed {computedAtFormatter.format(rollup.computedAt)} · this is a cached rollup,
               not recalculated live
             </p>
             <ReportTotals rollup={rollup} />
-            <div className="grid grid-cols-1 gap-4.5 lg:grid-cols-[340px_1fr]">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_1fr]">
               <SpendByCategoryPanel rollup={rollup} />
-              <div className="flex flex-col gap-4.5">
+              <div className="flex flex-col gap-6">
                 <CategoryBreakdownPanel rollup={rollup} />
                 <AccountFlowPanel rollup={rollup} accounts={accounts.data ?? []} />
               </div>

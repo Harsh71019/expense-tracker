@@ -47,7 +47,7 @@ export function CreateRuleRow({
   ];
 
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-surface-elevated p-4 sm:p-5 shadow-xs transition-colors duration-150 focus-within:border-accent/60">
+    <div className="glass-card rounded-3xl border-dashed p-5 transition-colors duration-150 focus-within:border-accent/60">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="grid h-5 w-5 place-items-center rounded bg-accent/15 text-xs text-accent font-bold">
@@ -78,7 +78,7 @@ export function CreateRuleRow({
               maxLength={80}
               placeholder="Merchant keyword (e.g. netflix, uber, swiggy)…"
               aria-label="New rule pattern"
-              className="min-h-11 w-full rounded-xl border border-border bg-surface-muted px-3.5 py-2.5 font-mono text-base text-foreground transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
+              className="min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 font-mono text-base text-foreground transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
             />
             {pattern !== "" ? (
               <button

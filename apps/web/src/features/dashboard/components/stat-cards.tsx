@@ -2,17 +2,21 @@ import type { DashboardStats } from "@treasury-ops/shared";
 import { formatSignedCompactMinor } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { CountUp } from "@/components/bits";
 import { StatCard, StatCardLabel, StatCardValue } from "@/components/ui/stat-card";
 import { Sparkline } from "@/features/assets";
 import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 type Stat = Readonly<{
   label: string;
-  value: string;
+  numericValue: number | null;
+  format: (value: number) => string;
+  fallback: string;
   deltaPct: number | null;
   goodWhenUp: boolean;
   trend: readonly number[];
-  isMonetary?: boolean;
+  isMonetary: boolean;
+  spotlightColor: string;
 }>;
 
 function deltaLabel(deltaPct: number | null): string {
@@ -33,38 +37,47 @@ export function StatCards({ stats }: Readonly<{ stats: DashboardStats }>): React
   const items: readonly Stat[] = [
     {
       label: `SPENT · ${stats.period}`,
-      value: formatSignedCompactMinor(stats.spent.valueMinor),
+      numericValue: stats.spent.valueMinor,
+      format: (v) => formatSignedCompactMinor(Math.round(v)),
+      fallback: "—",
       deltaPct: stats.spent.deltaPct,
       goodWhenUp: false,
       trend: stats.spent.trend,
-      isMonetary: true
+      isMonetary: true,
+      spotlightColor: "var(--color-expense)"
     },
     {
       label: `INCOME · ${stats.period}`,
-      value: formatSignedCompactMinor(stats.income.valueMinor),
+      numericValue: stats.income.valueMinor,
+      format: (v) => formatSignedCompactMinor(Math.round(v)),
+      fallback: "—",
       deltaPct: stats.income.deltaPct,
       goodWhenUp: true,
       trend: stats.income.trend,
-      isMonetary: true
+      isMonetary: true,
+      spotlightColor: "var(--color-income)"
     },
     {
       label: "SAVINGS RATE",
-      value:
-        stats.savingsRate.valuePct === null
-          ? "Not available"
-          : `${Math.round(stats.savingsRate.valuePct)}%`,
+      numericValue: stats.savingsRate.valuePct,
+      format: (v) => `${Math.round(v)}%`,
+      fallback: "Not available",
       deltaPct: stats.savingsRate.deltaPct,
       goodWhenUp: true,
       trend: stats.savingsRate.trend.filter((value): value is number => value !== null),
-      isMonetary: false
+      isMonetary: false,
+      spotlightColor: "var(--color-chart-4)"
     },
     {
       label: "NET WORTH",
-      value: formatSignedCompactMinor(stats.netWorth.valueMinor),
+      numericValue: stats.netWorth.valueMinor,
+      format: (v) => formatSignedCompactMinor(Math.round(v)),
+      fallback: "—",
       deltaPct: stats.netWorth.deltaPct,
       goodWhenUp: true,
       trend: stats.netWorth.trend,
-      isMonetary: true
+      isMonetary: true,
+      spotlightColor: "var(--color-chart-1)"
     }
   ];
 
@@ -73,20 +86,32 @@ export function StatCards({ stats }: Readonly<{ stats: DashboardStats }>): React
       {items.map((stat) => {
         const good = isGood(stat.deltaPct, stat.goodWhenUp);
         const color = good ? "var(--color-income)" : "var(--color-expense)";
-        const displayValue = privacyMode && stat.isMonetary ? "₹ ••••••" : stat.value;
 
         return (
-          <StatCard key={stat.label} as="div" className="group">
-            <StatCardLabel className="transition-colors group-hover:text-accent">
+          <StatCard
+            key={stat.label}
+            as="div"
+            spotlightColor={stat.spotlightColor}
+            className="group"
+          >
+            <StatCardLabel className="transition-colors group-hover:text-foreground">
               {stat.label}
             </StatCardLabel>
-            <StatCardValue>{displayValue}</StatCardValue>
+            <StatCardValue>
+              {privacyMode && stat.isMonetary ? (
+                "₹ ••••••"
+              ) : stat.numericValue === null ? (
+                stat.fallback
+              ) : (
+                <CountUp value={stat.numericValue} format={stat.format} />
+              )}
+            </StatCardValue>
             <div className="mt-2.5 flex items-center justify-between gap-2">
               <span
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-xs font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold ${
                   good
-                    ? "border border-income/20 bg-income/10 text-income"
-                    : "border border-expense/20 bg-expense/10 text-expense"
+                    ? "border border-income/25 bg-income/10 text-income"
+                    : "border border-expense/25 bg-expense/10 text-expense"
                 }`}
               >
                 {deltaLabel(stat.deltaPct)}

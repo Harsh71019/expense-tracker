@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Money } from "@/components/ui/money";
 import { Select } from "@/components/ui/select";
 import { qk } from "@/lib/query/keys";
@@ -129,11 +130,15 @@ export function ReviewStep({
   return (
     <>
       {reconciliation.data === undefined ? null : (
-        <div className="mt-5.5 animate-fade-in rounded-2xl border border-border bg-surface-elevated p-4 sm:px-6.5 sm:py-5.5">
+        <SpotlightCard
+          hoverable={false}
+          spotlightColor="var(--color-accent)"
+          className="mt-5.5 animate-fade-in p-5 sm:px-6.5 sm:py-5.5"
+        >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-foreground">Balance reconciliation</h2>
-              <p className="mt-1 text-xs text-foreground-muted">
+              <p className="tnum mt-1 text-xs text-foreground-muted">
                 {reconciliation.data.periodFrom} through {reconciliation.data.periodThrough}
               </p>
             </div>
@@ -162,7 +167,7 @@ export function ReviewStep({
             />
           </div>
           <p
-            className={`mt-4 border-t border-border pt-3 text-sm ${reconciliation.data.closingDifferenceMinor === 0 ? "text-income" : "text-warning"}`}
+            className={`tnum mt-4 border-t border-line pt-3 text-sm ${reconciliation.data.closingDifferenceMinor === 0 ? "text-income" : "text-warning"}`}
           >
             Closing difference:{" "}
             {reconciliation.data.closingDifferenceMinor === undefined
@@ -176,24 +181,28 @@ export function ReviewStep({
               The statement running-balance chain has a gap or an invalid balance cell.
             </p>
           ) : null}
-        </div>
+        </SpotlightCard>
       )}
-      <div className="mt-5.5 animate-fade-in rounded-2xl border border-border bg-surface-elevated p-4 sm:px-6.5 sm:py-5.5">
+      <SpotlightCard
+        hoverable={false}
+        spotlightColor="var(--color-accent)"
+        className="mt-5.5 animate-fade-in p-5 sm:px-6.5 sm:py-5.5"
+      >
         <div className="grid grid-cols-2 gap-5 sm:flex sm:flex-wrap sm:gap-8">
           <div>
-            <div className="font-mono text-3xl font-bold tracking-tight text-foreground">
+            <div className="tnum font-mono text-3xl font-bold tracking-tight text-foreground">
               {total}
             </div>
             <div className="mt-0.5 text-2xs font-medium text-foreground-muted">total rows</div>
           </div>
           <div>
-            <div className="font-mono text-3xl font-bold tracking-tight text-accent">
+            <div className="tnum font-mono text-3xl font-bold tracking-tight text-accent">
               {included}
             </div>
             <div className="mt-0.5 text-2xs font-medium text-foreground-muted">will post</div>
           </div>
           <div>
-            <div className="font-mono text-3xl font-bold tracking-tight text-warning">
+            <div className="tnum font-mono text-3xl font-bold tracking-tight text-warning">
               {duplicates}
             </div>
             <div className="mt-0.5 text-2xs font-medium text-foreground-muted">
@@ -202,7 +211,7 @@ export function ReviewStep({
           </div>
           <div>
             <div
-              className={`font-mono text-3xl font-bold tracking-tight ${problems > 0 ? "text-expense" : "text-foreground-muted"}`}
+              className={`tnum font-mono text-3xl font-bold tracking-tight ${problems > 0 ? "text-expense" : "text-foreground-muted"}`}
             >
               {problems}
             </div>
@@ -211,13 +220,13 @@ export function ReviewStep({
             </div>
           </div>
         </div>
-        <p className="mt-4 border-t border-border pt-4 text-[13px] text-foreground-muted">
+        <p className="mt-4 border-t border-line pt-4 text-[13px] text-foreground-muted">
           Nothing posts until you commit. Toggle rows off, or change a suggested category, freely.
         </p>
-      </div>
+      </SpotlightCard>
 
-      <div className="mt-3.5 overflow-hidden rounded-2xl border border-border bg-surface-elevated">
-        <div className="hidden items-center gap-3.5 border-b border-border px-5 py-3 font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase md:flex">
+      <div className="glass-card mt-4 rounded-3xl">
+        <div className="hidden items-center gap-3.5 border-b border-line px-5 py-3.5 font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase md:flex">
           <div className="w-4" />
           <div className="w-24">Date</div>
           <div className="flex-1">Description</div>
@@ -247,7 +256,7 @@ export function ReviewStep({
           return (
             <div
               key={row.id}
-              className={`grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 border-t border-border p-4 md:flex md:items-center md:gap-3.5 md:px-5 md:py-3.5 ${parsed === undefined ? "opacity-60" : ""} ${row.isDuplicate ? "bg-warning/5" : ""}`}
+              className={`grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 border-t border-line p-4 md:flex md:items-center md:gap-3.5 md:px-5 md:py-3.5 ${parsed === undefined ? "opacity-60" : ""} ${row.isDuplicate ? "bg-warning/5" : ""}`}
             >
               <label className="col-start-1 row-span-3 grid h-11 w-11 cursor-pointer place-items-center rounded-lg hover:bg-surface-muted focus-within:ring-2 focus-within:ring-accent md:h-auto md:w-4">
                 <span className="sr-only">Include row {row.rowNumber}</span>
@@ -260,7 +269,7 @@ export function ReviewStep({
                   className="h-5 w-5 accent-accent md:h-4.5 md:w-4.5"
                 />
               </label>
-              <div className="col-start-2 row-start-2 font-mono text-xs text-foreground-muted md:w-24 md:text-[13px]">
+              <div className="tnum col-start-2 row-start-2 font-mono text-xs text-foreground-muted md:w-24 md:text-[13px]">
                 {parsed === undefined ? "—" : dateFormatter.format(parsed.occurredAt)}
               </div>
               <div className="col-start-2 col-end-4 row-start-1 min-w-0 md:flex-1">
@@ -341,7 +350,7 @@ export function ReviewStep({
                       placeholder="Uncategorized"
                     />
                     {showingSuggestion ? (
-                      <p className="mt-1 text-2xs font-medium text-accent">
+                      <p className="tnum mt-1 text-2xs font-medium text-accent">
                         ✦ {suggestionLabel(suggestion.method)} ·{" "}
                         {formatConfidenceBps(suggestion.confidenceBps)} confidence ·{" "}
                         {suggestion.evidenceCount}{" "}
@@ -357,12 +366,12 @@ export function ReviewStep({
         })}
 
         {list.hasNextPage ? (
-          <div className="flex justify-center border-t border-border py-3.5">
+          <div className="flex justify-center border-t border-line py-3.5">
             <button
               type="button"
               disabled={list.isFetchingNextPage}
               onClick={() => void list.fetchNextPage()}
-              className="min-h-11 rounded-lg border border-border bg-surface-muted px-4 py-2 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="min-h-11 rounded-xl border border-line bg-surface-muted/60 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-line-strong hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {list.isFetchingNextPage ? "Loading rows…" : "Load more"}
             </button>
@@ -379,7 +388,7 @@ function BalanceMetric({
 }: Readonly<{ label: string; value: number | undefined }>): ReactNode {
   return (
     <div>
-      <div className="font-mono text-base font-semibold text-foreground">
+      <div className="tnum font-mono text-base font-semibold text-foreground">
         {value === undefined ? "—" : formatSignedCompactMinor(value)}
       </div>
       <div className="mt-0.5 text-2xs text-foreground-muted">{label}</div>

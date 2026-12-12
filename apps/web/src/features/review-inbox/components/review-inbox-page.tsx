@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
+import { AnimatedList, AnimatedListItem, RubberSegment } from "@/components/bits";
 import { Button, PageHeader, StatCard } from "@/components/ui";
 import { apiClient } from "@/lib/api/client";
 import { toAppError } from "@/lib/api/problem";
@@ -177,59 +178,59 @@ export function ReviewInboxPage({
 
   return (
     <div className="space-y-6 pb-12">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <PageHeader
-          eyebrow="Review"
-          title="Personal Review Inbox"
-          description="Impact-and-uncertainty prioritized advisory reviews for categories, recurring changes, and spending shifts."
-        />
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleSync}
-          disabled={isSyncing}
-          className="h-8 gap-1.5 text-xs font-medium"
-        >
-          {isSyncing ? "Syncing..." : "Sync review items ↻"}
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Review"
+        title="Personal Review Inbox"
+        description="Impact-and-uncertainty prioritized advisory reviews for categories, recurring changes, and spending shifts."
+        action={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleSync}
+            disabled={isSyncing}
+            className="h-9 gap-1.5 rounded-full border-line bg-surface-muted/60 px-4 text-xs font-medium hover:border-line-strong"
+          >
+            {isSyncing ? "Syncing..." : "Sync review items ↻"}
+          </Button>
+        }
+      />
 
       {summary ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard padding="sm">
+        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+          <StatCard padding="sm" spotlightColor="var(--color-accent)">
             <p className="font-mono text-2xs uppercase tracking-wider text-foreground-muted">
               Active Items
             </p>
-            <p className="mt-1 font-mono text-xl font-bold text-foreground">
+            <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
               {summary.activeCount}
             </p>
             <p className="mt-0.5 text-2xs text-foreground-muted">Unreviewed advisory prompts</p>
           </StatCard>
-          <StatCard padding="sm">
+          <StatCard padding="sm" spotlightColor="var(--color-chart-3)">
             <p className="font-mono text-2xs uppercase tracking-wider text-foreground-muted">
               Highest Urgency
             </p>
-            <p className="mt-1 font-mono text-xl font-bold text-foreground">
+            <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
               {summary.highestPriorityScore !== null
                 ? `${summary.highestPriorityScore} bps`
                 : "None"}
             </p>
             <p className="mt-0.5 text-2xs text-foreground-muted">Priority factor score</p>
           </StatCard>
-          <StatCard padding="sm">
+          <StatCard padding="sm" spotlightColor="var(--color-chart-2)">
             <p className="font-mono text-2xs uppercase tracking-wider text-foreground-muted">
               Categories to Review
             </p>
-            <p className="mt-1 font-mono text-xl font-bold text-foreground">
+            <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
               {summary.categorySuggestionCount}
             </p>
             <p className="mt-0.5 text-2xs text-foreground-muted">Uncertain category predictions</p>
           </StatCard>
-          <StatCard padding="sm">
+          <StatCard padding="sm" spotlightColor="var(--color-chart-4)">
             <p className="font-mono text-2xs uppercase tracking-wider text-foreground-muted">
               Recurring & Changes
             </p>
-            <p className="mt-1 font-mono text-xl font-bold text-foreground">
+            <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
               {summary.recurringStreamCount + summary.recurringChangeCount}
             </p>
             <p className="mt-0.5 text-2xs text-foreground-muted">Stream shifts & candidates</p>
@@ -237,72 +238,43 @@ export function ReviewInboxPage({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
-        <div
-          className="flex flex-wrap items-center gap-1.5"
+      <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-3.5 sm:px-4">
+        <RubberSegment
           role="tablist"
-          aria-label="Review item sources"
-        >
-          {(
-            [
-              { key: "all", label: "All Items" },
-              { key: "category", label: "Categories" },
-              { key: "recurring", label: "Recurring Streams" },
-              { key: "changes", label: "Spending Changes" }
-            ] as const
-          ).map((tab) => {
-            const isActive = filters.filter === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => updateQuery({ filter: tab.key, cursor: undefined })}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                  isActive
-                    ? "border border-accent/40 bg-accent-glow font-semibold text-accent"
-                    : "text-foreground-muted hover:bg-surface-muted/60 hover:text-foreground"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+          ariaLabel="Review item sources"
+          value={filters.filter}
+          onChange={(nextFilter) => updateQuery({ filter: nextFilter, cursor: undefined })}
+          options={[
+            { value: "all", label: "All Items" },
+            { value: "category", label: "Categories" },
+            { value: "recurring", label: "Recurring Streams" },
+            { value: "changes", label: "Spending Changes" }
+          ]}
+          className="max-w-full flex-wrap"
+        />
 
-        <div className="flex items-center gap-1 text-xs">
-          {(["active", "dismissed", "resolved", "superseded"] as const).map((status) => {
-            const isSelected = filters.status === status;
-            return (
-              <button
-                key={status}
-                type="button"
-                onClick={() => updateQuery({ status, cursor: undefined })}
-                className={`rounded-md px-2.5 py-1 capitalize transition-colors ${
-                  isSelected
-                    ? "border border-border bg-surface-muted font-semibold text-foreground"
-                    : "text-foreground-muted hover:text-foreground"
-                }`}
-              >
-                {status}
-              </button>
-            );
-          })}
-        </div>
+        <RubberSegment
+          ariaLabel="Review item status"
+          value={filters.status}
+          onChange={(nextStatus) => updateQuery({ status: nextStatus, cursor: undefined })}
+          options={[
+            { value: "active", label: "Active" },
+            { value: "dismissed", label: "Dismissed" },
+            { value: "resolved", label: "Resolved" },
+            { value: "superseded", label: "Superseded" }
+          ]}
+          className="max-w-full flex-wrap"
+        />
       </div>
 
       {items.length === 0 ? (
         <ReviewInboxEmpty status={filters.status} />
       ) : (
-        <div className="space-y-3">
-          {items.map((item) => (
-            <ReviewItemCard
-              key={item.id}
-              item={item}
-              onDismiss={handleDismiss}
-              onFeedback={handleFeedback}
-            />
+        <AnimatedList className="space-y-3">
+          {items.map((item, index) => (
+            <AnimatedListItem key={item.id} index={index}>
+              <ReviewItemCard item={item} onDismiss={handleDismiss} onFeedback={handleFeedback} />
+            </AnimatedListItem>
           ))}
 
           {nextCursor ? (
@@ -312,7 +284,7 @@ export function ReviewInboxPage({
               </Button>
             </div>
           ) : null}
-        </div>
+        </AnimatedList>
       )}
     </div>
   );

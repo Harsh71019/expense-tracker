@@ -3,6 +3,7 @@
 import type { RecurringStats } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { CountUp, SpotlightCard } from "@/components/bits";
 import { Money, SignedMoney } from "@/components/ui/money";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
@@ -40,37 +41,43 @@ export function RecurringStatsCards({
     <section aria-label="Recurring insights" className="space-y-4 animate-fade-in">
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         {/* Card 1: Total Rules */}
-        <StatCard padding="sm">
+        <StatCard padding="sm" spotlightColor="var(--color-accent)">
           <div className="flex items-center justify-between">
             <StatCardLabel>Total recurring rules</StatCardLabel>
             <span className="grid h-7 w-7 place-items-center rounded-lg border border-accent/25 bg-accent-glow/40 font-mono text-xs text-accent">
               ↻
             </span>
           </div>
-          <p className="mt-2.5 font-mono text-3xl font-bold tracking-tight text-foreground">
-            {countFormatter.format(stats.totalRules)}
+          <p className="tnum mt-2.5 font-mono text-3xl font-bold tracking-tight text-foreground">
+            <CountUp
+              value={stats.totalRules}
+              format={(v) => countFormatter.format(Math.round(v))}
+            />
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 rounded-md border border-income/30 bg-income/10 px-2 py-0.5 font-mono text-2xs font-semibold text-income">
+            <span className="inline-flex items-center gap-1 rounded-full border border-income/30 bg-income/10 px-2.5 py-0.5 font-mono text-2xs font-semibold text-income">
               <span className="h-1.5 w-1.5 rounded-full bg-income" aria-hidden="true" />
               <strong className="text-income">{stats.activeRules}</strong> active
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-surface-muted/60 px-2 py-0.5 font-mono text-2xs font-semibold text-foreground-muted">
+            <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted/45 px-2.5 py-0.5 font-mono text-2xs font-semibold text-foreground-muted">
               <strong className="text-foreground">{stats.pausedRules}</strong> paused
             </span>
           </div>
         </StatCard>
 
         {/* Card 2: Upcoming Transactions */}
-        <StatCard padding="sm">
+        <StatCard padding="sm" spotlightColor="var(--color-chart-1)">
           <div className="flex items-center justify-between">
             <StatCardLabel>Upcoming transactions · {stats.forecastDays} days</StatCardLabel>
-            <span className="grid h-7 w-7 place-items-center rounded-lg border border-border/80 bg-surface-muted font-mono text-xs text-foreground-muted">
+            <span className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-surface-muted/60 font-mono text-xs text-foreground-muted">
               📅
             </span>
           </div>
-          <p className="mt-2.5 font-mono text-3xl font-bold tracking-tight text-foreground">
-            {countFormatter.format(stats.upcomingTransactionCount)}
+          <p className="tnum mt-2.5 font-mono text-3xl font-bold tracking-tight text-foreground">
+            <CountUp
+              value={stats.upcomingTransactionCount}
+              format={(v) => countFormatter.format(Math.round(v))}
+            />
           </p>
           <p className="mt-3 text-xs leading-relaxed text-foreground-muted">
             Scheduled postings from active recurring rules.
@@ -78,7 +85,7 @@ export function RecurringStatsCards({
         </StatCard>
 
         {/* Card 3: Forecast Cash Flow */}
-        <StatCard padding="sm">
+        <StatCard padding="sm" spotlightColor="var(--color-expense)">
           <div className="flex items-center justify-between">
             <StatCardLabel>Forecast cash flow · {stats.forecastDays} days</StatCardLabel>
             <span className="grid h-7 w-7 place-items-center rounded-lg border border-expense/25 bg-expense/10 font-mono text-xs text-expense">
@@ -89,7 +96,7 @@ export function RecurringStatsCards({
             <Money minor={stats.upcomingExpenseMinor} variant="expense" signed size="lg" />
             <span className="font-mono text-xs font-semibold text-foreground-muted">out</span>
           </div>
-          <div className="mt-2 flex items-center justify-between gap-3 border-t border-border/60 pt-2 text-xs text-foreground-muted">
+          <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2 text-xs text-foreground-muted">
             <span>
               <Money minor={stats.upcomingIncomeMinor} variant="income" signed size="sm" /> in
             </span>
@@ -100,10 +107,14 @@ export function RecurringStatsCards({
         </StatCard>
 
         {/* Card 4: Top Spending Category */}
-        <StatCard aria-label="Highest spending category forecast" padding="sm">
+        <StatCard
+          aria-label="Highest spending category forecast"
+          padding="sm"
+          spotlightColor="var(--color-chart-4)"
+        >
           <div className="flex items-center justify-between">
             <StatCardLabel>Highest spending category · {stats.forecastDays} days</StatCardLabel>
-            <span className="grid h-7 w-7 place-items-center rounded-lg border border-border/80 bg-surface-muted font-mono text-xs text-foreground-muted">
+            <span className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-surface-muted/60 font-mono text-xs text-foreground-muted">
               🏷
             </span>
           </div>
@@ -150,16 +161,19 @@ function TwelveMonthCostPanel({
   const largestExpense = expenseRules[0];
 
   return (
-    <article
+    <SpotlightCard
+      as="article"
       aria-label="12-month recurring cost"
-      className="glass-card relative overflow-hidden rounded-2xl border-expense/30 shadow-xs"
+      spotlightColor="var(--color-expense)"
+      spotlightSize={520}
+      className="border-expense/30"
     >
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-expense shadow-glow" />
       <div className="grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         {/* Left Column: Annual Runway Overview */}
-        <div className="border-b border-border/80 p-5.5 sm:p-6 lg:border-r lg:border-b-0 lg:p-7">
+        <div className="border-b border-line p-5.5 sm:p-6 lg:border-r lg:border-b-0 lg:p-7">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-md border border-expense/30 bg-expense/10 px-2 py-0.5 font-mono text-2xs font-bold tracking-wider text-expense uppercase">
+            <span className="inline-flex items-center gap-1 rounded-full border border-expense/30 bg-expense/10 px-2.5 py-0.5 font-mono text-2xs font-bold tracking-wider text-expense uppercase">
               12-Month Runway
             </span>
           </div>
@@ -174,15 +188,15 @@ function TwelveMonthCostPanel({
           </p>
 
           <dl className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-border/70 bg-surface-muted/60 p-3.5">
+            <div className="rounded-2xl border border-line bg-surface-muted/45 p-3.5">
               <dt className={labelClass}>Monthly equivalent</dt>
               <dd className="mt-2">
                 <Money minor={forecast.monthlyExpenseAverageMinor} size="md" />
               </dd>
             </div>
-            <div className="rounded-xl border border-border/70 bg-surface-muted/60 p-3.5">
+            <div className="rounded-2xl border border-line bg-surface-muted/45 p-3.5">
               <dt className={labelClass}>Scheduled charges</dt>
-              <dd className="mt-2 font-mono text-base font-bold tabular-nums text-foreground">
+              <dd className="tnum mt-2 font-mono text-base font-bold text-foreground">
                 {countFormatter.format(
                   expenseRules.reduce((total, projection) => total + projection.occurrenceCount, 0)
                 )}
@@ -191,11 +205,11 @@ function TwelveMonthCostPanel({
           </dl>
 
           {largestExpense === undefined ? (
-            <p className="mt-5 rounded-xl border border-border/70 bg-surface-muted/50 px-4 py-3 text-xs leading-relaxed text-foreground-muted">
+            <p className="mt-5 rounded-2xl border border-line bg-surface-muted/45 px-4 py-3 text-xs leading-relaxed text-foreground-muted">
               No active recurring expenses fall within the next 12 months.
             </p>
           ) : (
-            <p className="mt-5 rounded-xl border border-expense/25 bg-expense/10 px-4 py-3 text-xs leading-relaxed text-foreground-muted">
+            <p className="mt-5 rounded-2xl border border-expense/25 bg-expense/10 px-4 py-3 text-xs leading-relaxed text-foreground-muted">
               Your largest commitment is{" "}
               <strong className="text-foreground font-bold">{largestExpense.description}</strong> at{" "}
               <Money minor={largestExpense.projectedMinor} size="sm" /> over 12 months.
@@ -226,7 +240,7 @@ function TwelveMonthCostPanel({
           </div>
 
           {expenseRules.length === 0 ? (
-            <div className="mt-5 grid min-h-32 place-items-center rounded-xl border border-dashed border-border bg-surface-muted/40 px-4 text-center text-xs text-foreground-muted">
+            <div className="mt-5 grid min-h-32 place-items-center rounded-2xl border border-dashed border-line bg-surface-muted/35 px-4 text-center text-xs text-foreground-muted">
               Add an active expense rule to see its annual cost here.
             </div>
           ) : (
@@ -240,7 +254,7 @@ function TwelveMonthCostPanel({
                 return (
                   <li
                     key={projection.recurringRuleId}
-                    className="group rounded-xl border border-border/70 bg-surface-muted/45 p-3.5 transition-all hover:border-accent/40 hover:bg-surface-elevated/70"
+                    className="group rounded-2xl border border-line bg-surface-muted/45 p-3.5 transition-all hover:border-accent/40 hover:bg-surface-elevated/70"
                   >
                     <div className="flex min-w-0 items-start gap-3">
                       <span
@@ -283,7 +297,7 @@ function TwelveMonthCostPanel({
           )}
         </div>
       </div>
-    </article>
+    </SpotlightCard>
   );
 }
 
@@ -299,7 +313,7 @@ function RecurringStatsSkeleton(): ReactNode {
           </StatCard>
         ))}
       </div>
-      <div className="grid gap-5 rounded-2xl border border-border bg-surface-elevated p-6 lg:grid-cols-2">
+      <div className="glass-card grid gap-5 rounded-3xl p-6 lg:grid-cols-2">
         <div>
           <Skeleton className="h-3 w-32" />
           <Skeleton className="mt-4 h-12 w-56" />

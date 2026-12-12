@@ -29,7 +29,7 @@ export function CategoryRollupRows({ root, descendants }: CategoryRollupRowsProp
             </span>
           ) : null}
           <div className="flex-1" />
-          <span className="shrink-0 font-mono">{formatMinor(row.amountMinor)}</span>
+          <span className="tnum shrink-0 font-mono">{formatMinor(row.amountMinor)}</span>
         </li>
       ))}
     </ul>

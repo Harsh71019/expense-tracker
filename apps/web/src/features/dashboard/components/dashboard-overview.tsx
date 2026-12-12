@@ -1,23 +1,28 @@
 "use client";
 
-import type {
-  CashflowResponse,
-  BudgetPage,
-  DashboardInvestments,
-  DashboardStats,
-  FinancialDiagnostic,
-  EssentialBurnResponse,
-  MonthlySpending,
-  RecurringForecast,
-  SafetyEvaluation,
-  SpendMix,
-  TopSpendingItem
+import {
+  formatSignedCompactMinor,
+  type BudgetPage,
+  type CashflowResponse,
+  type DashboardInvestments,
+  type DashboardStats,
+  type EssentialBurnResponse,
+  type FinancialDiagnostic,
+  type MonthlySpending,
+  type RecurringForecast,
+  type SafetyEvaluation,
+  type SpendMix,
+  type TopSpendingItem
 } from "@treasury-ops/shared";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BlurText, ShinyText, SpotlightCard } from "@/components/bits";
 import { BudgetDashboardPanel } from "@/features/budgets";
 import { DataReadinessPanel } from "@/features/financial-profile";
 import { EssentialBurnCard, SafetyStatusPanel } from "@/features/financial-safety";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 import { useInvestments } from "../hooks/use-investments";
 import { useMonthlySpending } from "../hooks/use-monthly-spending";
@@ -58,6 +63,7 @@ export function DashboardOverview({
   initialEssentialBurn = null,
   initialSafetyEvaluation = null
 }: DashboardOverviewProps): ReactNode {
+  const { privacyMode } = usePrivacy();
   const statsQuery = useStats(initialStats);
   const monthlySpendingQuery = useMonthlySpending(initialMonthlySpending);
   const investmentsQuery = useInvestments(initialInvestments);
@@ -65,17 +71,60 @@ export function DashboardOverview({
   const monthlySpending = monthlySpendingQuery.data ?? initialMonthlySpending;
   const investments = investmentsQuery.data ?? initialInvestments;
 
+  const statusLine =
+    stats === null
+      ? "Live cash flow, spending distribution, and upcoming commitments"
+      : privacyMode
+        ? `${stats.period} · Privacy mode active`
+        : stats.savingsRate.valuePct !== null
+          ? `${formatSignedCompactMinor(stats.spent.valueMinor)} spent in ${stats.period} · ${Math.round(stats.savingsRate.valuePct)}% savings rate`
+          : `${formatSignedCompactMinor(stats.spent.valueMinor)} spent in ${stats.period}`;
+
   return (
-    <section className="flex flex-col gap-4.5">
-      <header className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+    <section className="flex flex-col gap-6 pt-4">
+      {/* Editorial Hero inspired by commute-tracker */}
+      <header className="grid gap-6 pb-2 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Financial overview
+          <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+            <BlurText text="Financial overview" />
           </h1>
-          <p className="text-xs text-foreground-muted">
+          <div className="mt-4 flex items-center gap-3">
+            <span className="live-dot text-income" aria-hidden="true" />
+            <ShinyText text={statusLine} className="text-lg font-medium sm:text-xl" />
+          </div>
+          <p className="mt-1.5 text-sm text-foreground-muted">
             Live cash flow, spending distribution, and upcoming commitments.
           </p>
         </div>
+
+        <SpotlightCard
+          spotlightColor="var(--color-chart-1)"
+          className="flex items-center justify-between gap-4 p-4 sm:p-5"
+        >
+          <div className="min-w-0">
+            <p className="font-mono text-2xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">
+              Quick jump
+            </p>
+            <p className="mt-1 text-sm font-medium text-foreground">
+              Explore full ledger or monthly breakdown
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/transactions"
+              className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-elevated px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent/50"
+            >
+              Ledger
+              <ArrowUpRight className="h-3.5 w-3.5 text-foreground-muted" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/reports"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted/70 px-3.5 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:text-foreground"
+            >
+              Reports
+            </Link>
+          </div>
+        </SpotlightCard>
       </header>
 
       <SafetyStatusPanel initialData={initialSafetyEvaluation} />
@@ -91,12 +140,12 @@ export function DashboardOverview({
 
       {monthlySpending === null ? null : <MonthlySpendingPanel spending={monthlySpending} />}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
         <CashFlowPanel initialCashflow={initialCashflow} initialRange={DEFAULT_CASHFLOW_RANGE} />
         <SpendMixPanel initialSpendMix={initialSpendMix} initialRange={DEFAULT_PANEL_RANGE} />
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <TopSpendingPanel initialItems={initialTopSpending} initialRange={DEFAULT_PANEL_RANGE} />
         <RecurringPanel
           initialForecast={initialRecurringForecast}

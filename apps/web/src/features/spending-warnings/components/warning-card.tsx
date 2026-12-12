@@ -4,6 +4,7 @@ import type { SpendingWarning } from "@treasury-ops/shared";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
 
@@ -48,16 +49,19 @@ export function WarningCard({
       : `N=${evidence.baselineExpenseCount} baseline sample transactions`;
 
   return (
-    <article
+    <SpotlightCard
+      as="article"
       aria-labelledby={headingId}
-      className="glass-card group relative flex flex-col justify-between rounded-2xl p-5 shadow-xs transition-all duration-200 hover:border-accent/40 hover:shadow-md sm:p-6"
+      spotlightColor={warning.severity === "high" ? "var(--color-expense)" : "var(--color-warning)"}
+      spotlightSize={420}
+      className="group flex flex-col justify-between p-5 sm:p-6"
     >
       <div>
         <header className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3.5">
             <span
               aria-hidden="true"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border/80 bg-surface-muted/80 text-lg text-foreground shadow-2xs"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line bg-surface-muted/60 text-lg text-foreground"
             >
               {warningKindIcon(warning.kind)}
             </span>
@@ -68,11 +72,11 @@ export function WarningCard({
                 </p>
                 {evidence.kind === "overall_spend_spike" ||
                 evidence.kind === "category_spend_spike" ? (
-                  <span className="inline-flex items-center rounded-md border border-expense/30 bg-expense/10 px-2 py-0.5 font-mono text-2xs font-bold text-expense">
+                  <span className="tnum inline-flex items-center rounded-full border border-expense/30 bg-expense/10 px-2.5 py-0.5 font-mono text-2xs font-bold text-expense">
                     +{percentAboveBaseline(evidence.ratioBasisPoints)}% vs median
                   </span>
                 ) : (
-                  <span className="inline-flex items-center rounded-md border border-warning/30 bg-warning/10 px-2 py-0.5 font-mono text-2xs font-bold text-warning">
+                  <span className="inline-flex items-center rounded-full border border-warning/30 bg-warning/10 px-2.5 py-0.5 font-mono text-2xs font-bold text-warning">
                     IQR Outlier
                   </span>
                 )}
@@ -86,10 +90,10 @@ export function WarningCard({
             </div>
           </div>
           <span
-            className={`shrink-0 rounded-md border px-2.5 py-0.5 font-mono text-2xs font-bold uppercase ${
+            className={`shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-2xs font-bold uppercase ${
               warning.severity === "high"
                 ? "border-expense/30 bg-expense/10 text-expense"
-                : "border-border/80 bg-surface-muted/60 text-foreground-muted"
+                : "border-line bg-surface-muted/70 text-foreground-muted"
             }`}
           >
             {severityLabel(warning.severity)}
@@ -101,7 +105,7 @@ export function WarningCard({
         </p>
 
         {/* Statistical Facts Grid */}
-        <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2.5 rounded-xl border border-border/70 bg-surface-muted/45 p-3.5 text-xs sm:grid-cols-2">
+        <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2.5 rounded-2xl border border-line bg-surface-muted/45 p-4 text-xs sm:grid-cols-2">
           {evidenceFacts(warning).map((fact) => (
             <div
               key={fact.label}
@@ -110,7 +114,7 @@ export function WarningCard({
               <dt className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
                 {fact.label}
               </dt>
-              <dd className="font-semibold text-foreground">
+              <dd className="tnum font-semibold text-foreground">
                 {fact.kind === "text" ? (
                   <span className="font-mono text-expense">{fact.value}</span>
                 ) : fact.kind === "money" ? (
@@ -128,19 +132,19 @@ export function WarningCard({
         </dl>
 
         {/* Forensic Sample Size & Window Range */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-2xs text-foreground-muted">
+        <div className="tnum mt-3.5 flex flex-wrap items-center justify-between gap-2 font-mono text-2xs text-foreground-muted">
           <span>{formatWindowRange(warning.windowStart, warning.windowEnd)}</span>
-          <span className="rounded bg-surface-muted/80 px-1.5 py-0.5 border border-border/60">
+          <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5">
             {sampleSize}
           </span>
           <span>last detected {formatWarningTimestamp(warning.lastDetectedAt)}</span>
         </div>
       </div>
 
-      <footer className="mt-4.5 flex flex-col items-stretch gap-2 border-t border-border/60 pt-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+      <footer className="mt-4.5 flex flex-col items-stretch gap-2 border-t border-line pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
         <Link
           href={investigationHref(warning)}
-          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-accent/30 bg-accent-glow/40 px-3.5 py-2 text-xs font-bold text-accent transition-all hover:bg-accent-glow hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:justify-start"
+          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-accent/30 bg-accent-glow/40 px-4 py-2 text-xs font-bold text-accent transition-all hover:bg-accent-glow hover:text-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:justify-start"
         >
           <span>{investigationLinkLabel(warning.kind)}</span>
           <span aria-hidden="true">→</span>
@@ -157,13 +161,13 @@ export function WarningCard({
       </footer>
 
       {dismiss.isError ? (
-        <p className="mt-3 rounded-xl border border-expense/25 bg-expense/10 px-3.5 py-2 font-mono text-2xs text-expense">
+        <p className="mt-3 rounded-2xl border border-expense/25 bg-expense/10 px-3.5 py-2 font-mono text-2xs text-expense">
           {dismiss.error.message || "Could not dismiss this warning."}{" "}
           <button type="button" className="min-h-9 font-semibold underline" onClick={handleDismiss}>
             Try again
           </button>
         </p>
       ) : null}
-    </article>
+    </SpotlightCard>
   );
 }

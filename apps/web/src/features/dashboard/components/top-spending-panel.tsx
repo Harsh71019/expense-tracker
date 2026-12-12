@@ -4,6 +4,7 @@ import type { CategoryRollupNode, DashboardRange, TopSpendingItem } from "@treas
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { AnimatedList, AnimatedListItem, SpotlightCard } from "@/components/bits";
 import { Money } from "@/components/ui/money";
 import { CategoryRollupRows, IconGlyph } from "@/features/categories";
 
@@ -11,7 +12,7 @@ import { useTopSpending } from "../hooks/use-top-spending";
 import { TOP_SPENDING_LIMIT } from "../model/defaults";
 import { RangeTabs } from "./range-tabs";
 
-const FALLBACK_COLOR = "#71817a";
+const FALLBACK_COLOR = "#737a8c";
 
 function rollupRootFor(item: TopSpendingItem): CategoryRollupNode {
   return {
@@ -45,9 +46,12 @@ export function TopSpendingPanel({ initialItems, initialRange }: TopSpendingPane
   const max = Math.max(...items.map((item) => item.amountMinor), 1);
 
   return (
-    <div className="rounded-2xl border border-border bg-surface-elevated p-6">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-lg font-bold tracking-tight text-foreground">Top spending</h2>
+    <SpotlightCard spotlightColor="var(--color-chart-3)" spotlightSize={420} className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-foreground">Top spending</h2>
+          <p className="mt-0.5 text-xs text-foreground-muted">Highest outflow categories</p>
+        </div>
         <Money minor={total} size="sm" />
       </div>
       <div className="mt-3">
@@ -56,41 +60,41 @@ export function TopSpendingPanel({ initialItems, initialRange }: TopSpendingPane
       {items.length === 0 ? (
         <p className="mt-8 text-center text-sm text-foreground-muted">No spending in this range.</p>
       ) : (
-        <div className="mt-4 flex flex-col gap-4">
+        <AnimatedList className="mt-5 flex flex-col gap-4">
           {items.map((item, index) => {
             const color = item.color ?? FALLBACK_COLOR;
             const pct = total === 0 ? 0 : Math.round((item.amountMinor / total) * 100);
             return (
-              <div key={item.categoryId ?? item.name}>
+              <AnimatedListItem key={item.categoryId ?? item.name} index={index}>
                 <div className="mb-2 flex items-center gap-2.5">
-                  <span className="w-4 shrink-0 font-mono text-xs font-bold text-foreground-muted">
+                  <span className="tnum w-4 shrink-0 font-mono text-xs font-bold text-foreground-muted">
                     {index + 1}
                   </span>
                   <span
-                    className="grid h-7 w-7 shrink-0 place-items-center rounded-lg"
-                    style={{ background: `${color}29` }}
+                    className="grid h-7 w-7 shrink-0 place-items-center rounded-xl border border-line"
+                    style={{ background: `${color}24` }}
                   >
                     <IconGlyph value={item.icon ?? "∅"} size={14} />
                   </span>
                   <span className="text-sm font-semibold text-foreground">{item.name}</span>
                   <div className="flex-1" />
                   <Money minor={item.amountMinor} size="sm" />
-                  <span className="w-9 text-right font-mono text-2xs text-foreground-muted">
+                  <span className="tnum w-9 text-right font-mono text-2xs text-foreground-muted">
                     {pct}%
                   </span>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-surface-muted">
                   <div
-                    className="h-full rounded-full"
+                    className="h-full rounded-full transition-[width] duration-500 ease-out"
                     style={{ width: `${(item.amountMinor / max) * 100}%`, background: color }}
                   />
                 </div>
                 <CategoryRollupRows root={rollupRootFor(item)} descendants={item.children} />
-              </div>
+              </AnimatedListItem>
             );
           })}
-        </div>
+        </AnimatedList>
       )}
-    </div>
+    </SpotlightCard>
   );
 }

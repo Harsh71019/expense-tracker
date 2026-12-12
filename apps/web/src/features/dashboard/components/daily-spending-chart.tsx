@@ -1,15 +1,11 @@
-import { formatMinor, type DailySpendingBucket } from "@treasury-ops/shared";
+"use client";
+
+import type { DailySpendingBucket } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 
-import { chartMaximum } from "../model/monthly-spending-chart";
+import { ChartTooltip } from "@/components/charts";
 
-const WIDTH = 960;
-const HEIGHT = 180;
-const TOP_PADDING = 16;
-const BOTTOM_PADDING = 30;
-const SIDE_PADDING = 8;
-const BAR_GAP = 4;
-const MIN_BAR_HEIGHT = 2;
 const dayFormatter = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
   day: "numeric"
@@ -20,14 +16,9 @@ const fullDateFormatter = new Intl.DateTimeFormat("en-IN", {
   month: "long"
 });
 
-function shouldLabel(day: number, lastDay: number): boolean {
-  return day === 1 || day === lastDay || day % 5 === 0;
-}
-
 export function DailySpendingChart({
   buckets,
-  asOf,
-  privacyMode
+  asOf
 }: Readonly<{
   buckets: readonly DailySpendingBucket[];
   asOf: Date;
@@ -37,66 +28,80 @@ export function DailySpendingChart({
     return <p className="py-14 text-center text-sm text-foreground-muted">No calendar data yet.</p>;
   }
 
-  const maximum = chartMaximum(buckets.map((bucket) => bucket.amountMinor));
-  const availableWidth = WIDTH - SIDE_PADDING * 2;
-  const barWidth = (availableWidth - BAR_GAP * (buckets.length - 1)) / buckets.length;
-  const chartHeight = HEIGHT - TOP_PADDING - BOTTOM_PADDING;
+  const data = buckets.map((bucket) => ({
+    day: dayFormatter.format(bucket.date),
+    fullDate: fullDateFormatter.format(bucket.date),
+    amountMinor: bucket.amountMinor,
+    future: bucket.date.getTime() > asOf.getTime()
+  }));
 
   return (
-    <svg
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      preserveAspectRatio="none"
-      className="h-45 min-w-[680px] w-full"
+    <div
       role="img"
       aria-label={`Daily spending across ${buckets.length} days in the current month`}
+      className="h-[184px] min-w-[560px] w-full"
     >
-      <line
-        x1={SIDE_PADDING}
-        x2={WIDTH - SIDE_PADDING}
-        y1={HEIGHT - BOTTOM_PADDING}
-        y2={HEIGHT - BOTTOM_PADDING}
-        stroke="var(--color-border)"
-        strokeWidth={1}
-      />
-      {buckets.map((bucket, index) => {
-        const future = bucket.date.getTime() > asOf.getTime();
-        const height =
-          bucket.amountMinor === 0
-            ? MIN_BAR_HEIGHT
-            : Math.max(MIN_BAR_HEIGHT, (bucket.amountMinor / maximum) * chartHeight);
-        const x = SIDE_PADDING + index * (barWidth + BAR_GAP);
-        const day = Number(dayFormatter.format(bucket.date));
-        const label = fullDateFormatter.format(bucket.date);
-        return (
-          <g key={bucket.date.toISOString()}>
-            <rect
-              x={x}
-              y={HEIGHT - BOTTOM_PADDING - height}
-              width={barWidth}
-              height={height}
-              rx={Math.min(3, barWidth / 2)}
-              fill={
-                future || bucket.amountMinor === 0 ? "var(--color-border)" : "var(--color-accent)"
+      <ResponsiveContainer
+        width="100%"
+        height="100%"
+        initialDimension={{ width: 760, height: 184 }}
+      >
+        <BarChart
+          data={data}
+          margin={{ top: 10, right: 6, left: 6, bottom: 0 }}
+          barCategoryGap="18%"
+        >
+          <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--color-grid)" />
+          <XAxis
+            dataKey="day"
+            axisLine={false}
+            tickLine={false}
+            tickMargin={6}
+            interval="preserveStartEnd"
+            tick={{
+              fill: "var(--color-foreground-muted)",
+              fontSize: 10,
+              fontFamily: "var(--font-mono)"
+            }}
+          />
+          <Tooltip
+            cursor={{ fill: "color-mix(in srgb, var(--color-accent) 8%, transparent)", radius: 6 }}
+            content={<ChartTooltip />}
+            labelFormatter={(_label, payload) => {
+              const first = payload[0];
+              if (
+                first !== undefined &&
+                typeof first.payload === "object" &&
+                first.payload !== null &&
+                "fullDate" in first.payload &&
+                typeof first.payload.fullDate === "string"
+              ) {
+                return first.payload.fullDate;
               }
-              opacity={future ? 0.38 : bucket.amountMinor === 0 ? 0.7 : 0.9}
-            >
-              <title>{privacyMode ? label : `${label}: ${formatMinor(bucket.amountMinor)}`}</title>
-            </rect>
-            {shouldLabel(day, buckets.length) ? (
-              <text
-                x={x + barWidth / 2}
-                y={HEIGHT - 9}
-                fill="var(--color-foreground-muted)"
-                fontFamily="JetBrains Mono, monospace"
-                fontSize={10}
-                textAnchor="middle"
-              >
-                {day}
-              </text>
-            ) : null}
-          </g>
-        );
-      })}
-    </svg>
+              return String(_label ?? "");
+            }}
+          />
+          <Bar
+            dataKey="amountMinor"
+            name="Spend"
+            radius={[6, 6, 2, 2]}
+            minPointSize={3}
+            isAnimationActive={false}
+          >
+            {data.map((entry) => (
+              <Cell
+                key={entry.fullDate}
+                fill={
+                  entry.future || entry.amountMinor === 0
+                    ? "var(--color-border)"
+                    : "var(--color-chart-1)"
+                }
+                fillOpacity={entry.future ? 0.35 : entry.amountMinor === 0 ? 0.65 : 0.92}
+              />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   );
 }

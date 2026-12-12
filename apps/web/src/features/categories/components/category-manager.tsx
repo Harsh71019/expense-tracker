@@ -13,10 +13,13 @@ import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { toast } from "@/lib/toast";
 
+import { AnimatedList, AnimatedListItem, RubberSegment, SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
+import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
 import { ConflictError } from "@/lib/errors";
 
 import {
@@ -260,96 +263,87 @@ export function CategoryManager({
   }
 
   return (
-    <section className="space-y-4.5">
+    <section className="space-y-6">
       {/* Header */}
-      <header className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-baseline sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Categories
-          </h1>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            Organize parent pools, subcategories, and 50/30/20 groupings.
-          </p>
-        </div>
-        <Button
-          className="w-full sm:w-auto"
-          type="button"
-          onClick={() => {
-            setCreateParentId(undefined);
-            setCreateOpen(true);
-          }}
-        >
-          <span className="mr-1 text-base leading-none">+</span> New category
-        </Button>
-      </header>
+      <PageHeader
+        eyebrow="Tools / Categories"
+        title="Categories"
+        description="Organize parent pools, subcategories, and 50/30/20 groupings."
+        action={
+          <Button
+            className="w-full sm:w-auto"
+            type="button"
+            onClick={() => {
+              setCreateParentId(undefined);
+              setCreateOpen(true);
+            }}
+          >
+            <span className="mr-1 text-base leading-none">+</span> New category
+          </Button>
+        }
+      />
 
       {/* Overview Analytics Banner */}
       {allItems.length > 0 ? (
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-          <div className="rounded-2xl border border-border/80 bg-surface-elevated/90 p-4 shadow-xs">
-            <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-              Active Pools
+          <StatCard padding="sm" spotlightColor="var(--color-accent)">
+            <StatCardLabel>Active Pools</StatCardLabel>
+            <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
+              {items.length}
             </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold text-foreground">{items.length}</p>
-            <p className="mt-1 text-2xs text-foreground-muted">
+            <p className="tnum mt-1 text-2xs text-foreground-muted">
               {totalTopLevel} parent · {totalSubcategories} subcategories
             </p>
-          </div>
+          </StatCard>
 
-          <div className="rounded-2xl border border-border/80 bg-surface-elevated/90 p-4 shadow-xs">
-            <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-              This Month Spend
-            </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold text-expense">
+          <StatCard padding="sm" spotlightColor="var(--color-expense)">
+            <StatCardLabel>This Month Spend</StatCardLabel>
+            <p className="tnum mt-1.5 font-mono text-2xl font-bold text-expense">
               {formatMinor(totalMonthlyExpenseSpent)}
             </p>
             <p className="mt-1 text-2xs text-foreground-muted">Across active expense pools</p>
-          </div>
+          </StatCard>
 
-          <div className="rounded-2xl border border-border/80 bg-surface-elevated/90 p-4 shadow-xs">
-            <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-              50/30/20 Breakdown
-            </p>
+          <StatCard padding="sm" spotlightColor="var(--color-chart-3)">
+            <StatCardLabel>50/30/20 Breakdown</StatCardLabel>
             <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="font-mono text-2xl font-bold text-accent">
+              <span className="tnum font-mono text-2xl font-bold text-accent">
                 {essentialExpenseItems.length}
               </span>
               <span className="text-xs font-semibold text-foreground-muted">Needs</span>
-              <span className="text-xs text-border">/</span>
-              <span className="font-mono text-2xl font-bold text-foreground">
+              <span className="text-xs text-line-strong">/</span>
+              <span className="tnum font-mono text-2xl font-bold text-foreground">
                 {lifestyleExpenseItems.length}
               </span>
               <span className="text-xs font-semibold text-foreground-muted">Wants</span>
             </div>
             <p className="mt-1 text-2xs text-foreground-muted">Essential vs Lifestyle pools</p>
-          </div>
+          </StatCard>
 
-          <div className="rounded-2xl border border-border/80 bg-surface-elevated/90 p-4 shadow-xs">
-            <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-              Budget Coverage
-            </p>
-            <p className="mt-1.5 font-mono text-2xl font-bold text-income">
+          <StatCard padding="sm" spotlightColor="var(--color-income)">
+            <StatCardLabel>Budget Coverage</StatCardLabel>
+            <p className="tnum mt-1.5 font-mono text-2xl font-bold text-income">
               {budgetedExpenseCount} / {totalExpense}
             </p>
-            <p className="mt-1 text-2xs text-foreground-muted">
+            <p className="tnum mt-1 text-2xs text-foreground-muted">
               {totalExpense > 0
                 ? `${Math.round((budgetedExpenseCount / totalExpense) * 100)}% budgeted`
                 : "No expense pools"}
             </p>
-          </div>
+          </StatCard>
         </div>
       ) : null}
 
       {/* Controls & Filter Bar */}
       <div
-        className={`flex flex-wrap items-center gap-3.5 rounded-2xl border p-3.5 backdrop-blur transition-all duration-200 ${
+        className={`glass-card flex flex-wrap items-center gap-3.5 rounded-3xl p-4 transition-all duration-200 ${
           searchQuery.trim() !== "" || view === "archived" || groupFilter !== "all"
-            ? "border-accent/40 bg-surface-elevated/90 shadow-sm"
-            : "border-border/80 bg-surface-elevated/90"
+            ? "border-accent/40 shadow-sm"
+            : ""
         }`}
       >
         {/* Search */}
-        <div className="relative flex-1 min-w-[200px] sm:w-64 sm:flex-none">
+        <div className="relative min-w-[200px] flex-1 sm:w-64 sm:flex-none">
           <Input
             id="search-categories"
             label="Search categories"
@@ -370,15 +364,15 @@ export function CategoryManager({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setKind(value)}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   active
-                    ? "border-accent bg-accent-glow text-accent shadow-xs"
-                    : "border-border/70 bg-surface-elevated/50 text-foreground-muted hover:border-accent/40 hover:text-foreground"
+                    ? "border-accent/50 bg-accent-glow text-accent shadow-xs"
+                    : "border-line bg-surface-muted/45 text-foreground-muted hover:border-line-strong hover:text-foreground"
                 }`}
               >
                 {value === "expense" ? "Expense Pools" : "Income Pools"}
                 <span
-                  className={`rounded-[5px] px-1.5 py-0.5 font-mono text-2xs font-semibold ${
+                  className={`tnum rounded-full px-1.5 py-0.5 font-mono text-2xs font-semibold ${
                     active ? "bg-accent/15 text-accent" : "bg-surface-muted text-foreground-muted"
                   }`}
                 >
@@ -391,30 +385,16 @@ export function CategoryManager({
 
         {/* Group Filter (for expense only) */}
         {kind === "expense" && view === "active" ? (
-          <div className="flex items-center gap-1 rounded-xl border border-border bg-surface-muted p-1">
-            {[
-              { id: "all" as const, label: "All" },
-              { id: "essential" as const, label: "Needs" },
-              { id: "lifestyle" as const, label: "Wants" }
-            ].map((item) => {
-              const active = groupFilter === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setGroupFilter(item.id)}
-                  className={`min-h-8 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    active
-                      ? "bg-surface-elevated text-foreground shadow-xs"
-                      : "text-foreground-muted hover:text-foreground"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
+          <RubberSegment
+            ariaLabel="50/30/20 group filter"
+            value={groupFilter === "unassigned" ? "all" : groupFilter}
+            onChange={(val) => setGroupFilter(val)}
+            options={[
+              { value: "all", label: "All" },
+              { value: "essential", label: "Needs" },
+              { value: "lifestyle", label: "Wants" }
+            ]}
+          />
         ) : null}
 
         {/* Sort selector */}
@@ -439,31 +419,20 @@ export function CategoryManager({
         ) : null}
 
         {/* View mode: Active / Archived */}
-        <div className="flex gap-1 rounded-xl border border-border bg-surface-muted p-1 sm:ml-auto">
-          {(["active", "archived"] as const).map((value) => {
-            const active = view === value;
-            const count = value === "active" ? inKind.length : archivedInKind.length;
-            return (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setView(value)}
-                className={`min-h-8 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  active
-                    ? "bg-surface-elevated text-foreground shadow-xs"
-                    : "text-foreground-muted hover:text-foreground"
-                }`}
-              >
-                {value === "active" ? "Active" : "Archived"} · {count}
-              </button>
-            );
-          })}
-        </div>
+        <RubberSegment
+          ariaLabel="Category visibility"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "active", label: `Active · ${inKind.length}` },
+            { value: "archived", label: `Archived · ${archivedInKind.length}` }
+          ]}
+          className="sm:ml-auto"
+        />
 
         {/* Active Filter Indicators */}
         {(searchQuery.trim() !== "" || view === "archived" || groupFilter !== "all") && (
-          <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-border/60 pt-2.5">
+          <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-line pt-2.5">
             <span className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
               Active Filters:
             </span>
@@ -520,21 +489,22 @@ export function CategoryManager({
             description="Archived categories will appear here with restore and permanent-delete controls."
           />
         ) : (
-          <div className="space-y-3">
-            {archivedShown.map((category) => (
-              <ArchivedCategoryRow
-                key={category.id}
-                category={category}
-                parentName={allItems.find((item) => item.id === category.parentId)?.name}
-                isRestoring={
-                  unarchiveCategory.isPending && unarchiveCategory.variables === category.id
-                }
-                onEdit={setEditTarget}
-                onUnarchive={(item) => void restore(item)}
-                onDelete={setDeleteTarget}
-              />
+          <AnimatedList className="space-y-3">
+            {archivedShown.map((category, index) => (
+              <AnimatedListItem key={category.id} index={index}>
+                <ArchivedCategoryRow
+                  category={category}
+                  parentName={allItems.find((item) => item.id === category.parentId)?.name}
+                  isRestoring={
+                    unarchiveCategory.isPending && unarchiveCategory.variables === category.id
+                  }
+                  onEdit={setEditTarget}
+                  onUnarchive={(item) => void restore(item)}
+                  onDelete={setDeleteTarget}
+                />
+              </AnimatedListItem>
             ))}
-          </div>
+          </AnimatedList>
         )
       ) : parents.length === 0 ? (
         <EmptyState
@@ -557,23 +527,24 @@ export function CategoryManager({
           }
         />
       ) : (
-        <div className="grid gap-5 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-          {parents.map((parent) => (
-            <CategoryCard
-              key={parent.id}
-              parent={parent}
-              subcategories={childrenOf(parent.id)}
-              categories={inKind}
-              stats={categoryStatsMap.get(parent.id)}
-              budget={budgetMap.get(parent.id)}
-              categoryStatsMap={categoryStatsMap}
-              onEdit={setEditTarget}
-              onArchive={setArchiveTarget}
-              onAddSubcategory={handleAddSubcategory}
-              onUpdateGroup={(cat, g) => void handleUpdateGroup(cat, g)}
-            />
+        <AnimatedList className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {parents.map((parent, index) => (
+            <AnimatedListItem key={parent.id} index={index}>
+              <CategoryCard
+                parent={parent}
+                subcategories={childrenOf(parent.id)}
+                categories={inKind}
+                stats={categoryStatsMap.get(parent.id)}
+                budget={budgetMap.get(parent.id)}
+                categoryStatsMap={categoryStatsMap}
+                onEdit={setEditTarget}
+                onArchive={setArchiveTarget}
+                onAddSubcategory={handleAddSubcategory}
+                onUpdateGroup={(cat, g) => void handleUpdateGroup(cat, g)}
+              />
+            </AnimatedListItem>
           ))}
-        </div>
+        </AnimatedList>
       )}
 
       {/* Create / Edit Drawers */}
@@ -649,7 +620,10 @@ function ArchivedCategoryRow({
   onDelete
 }: ArchivedCategoryRowProps): ReactNode {
   return (
-    <article className="flex flex-col gap-4 rounded-2xl border border-border/80 bg-surface-elevated p-4 shadow-xs transition-all duration-150 hover:border-accent/40 sm:flex-row sm:items-center">
+    <SpotlightCard
+      as="article"
+      className="flex flex-col gap-4 p-4.5 sm:flex-row sm:items-center sm:px-5"
+    >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span
           style={category.color === undefined ? undefined : { backgroundColor: category.color }}
@@ -688,6 +662,6 @@ function ArchivedCategoryRow({
           Permanently delete
         </Button>
       </div>
-    </article>
+    </SpotlightCard>
   );
 }

@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { AnimatedList, AnimatedListItem } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { toast } from "@/lib/toast";
 
 import { useArchiveBudget } from "../hooks/use-budget-mutations";
@@ -91,48 +93,54 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
     }
     return (
       <section aria-labelledby={`budget-group-${title.toLowerCase().replaceAll(" ", "-")}`}>
-        <h2
-          id={`budget-group-${title.toLowerCase().replaceAll(" ", "-")}`}
-          className="mb-3 text-lg font-bold text-foreground"
-        >
-          {title}
-        </h2>
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-          {group.map((progress) => (
-            <BudgetCard
-              key={progress.budget.id}
-              progress={progress}
-              month={firstPage.month}
-              onEdit={openEditor}
-              onArchive={setArchiveTarget}
-            />
-          ))}
+        <div className="mb-3.5 flex items-center justify-between gap-2">
+          <h2
+            id={`budget-group-${title.toLowerCase().replaceAll(" ", "-")}`}
+            className="text-lg font-bold tracking-tight text-foreground"
+          >
+            {title}
+          </h2>
+          <span className="tnum rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 font-mono text-2xs font-semibold text-foreground-muted">
+            {group.length}
+          </span>
         </div>
+        <AnimatedList className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          {group.map((progress, index) => (
+            <AnimatedListItem key={progress.budget.id} index={index}>
+              <BudgetCard
+                progress={progress}
+                month={firstPage.month}
+                onEdit={openEditor}
+                onArchive={setArchiveTarget}
+              />
+            </AnimatedListItem>
+          ))}
+        </AnimatedList>
       </section>
     );
   }
 
   return (
-    <section className="space-y-4.5">
-      <header className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-baseline sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Monthly budgets
-          </h1>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            Category spending limits and live utilization, including subcategories
-            {firstPage === undefined ? "" : ` · ${monthLabel(firstPage.month)}`}.
-          </p>
-        </div>
-        <Button
-          type="button"
-          className="w-full sm:w-auto"
-          disabled={expenseCategories.length === 0}
-          onClick={() => openEditor()}
-        >
-          <span className="mr-1 text-base leading-none">+</span> Add budget
-        </Button>
-      </header>
+    <section className="space-y-6">
+      <PageHeader
+        eyebrow={
+          firstPage === undefined
+            ? "Planning · Monthly"
+            : `Planning · ${monthLabel(firstPage.month)}`
+        }
+        title="Monthly budgets"
+        description="Category spending limits and live utilization, including subcategories."
+        action={
+          <Button
+            type="button"
+            className="w-full sm:w-auto"
+            disabled={expenseCategories.length === 0}
+            onClick={() => openEditor()}
+          >
+            <span className="mr-1 text-base leading-none">+</span> Add budget
+          </Button>
+        }
+      />
 
       {firstPage === undefined && query.isPending ? (
         <p className="py-16 text-center text-sm text-foreground-muted">Loading budgets…</p>
@@ -148,15 +156,15 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
         />
       ) : firstPage === undefined ? null : (
         <>
+          <BudgetOverview overview={firstPage.overview} />
+
           <div
-            className={`mb-5 flex flex-wrap items-center gap-3.5 rounded-2xl border p-3.5 backdrop-blur transition-all duration-200 ${
-              searchQuery.trim() !== ""
-                ? "border-accent/40 bg-surface-elevated/90 shadow-sm"
-                : "border-border/80 bg-surface-elevated/90"
+            className={`glass-card flex flex-wrap items-center gap-3.5 rounded-2xl p-3 transition-all duration-200 ${
+              searchQuery.trim() !== "" ? "border-accent/45" : "border-line"
             }`}
           >
-            <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-border/80 bg-surface-muted/60 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-accent/20">
-              <span className="text-foreground-muted/70 text-sm font-semibold" aria-hidden="true">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-surface-muted/45 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted/80 focus-within:ring-2 focus-within:ring-accent/20">
+              <span className="text-sm font-semibold text-foreground-muted/70" aria-hidden="true">
                 ⌕
               </span>
               <input
@@ -180,8 +188,6 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
               )}
             </div>
           </div>
-
-          <BudgetOverview overview={firstPage.overview} />
 
           {items.length === 0 ? (
             <EmptyState
@@ -238,7 +244,7 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
             </div>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
             <label className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground">
               <input
                 type="checkbox"

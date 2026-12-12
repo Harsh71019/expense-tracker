@@ -11,6 +11,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
+import { RubberSegment, SpotlightCard } from "@/components/bits";
 import { SignedMoney } from "@/components/ui/money";
 import { SafetyBufferDrawer } from "./safety-buffer-drawer";
 
@@ -28,7 +29,7 @@ const statusBadgeStyles = {
   at_risk: "border-expense/30 bg-expense/10 text-expense",
   overdue: "border-expense/40 bg-expense/15 text-expense font-bold",
   achieved: "border-accent/30 bg-accent/10 text-accent",
-  indeterminate: "border-border bg-surface-muted text-foreground-muted"
+  indeterminate: "border-line bg-surface-muted/70 text-foreground-muted"
 } as const;
 
 const statusLabels = {
@@ -70,21 +71,29 @@ export function GoalFeasibilityStudio({
     feasibility.scenarios.find((s) => s.scenarioType === selectedScenarioType) ??
     feasibility.scenarios[0];
 
+  const scenarioOptions = feasibility.scenarios.map((scenario) => ({
+    value: scenario.scenarioType,
+    label: scenario.name
+  }));
+
   return (
-    <section
+    <SpotlightCard
+      as="section"
       aria-labelledby="feasibility-heading"
-      className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
+      spotlightColor="var(--color-chart-4)"
+      spotlightSize={520}
+      className="p-5 sm:p-6"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
+      <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2
               id="feasibility-heading"
               className="text-lg font-bold tracking-tight text-foreground"
             >
-              Goal Feasibility & Cashflow Allocations
+              Goal Feasibility &amp; Cashflow Allocations
             </h2>
-            <span className="rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-2xs font-medium text-foreground-muted">
+            <span className="rounded-full border border-line bg-surface-muted/70 px-2.5 py-0.5 font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
               Read-Only Advisory
             </span>
           </div>
@@ -98,10 +107,11 @@ export function GoalFeasibilityStudio({
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl border border-border bg-surface-elevated px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-surface-muted hover:border-accent transition-colors"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line-strong bg-surface-muted/60 px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent/50 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <span>🛡️ Cushion:</span>
-            <span className="text-accent font-bold">
+            <span aria-hidden="true">🛡️</span>
+            <span>Cushion:</span>
+            <span className="tnum font-mono font-bold text-accent">
               {formatMinor(feasibility.safetyBufferTargetMinor)}
             </span>
           </button>
@@ -109,38 +119,50 @@ export function GoalFeasibilityStudio({
       </div>
 
       {/* Metric Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 my-5">
-        <div className="rounded-xl border border-border bg-surface-muted/40 p-3.5">
-          <p className="text-2xs font-medium text-foreground-muted">Available Monthly Cash</p>
-          <p className="mt-1 text-lg font-bold text-foreground">
+      <div className="my-5 grid grid-cols-2 gap-3.5 md:grid-cols-4">
+        <div className="rounded-2xl border border-line bg-surface-muted/45 p-4">
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Available Monthly Cash
+          </p>
+          <p className="tnum mt-2 font-mono text-lg font-bold text-foreground">
             {formatMinor(feasibility.conservativeAvailableMonthlyMinor)}/mo
           </p>
-          <span className="text-3xs text-foreground-muted">Conservative forecast</span>
+          <span className="mt-0.5 block text-2xs text-foreground-muted">Conservative forecast</span>
         </div>
 
-        <div className="rounded-xl border border-border bg-surface-muted/40 p-3.5">
-          <p className="text-2xs font-medium text-foreground-muted">Required Monthly Total</p>
-          <p className="mt-1 text-lg font-bold text-foreground">
+        <div className="rounded-2xl border border-line bg-surface-muted/45 p-4">
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Required Monthly Total
+          </p>
+          <p className="tnum mt-2 font-mono text-lg font-bold text-foreground">
             {formatMinor(feasibility.totalRequiredMonthlyMinor)}/mo
           </p>
-          <span className="text-3xs text-foreground-muted">Across active deadlines</span>
+          <span className="mt-0.5 block text-2xs text-foreground-muted">
+            Across active deadlines
+          </span>
         </div>
 
-        <div className="rounded-xl border border-border bg-surface-muted/40 p-3.5">
-          <p className="text-2xs font-medium text-foreground-muted">Monthly Surplus / Gap</p>
-          <div className="mt-1">
+        <div className="rounded-2xl border border-line bg-surface-muted/45 p-4">
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Monthly Surplus / Gap
+          </p>
+          <div className="mt-2">
             <SignedMoney minor={feasibility.monthlySurplusMinor} size="md" />
           </div>
-          <span className="text-3xs text-foreground-muted">Net cash generation</span>
+          <span className="mt-0.5 block text-2xs text-foreground-muted">Net cash generation</span>
         </div>
 
-        <div className="rounded-xl border border-border bg-surface-muted/40 p-3.5">
-          <p className="text-2xs font-medium text-foreground-muted">Safety Cushion Reserve</p>
-          <p className="mt-1 text-lg font-bold text-foreground">
+        <div className="rounded-2xl border border-line bg-surface-muted/45 p-4">
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Safety Cushion Reserve
+          </p>
+          <p className="tnum mt-2 font-mono text-lg font-bold text-foreground">
             {formatMinor(feasibility.liquidBalanceMinor)}
           </p>
           <span
-            className={`text-3xs font-medium ${feasibility.liquidBufferGapMinor > 0 ? "text-warning" : "text-income"}`}
+            className={`tnum mt-0.5 block text-2xs font-medium ${
+              feasibility.liquidBufferGapMinor > 0 ? "text-warning" : "text-income"
+            }`}
           >
             {feasibility.liquidBufferGapMinor > 0
               ? `${formatMinor(feasibility.liquidBufferGapMinor)} gap to buffer`
@@ -151,65 +173,55 @@ export function GoalFeasibilityStudio({
 
       {/* Scenario Tabs */}
       <div className="mt-6">
-        <div className="flex border-b border-border gap-2">
-          {feasibility.scenarios.map((scenario) => {
-            const active = scenario.scenarioType === selectedScenarioType;
-            return (
-              <button
-                key={scenario.scenarioType}
-                type="button"
-                onClick={() => onSelectScenarioType(scenario.scenarioType)}
-                className={`pb-2.5 px-3 text-xs font-semibold transition-colors border-b-2 -mb-px ${
-                  active
-                    ? "border-accent text-accent"
-                    : "border-transparent text-foreground-muted hover:text-foreground hover:border-border"
-                }`}
-              >
-                {scenario.name}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <RubberSegment
+            options={scenarioOptions}
+            value={selectedScenarioType}
+            onChange={onSelectScenarioType}
+            ariaLabel="Feasibility allocation scenario"
+            size="sm"
+          />
         </div>
 
         {currentScenario ? (
-          <div className="mt-3">
-            <p className="text-xs text-foreground-muted mb-4">{currentScenario.description}</p>
+          <div className="mt-4">
+            <p className="mb-3.5 text-xs text-foreground-muted">{currentScenario.description}</p>
 
-            <div className="overflow-x-auto rounded-xl border border-border">
+            <div className="overflow-x-auto rounded-2xl border border-line bg-surface-muted/25">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-border bg-surface-muted/60 text-foreground-muted text-2xs uppercase tracking-wider font-semibold">
+                <thead className="border-b border-line bg-surface-muted/55 font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
                   <tr>
-                    <th className="py-2.5 px-3">Goal</th>
-                    <th className="py-2.5 px-3">Target Date</th>
-                    <th className="py-2.5 px-3 text-right">Required/mo</th>
-                    <th className="py-2.5 px-3 text-right">Allocated/mo</th>
-                    <th className="py-2.5 px-3">Projected Range</th>
-                    <th className="py-2.5 px-3 text-right">Status</th>
+                    <th className="px-3.5 py-2.5">Goal</th>
+                    <th className="px-3.5 py-2.5">Target Date</th>
+                    <th className="px-3.5 py-2.5 text-right">Required/mo</th>
+                    <th className="px-3.5 py-2.5 text-right">Allocated/mo</th>
+                    <th className="px-3.5 py-2.5">Projected Range</th>
+                    <th className="px-3.5 py-2.5 text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-line">
                   {currentScenario.allocations.map((alloc) => (
-                    <tr key={alloc.goalId} className="hover:bg-surface-muted/30 transition-colors">
-                      <td className="py-3 px-3">
+                    <tr key={alloc.goalId} className="transition-colors hover:bg-surface-muted/40">
+                      <td className="px-3.5 py-3">
                         <span className="font-semibold text-foreground">{alloc.goalName}</span>
-                        <p className="text-3xs text-foreground-muted mt-0.5">
+                        <p className="mt-0.5 text-2xs text-foreground-muted">
                           {alloc.explainability}
                         </p>
                       </td>
-                      <td className="py-3 px-3 text-foreground-muted">
+                      <td className="tnum px-3.5 py-3 text-foreground-muted">
                         {alloc.targetDate ? formatDate(alloc.targetDate) : "No deadline"}
                       </td>
-                      <td className="py-3 px-3 text-right font-medium text-foreground">
+                      <td className="tnum px-3.5 py-3 text-right font-mono font-medium text-foreground">
                         {alloc.requiredMonthlyMinor !== null
                           ? formatMinor(alloc.requiredMonthlyMinor)
                           : "—"}
                       </td>
-                      <td className="py-3 px-3 text-right font-bold text-foreground">
+                      <td className="tnum px-3.5 py-3 text-right font-mono font-bold text-foreground">
                         {formatMinor(alloc.allocatedMonthlyMinor)}
                       </td>
-                      <td className="py-3 px-3 text-foreground-muted">
+                      <td className="px-3.5 py-3 text-foreground-muted">
                         {alloc.projectedRange.baselineDate ? (
-                          <span className="font-mono text-2xs">
+                          <span className="tnum font-mono text-2xs">
                             {formatDate(alloc.projectedRange.optimisticDate)} –{" "}
                             {formatDate(alloc.projectedRange.pessimisticDate)}
                           </span>
@@ -217,9 +229,9 @@ export function GoalFeasibilityStudio({
                           "Indeterminate"
                         )}
                       </td>
-                      <td className="py-3 px-3 text-right">
+                      <td className="px-3.5 py-3 text-right">
                         <span
-                          className={`inline-flex rounded-md border px-2 py-0.5 text-2xs font-semibold ${statusBadgeStyles[alloc.status]}`}
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-2xs font-semibold ${statusBadgeStyles[alloc.status]}`}
                         >
                           {statusLabels[alloc.status]}
                         </span>
@@ -239,6 +251,6 @@ export function GoalFeasibilityStudio({
         state={safetyBuffer}
         activeGoals={activeGoals}
       />
-    </section>
+    </SpotlightCard>
   );
 }

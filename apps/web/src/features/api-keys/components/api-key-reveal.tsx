@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 
@@ -54,7 +55,11 @@ export function ApiKeyReveal({
   }
 
   return (
-    <div className="rounded-xl border border-accent/40 bg-accent-glow/20 p-4.5 sm:p-5">
+    <SpotlightCard
+      hoverable={false}
+      spotlightColor="var(--color-accent)"
+      className="border-accent/40 bg-accent-glow/20 p-5 sm:p-6"
+    >
       <p className="font-mono text-2xs font-extrabold tracking-[0.25em] text-accent uppercase">
         New API key
       </p>
@@ -62,7 +67,7 @@ export function ApiKeyReveal({
         Copy this now — it won&apos;t be shown again. Hidden by default in case anyone&apos;s
         looking over your shoulder.
       </p>
-      <div className="mt-3 flex flex-col items-stretch gap-2.5 rounded-lg border border-border bg-surface px-3.5 py-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="mt-3 flex flex-col items-stretch gap-2.5 rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 sm:flex-row sm:flex-wrap sm:items-center">
         <MaskedValue value={apiKey} ariaLabel="new API key" className="flex-1" />
         <Button
           type="button"
@@ -78,6 +83,6 @@ export function ApiKeyReveal({
           Done
         </Button>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

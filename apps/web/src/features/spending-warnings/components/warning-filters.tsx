@@ -35,10 +35,8 @@ export function WarningFilters({
     <div
       role="group"
       aria-label="Filter spending patterns"
-      className={`mb-5 flex flex-wrap items-center gap-3.5 rounded-2xl border p-3.5 backdrop-blur transition-all duration-200 ${
-        isFiltered
-          ? "border-accent/40 bg-surface-elevated/90 shadow-sm"
-          : "border-border/80 bg-surface-elevated/90"
+      className={`glass-card mb-5 flex flex-wrap items-center gap-3.5 rounded-2xl p-3.5 transition-all duration-200 ${
+        isFiltered ? "border-accent/45" : "border-line"
       }`}
     >
       <Select
@@ -55,7 +53,7 @@ export function WarningFilters({
           onClick={() => select("all")}
           aria-label="Clear"
           title="Clear filters"
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border/80 bg-surface-muted/60 px-3 py-2 text-xs font-semibold text-foreground-muted transition-colors hover:border-expense/40 hover:bg-expense/10 hover:text-expense focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-surface-muted/60 px-4 py-2 text-xs font-semibold text-foreground-muted transition-colors hover:border-expense/40 hover:bg-expense/10 hover:text-expense focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <span>Clear</span>
         </button>

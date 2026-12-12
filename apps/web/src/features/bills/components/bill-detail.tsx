@@ -61,7 +61,7 @@ export function BillDetail({
       {statement?.status === "pending" ? (
         <section
           aria-live="polite"
-          className="rounded-2xl border border-accent/30 bg-accent-glow p-6"
+          className="glass-card rounded-3xl border-accent/30 bg-accent-glow p-6"
         >
           <h2 className="text-lg font-bold text-foreground">Verifying statement…</h2>
           <p className="mt-2 text-sm text-foreground-muted">
@@ -75,7 +75,7 @@ export function BillDetail({
 
       {detail.bill.reconciliationStatus === "awaiting_statement" &&
       statement?.status === "staged" ? (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface-elevated p-5">
+        <section className="glass-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6">
           <div>
             <h2 className="font-bold text-foreground">Reconciliation gate</h2>
             <p className="mt-1 text-sm text-foreground-muted">
@@ -95,7 +95,7 @@ export function BillDetail({
       ) : null}
 
       {detail.bill.reconciliationStatus === "reconciled" && detail.bill.paymentStatus !== "paid" ? (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent/30 bg-accent-glow p-5">
+        <section className="glass-card flex flex-wrap items-center justify-between gap-4 rounded-3xl border-accent/30 bg-accent-glow p-5 sm:p-6">
           <div>
             <h2 className="font-bold text-foreground">Statement verified</h2>
             <p className="mt-1 text-sm text-foreground-muted">
@@ -109,7 +109,7 @@ export function BillDetail({
       ) : null}
 
       {detail.bill.paymentStatus === "paid" ? (
-        <section className="rounded-2xl border border-income/30 bg-income/10 p-6">
+        <section className="glass-card rounded-3xl border-income/30 bg-income/10 p-6">
           <h2 className="text-lg font-bold text-foreground">Paid in full</h2>
           <p className="mt-1 text-sm text-foreground-muted">
             Payment state is derived from the ledger and will update automatically after a reversal.

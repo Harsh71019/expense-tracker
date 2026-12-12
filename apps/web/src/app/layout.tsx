@@ -1,4 +1,4 @@
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
@@ -12,16 +12,16 @@ import { MockApiBoot } from "../mocks/MockApiBoot";
 
 import { PrivacyProvider } from "../lib/privacy/privacy-context";
 
-const interTight = Inter_Tight({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-inter-tight"
+  variable: "--font-bricolage"
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-jetbrains-mono"
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-geist-mono"
 });
 
 export const metadata: Metadata = {
@@ -31,8 +31,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f8f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" }
+    { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#06070b" }
   ]
 };
 
@@ -47,7 +47,7 @@ export default async function RootLayout({
       data-theme={theme ?? undefined}
       data-accent={accentDataAttribute(accent)}
       style={accentChoiceStyle(accent)}
-      className={`${interTight.variable} ${jetbrainsMono.variable}`}
+      className={`${bricolage.variable} ${geistMono.variable}`}
     >
       {/* ColorZilla injects cz-shortcut-listen on body before React hydrates. */}
       <body suppressHydrationWarning className="bg-surface font-sans text-foreground antialiased">

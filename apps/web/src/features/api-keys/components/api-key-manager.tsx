@@ -5,7 +5,9 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { toast } from "@/lib/toast";
 
+import { AnimatedList, AnimatedListItem } from "@/components/bits";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 
 import {
   useApiKeys,
@@ -72,28 +74,19 @@ export function ApiKeyManager({
 
   return (
     <section className="space-y-6">
-      <header>
-        <p className="font-mono text-2xs font-bold tracking-[2px] text-accent">
-          LEDGER · AUTOMATION
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          API keys
-        </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-foreground-muted">
-          Scoped, revocable credentials for external automation — e.g. n8n creating transactions
-          from parsed bank emails. Each key only reaches the routes its scopes explicitly allow.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Ledger · Automation"
+        title="API keys"
+        description="Scoped, revocable credentials for external automation — e.g. n8n creating transactions from parsed bank emails. Each key only reaches the routes its scopes explicitly allow."
+      />
 
       <div
-        className={`mb-5 flex flex-wrap items-center gap-3.5 rounded-2xl border p-3.5 backdrop-blur transition-all duration-200 ${
-          searchQuery.trim() !== ""
-            ? "border-accent/40 bg-surface-elevated/90 shadow-sm"
-            : "border-border/80 bg-surface-elevated/90"
+        className={`glass-card mb-5 flex flex-wrap items-center gap-3.5 rounded-3xl p-4 transition-all duration-200 ${
+          searchQuery.trim() !== "" ? "border-accent/40 shadow-sm" : ""
         }`}
       >
-        <div className="flex min-w-0 flex-1 basis-full items-center gap-2.5 rounded-xl border border-border/80 bg-surface-muted/60 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-accent/20 sm:min-w-56 sm:basis-auto">
-          <span className="text-foreground-muted/70 text-sm font-semibold" aria-hidden="true">
+        <div className="flex min-w-0 flex-1 basis-full items-center gap-2.5 rounded-xl border border-line bg-surface-muted/45 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-accent/20 sm:min-w-56 sm:basis-auto">
+          <span className="text-sm font-semibold text-foreground-muted/70" aria-hidden="true">
             ⌕
           </span>
           <input
@@ -120,7 +113,7 @@ export function ApiKeyManager({
         <div
           role="tablist"
           aria-label="API keys sections"
-          className="flex gap-1 rounded-xl border border-border bg-surface-muted p-1"
+          className="inline-flex gap-1 rounded-full border border-line bg-surface-muted/80 p-1 backdrop-blur-sm"
         >
           {TABS.map((tab) => {
             const active = tab.id === activeTab;
@@ -134,10 +127,10 @@ export function ApiKeyManager({
                 aria-controls={`api-keys-panel-${tab.id}`}
                 tabIndex={active ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
-                className={`min-h-9 rounded-lg px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                className={`min-h-9 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   active
-                    ? "bg-surface-elevated text-foreground shadow-xs"
-                    : "text-foreground-muted hover:text-foreground"
+                    ? "border border-line-strong bg-surface-elevated text-foreground shadow-sm"
+                    : "border border-transparent text-foreground-muted hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -160,17 +153,18 @@ export function ApiKeyManager({
               description="Switch to the Add key tab to create one."
             />
           ) : (
-            <div className="flex flex-col gap-2.5">
-              {items.map((apiKey) => (
-                <ApiKeyRow
-                  key={apiKey.id}
-                  apiKey={apiKey}
-                  isUpdating={updateKey.isPending}
-                  onUpdate={(keyId, input) => void update(keyId, input)}
-                  onRevoke={(target) => void revoke(target)}
-                />
+            <AnimatedList className="flex flex-col gap-3">
+              {items.map((apiKey, index) => (
+                <AnimatedListItem key={apiKey.id} index={index}>
+                  <ApiKeyRow
+                    apiKey={apiKey}
+                    isUpdating={updateKey.isPending}
+                    onUpdate={(keyId, input) => void update(keyId, input)}
+                    onRevoke={(target) => void revoke(target)}
+                  />
+                </AnimatedListItem>
               ))}
-            </div>
+            </AnimatedList>
           )}
         </div>
       ) : (

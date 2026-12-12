@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { AccentPicker } from "@/components/ui/accent-picker";
 import { ThemePreferenceForm } from "@/components/ui/theme-toggle";
 import { getStoredAccent } from "@/lib/accent-server";
@@ -9,11 +10,11 @@ export async function AppearanceSection(): Promise<ReactNode> {
   const [accent, theme] = await Promise.all([getStoredAccent(), getStoredTheme()]);
 
   return (
-    <div className="glass-card space-y-6 rounded-2xl p-4 shadow-xs sm:p-5">
+    <SpotlightCard hoverable={false} className="space-y-6 p-5 sm:p-6">
       <ThemePreferenceForm current={theme} />
-      <div className="border-t border-border/60 pt-6">
+      <div className="border-t border-line pt-6">
         <AccentPicker current={accent} />
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

@@ -17,6 +17,7 @@ import { Calculator, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DialogSurface } from "@/components/ui/dialog";
+import { Money, SignedMoney } from "@/components/ui/money";
 import { toast } from "@/lib/toast";
 
 import { useEstimateDisposal } from "../hooks/use-asset-market-valuation";
@@ -118,7 +119,7 @@ export function DisposalEstimateModal({
 
       <div className="mt-4 space-y-4 max-h-[75vh] overflow-y-auto pr-1">
         {/* Holding context */}
-        <div className="rounded-xl border border-border bg-surface-muted/40 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="rounded-2xl border border-line bg-surface-muted/45 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div>
             <span className="text-foreground-muted">Asset: </span>
             <span className="font-semibold text-foreground">{asset.name}</span>
@@ -211,112 +212,110 @@ export function DisposalEstimateModal({
           <div className="space-y-4 pt-2">
             {/* Summary Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="rounded-xl border border-border bg-surface-muted/40 p-3">
+              <div className="rounded-2xl border border-line bg-surface-muted/45 p-3">
                 <p className="text-[11px] text-foreground-muted">Gross Realization</p>
-                <p className="text-base font-bold font-mono text-foreground mt-0.5">
-                  ₹{formatMinor(estimate.grossProceedsMinor)}
-                </p>
+                <div className="mt-0.5">
+                  <Money minor={estimate.grossProceedsMinor} size="md" />
+                </div>
               </div>
-              <div className="rounded-xl border border-border bg-surface-muted/40 p-3">
+              <div className="rounded-2xl border border-line bg-surface-muted/45 p-3">
                 <p className="text-[11px] text-foreground-muted">Cost Basis</p>
-                <p className="text-base font-bold font-mono text-foreground mt-0.5">
-                  {estimate.costBasisMinor !== null
-                    ? `₹${formatMinor(estimate.costBasisMinor)}`
-                    : "—"}
-                </p>
+                <div className="mt-0.5">
+                  {estimate.costBasisMinor !== null ? (
+                    <Money minor={estimate.costBasisMinor} size="md" />
+                  ) : (
+                    <span className="text-base font-bold font-mono text-foreground">—</span>
+                  )}
+                </div>
               </div>
-              <div className="rounded-xl border border-border bg-surface-muted/40 p-3">
+              <div className="rounded-2xl border border-line bg-surface-muted/45 p-3">
                 <p className="text-[11px] text-foreground-muted">Estimated Gain/Loss</p>
-                <p
-                  className={`text-base font-bold font-mono mt-0.5 flex items-center gap-1 ${
-                    estimate.estimatedGainMinor !== null && estimate.estimatedGainMinor >= 0
-                      ? "text-emerald-500"
-                      : "text-rose-500"
-                  }`}
-                >
-                  {estimate.estimatedGainMinor !== null
-                    ? `${estimate.estimatedGainMinor >= 0 ? "+" : ""}₹${formatMinor(estimate.estimatedGainMinor)}`
-                    : "—"}
-                </p>
+                <div className="mt-0.5">
+                  {estimate.estimatedGainMinor !== null ? (
+                    <SignedMoney minor={estimate.estimatedGainMinor} size="md" />
+                  ) : (
+                    <span className="text-base font-bold font-mono text-foreground">—</span>
+                  )}
+                </div>
               </div>
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
-                <p className="text-[11px] text-emerald-600 font-semibold">Post-Tax Net</p>
-                <p className="text-base font-bold font-mono text-emerald-600 mt-0.5">
-                  {estimate.postTaxProceedsMinor !== null
-                    ? `₹${formatMinor(estimate.postTaxProceedsMinor)}`
-                    : "—"}
-                </p>
+              <div className="rounded-2xl border border-income/30 bg-income/10 p-3">
+                <p className="text-[11px] font-semibold text-income">Post-Tax Net</p>
+                <div className="mt-0.5">
+                  {estimate.postTaxProceedsMinor !== null ? (
+                    <Money
+                      minor={estimate.postTaxProceedsMinor}
+                      size="md"
+                      className="text-income"
+                    />
+                  ) : (
+                    <span className="text-base font-bold font-mono text-income">—</span>
+                  )}
+                </div>
               </div>
             </div>
 
             {/* Deductions Breakdown */}
-            <div className="rounded-xl border border-border bg-surface-muted/30 p-3.5 space-y-2 text-xs">
+            <div className="rounded-2xl border border-line bg-surface-muted/45 p-3.5 space-y-2 text-xs">
               <div className="font-semibold text-foreground flex items-center justify-between">
                 <span>Deductions &amp; Charges Breakdown</span>
                 <Badge variant="info">Exit Load &amp; STT</Badge>
               </div>
-              <div className="space-y-1.5 pt-1 divide-y divide-border">
+              <div className="space-y-1.5 pt-1 divide-y divide-line">
                 {estimate.deductions.exitLoadMinor > 0 && (
                   <div className="flex justify-between py-1 text-foreground-muted">
                     <span>Exit Load</span>
-                    <span className="font-mono font-medium text-foreground">
-                      ₹{formatMinor(estimate.deductions.exitLoadMinor)}
-                    </span>
+                    <Money minor={estimate.deductions.exitLoadMinor} size="sm" />
                   </div>
                 )}
                 {estimate.deductions.sttMinor > 0 && (
                   <div className="flex justify-between py-1 text-foreground-muted">
                     <span>Securities Transaction Tax (STT)</span>
-                    <span className="font-mono font-medium text-foreground">
-                      ₹{formatMinor(estimate.deductions.sttMinor)}
-                    </span>
+                    <Money minor={estimate.deductions.sttMinor} size="sm" />
                   </div>
                 )}
                 {estimate.deductions.otherChargesMinor > 0 && (
                   <div className="flex justify-between py-1 text-foreground-muted">
                     <span>Other Charges</span>
-                    <span className="font-mono font-medium text-foreground">
-                      ₹{formatMinor(estimate.deductions.otherChargesMinor)}
-                    </span>
+                    <Money minor={estimate.deductions.otherChargesMinor} size="sm" />
                   </div>
                 )}
                 <div className="flex justify-between pt-1.5 font-bold text-foreground">
                   <span>Total Deductions</span>
-                  <span className="font-mono text-rose-500">
-                    ₹{formatMinor(estimate.deductions.totalDeductionsMinor)}
-                  </span>
+                  <Money
+                    minor={estimate.deductions.totalDeductionsMinor}
+                    variant="expense"
+                    size="sm"
+                  />
                 </div>
                 {estimate.estimatedTaxMinor !== null && (
                   <div className="flex justify-between pt-1.5 font-bold text-foreground">
                     <span>Estimated Tax</span>
-                    <span className="font-mono text-rose-500">
-                      ₹{formatMinor(estimate.estimatedTaxMinor)}
-                    </span>
+                    <Money minor={estimate.estimatedTaxMinor} variant="expense" size="sm" />
                   </div>
                 )}
               </div>
             </div>
 
             {/* FIFO Allocated Lots Table */}
-            <div className="rounded-xl border border-border overflow-hidden">
-              <div className="bg-surface-muted/50 p-2.5 border-b border-border">
+            <div className="rounded-2xl border border-line overflow-hidden">
+              <div className="bg-surface-muted/45 p-2.5 border-b border-line">
                 <h4 className="text-xs font-semibold text-foreground">
                   Allocated FIFO Lots ({estimate.lots.length})
                 </h4>
               </div>
               <div className="overflow-x-auto max-h-48">
                 <table className="w-full text-left text-[11px]">
-                  <thead className="bg-surface-muted/30 border-b border-border text-foreground-muted">
+                  <thead className="bg-surface-muted/30 border-b border-line text-foreground-muted">
                     <tr>
                       <th className="p-2">Acquisition Date</th>
                       <th className="p-2">Holding (Mo)</th>
                       <th className="p-2">Term</th>
                       <th className="p-2 text-right">Units</th>
-                      <th className="p-2 text-right">Cost (₹)</th>
-                      <th className="p-2 text-right">Gain / Loss (₹)</th>
+                      <th className="p-2 text-right">Cost</th>
+                      <th className="p-2 text-right">Gain / Loss</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-line">
                     {estimate.lots.map((lot, idx) => (
                       <tr key={idx}>
                         <td className="p-2 font-mono">
@@ -324,7 +323,7 @@ export function DisposalEstimateModal({
                             ? dateFormatter.format(new Date(lot.acquiredAt))
                             : "—"}
                         </td>
-                        <td className="p-2 font-mono">
+                        <td className="tnum p-2 font-mono">
                           {lot.holdingPeriodMonths !== null ? `${lot.holdingPeriodMonths}m` : "—"}
                         </td>
                         <td className="p-2">
@@ -332,24 +331,18 @@ export function DisposalEstimateModal({
                             {lot.term === "long_term" ? "LTCG" : "STCG"}
                           </Badge>
                         </td>
-                        <td className="p-2 text-right font-mono">
+                        <td className="tnum p-2 text-right font-mono">
                           {formatMicroUnits(lot.quantityMicroUnits)}
                         </td>
-                        <td className="p-2 text-right font-mono">
-                          {lot.costBasisMinor !== null
-                            ? `₹${formatMinor(lot.costBasisMinor)}`
-                            : "—"}
+                        <td className="tnum p-2 text-right font-mono">
+                          {lot.costBasisMinor !== null ? formatMinor(lot.costBasisMinor) : "—"}
                         </td>
-                        <td
-                          className={`p-2 text-right font-mono font-semibold ${
-                            lot.gainLossMinor !== null && lot.gainLossMinor >= 0
-                              ? "text-emerald-500"
-                              : "text-rose-500"
-                          }`}
-                        >
-                          {lot.gainLossMinor !== null
-                            ? `${lot.gainLossMinor >= 0 ? "+" : ""}₹${formatMinor(lot.gainLossMinor)}`
-                            : "—"}
+                        <td className="tnum p-2 text-right font-mono font-semibold">
+                          {lot.gainLossMinor !== null ? (
+                            <SignedMoney minor={lot.gainLossMinor} size="sm" />
+                          ) : (
+                            "—"
+                          )}
                         </td>
                       </tr>
                     ))}

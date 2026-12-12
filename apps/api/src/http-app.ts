@@ -67,6 +67,16 @@ export async function createHttpApp(): Promise<INestApplication> {
 
   app.useGlobalFilters(new ProblemJsonFilter(app.get(Logger)));
   app.setGlobalPrefix("api");
+  // Default financial API responses to no-store so shared proxies/browsers don't cache sensitive data.
+  httpAdapter.use(
+    "/api/v1",
+    (_req: express.Request, res: express.Response, next: express.NextFunction) => {
+      if (res.getHeader("Cache-Control") === undefined) {
+        res.setHeader("Cache-Control", "no-store");
+      }
+      next();
+    }
+  );
   app.use(express.json({ limit: JSON_BODY_LIMIT_BYTES }));
   return app;
 }

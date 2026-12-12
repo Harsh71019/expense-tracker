@@ -64,7 +64,28 @@ describe("IdempotencyPostgresService Unit Tests", () => {
       { id: "res_2", value: 200 },
       "tx1"
     );
-    expect(mockRepo.deleteExpired).toHaveBeenCalledOnce();
+    expect(mockRepo.deleteExpired).not.toHaveBeenCalled();
+  });
+
+  it("rethrows ZodError immediately without replay polling", async () => {
+    const mockDb = {
+      transaction: vi.fn(async (cb: (tx: string) => Promise<unknown>) => cb("tx1"))
+    };
+    const mockRepo = {
+      find: vi.fn(async () => null),
+      record: vi.fn(async () => undefined)
+    };
+    // @ts-expect-error mock service args
+    const service = new IdempotencyPostgresService(mockDb, mockRepo);
+    const zodFailure = z.object({ a: z.string() }).safeParse({ a: 123 });
+    if (zodFailure.success) throw new Error("expected validation error");
+
+    await expect(
+      service.execute("u1", "op1", "k3", { a: 123 }, DummySchema, async () => {
+        throw zodFailure.error;
+      })
+    ).rejects.toBe(zodFailure.error);
+    expect(mockRepo.find).toHaveBeenCalledTimes(2);
   });
 
   it("rejects a key reused for different request data", async () => {

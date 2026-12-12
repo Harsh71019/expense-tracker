@@ -13,8 +13,10 @@ import { registry } from "./registry.js";
 @Controller()
 @Public()
 export class OpenApiController {
+  private cachedSpec: ReturnType<OpenApiGeneratorV31["generateDocument"]> | null = null;
+
   /**
-   * Returns the OpenAPI 3.1 JSON document, generated at request time
+   * Returns the OpenAPI 3.1 JSON document, generated once and memoized
    * from the zod-to-openapi registry. This is the same generation
    * logic as `scripts/generate-openapi.ts`, kept in sync automatically
    * because both import the same `registry` singleton.
@@ -25,9 +27,12 @@ export class OpenApiController {
    * (the library builds `components` from the registry definitions).
    */
   @Get("openapi.json")
-  getSpec() {
+  getSpec(): ReturnType<OpenApiGeneratorV31["generateDocument"]> {
+    if (this.cachedSpec !== null) {
+      return this.cachedSpec;
+    }
     const generator = new OpenApiGeneratorV31(registry.definitions);
-    return generator.generateDocument({
+    this.cachedSpec = generator.generateDocument({
       openapi: "3.1.0",
       info: {
         title: "TreasuryOps API",
@@ -39,6 +44,7 @@ export class OpenApiController {
       },
       servers: [{ url: "/api" }]
     });
+    return this.cachedSpec;
   }
 
   /**

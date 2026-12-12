@@ -20,7 +20,10 @@ async function bootstrap(): Promise<void> {
   }
   const app = await createHttpApp();
   const config = app.get(RuntimeConfigService);
-  await app.listen(config.env.API_PORT, "0.0.0.0");
+  const server = await app.listen(config.env.API_PORT, "0.0.0.0");
+  // Keep Node's keepAliveTimeout above nginx's default 60s upstream keepalive to avoid intermittent 502s.
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
 
   const logger = app.get(Logger);
 

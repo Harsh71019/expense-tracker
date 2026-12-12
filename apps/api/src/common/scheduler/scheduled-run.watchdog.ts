@@ -19,6 +19,8 @@ const EXPECTED_MAX_AGE_MS = new Map<string, number>([
   ["rollups.refresh", 26 * 60 * 60_000],
   ["goals.progress", 26 * 60 * 60_000],
   ["imports.staged_rows_cleanup", 26 * 60 * 60_000],
+  ["idempotency.cleanup", 26 * 60 * 60_000],
+  ["notifications.cleanup", 26 * 60 * 60_000],
   ["recurring_detection.schedule", 26 * 60 * 60_000],
   ["spending_change.schedule", 26 * 60 * 60_000],
   ["spending_warnings.schedule", 26 * 60 * 60_000],

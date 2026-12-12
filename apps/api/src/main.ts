@@ -23,12 +23,6 @@ async function bootstrap(): Promise<void> {
   await app.listen(config.env.API_PORT, "0.0.0.0");
 
   const logger = app.get(Logger);
-  logger.log({ event: LogEvent.ApiStarted, sha: config.env.GIT_SHA }, "api process started");
-  await app.get(NtfyOpsNotifierService).notify({
-    title: "🔄 TreasuryOps api started",
-    message: `sha=${config.env.GIT_SHA}`,
-    tags: ["arrows_counterclockwise"]
-  });
 
   let isShuttingDown = false;
   const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
@@ -52,6 +46,13 @@ async function bootstrap(): Promise<void> {
   };
   process.once("SIGTERM", () => void shutdown("SIGTERM"));
   process.once("SIGINT", () => void shutdown("SIGINT"));
+
+  logger.log({ event: LogEvent.ApiStarted, sha: config.env.GIT_SHA }, "api process started");
+  await app.get(NtfyOpsNotifierService).notify({
+    title: "🔄 TreasuryOps api started",
+    message: `sha=${config.env.GIT_SHA}`,
+    tags: ["arrows_counterclockwise"]
+  });
 }
 
 void bootstrap().catch((error: unknown) => {

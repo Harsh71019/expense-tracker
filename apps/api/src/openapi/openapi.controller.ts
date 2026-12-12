@@ -95,8 +95,8 @@ const DOCS_HTML = /* html */ `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <title>TreasuryOps API Documentation</title>
 
-    <link rel="stylesheet" href="https://unpkg.com/@stoplight/elements/styles.min.css" />
-    <script src="https://unpkg.com/@stoplight/elements/web-components.min.js" defer></script>
+    <link rel="stylesheet" href="https://unpkg.com/@stoplight/elements@8.5.3/styles.min.css" crossorigin="anonymous" />
+    <script src="https://unpkg.com/@stoplight/elements@8.5.3/web-components.min.js" crossorigin="anonymous" defer></script>
 
     <style>
       /* Reset body so Elements fills the viewport */
@@ -108,7 +108,7 @@ const DOCS_HTML = /* html */ `<!doctype html>
       apiDescriptionUrl="/api/openapi.json"
       router="hash"
       layout="sidebar"
-      tryItCredentialsPolicy="include"
+      tryItCredentialsPolicy="same-origin"
       hideExport="true"
     />
   </body>

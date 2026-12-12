@@ -117,8 +117,9 @@ describe("OpenApiController", () => {
       expect(html).toContain("<!doctype html>");
       expect(html).toContain("<elements-api");
       expect(html).toContain('apiDescriptionUrl="/api/openapi.json"');
-      expect(html).toContain("@stoplight/elements/styles.min.css");
-      expect(html).toContain("@stoplight/elements/web-components.min.js");
+      expect(html).toContain("@stoplight/elements@8.5.3/styles.min.css");
+      expect(html).toContain("@stoplight/elements@8.5.3/web-components.min.js");
+      expect(html).toContain('tryItCredentialsPolicy="same-origin"');
     });
 
     it("sets a permissive CSP header allowing unpkg.com", () => {

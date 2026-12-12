@@ -75,4 +75,23 @@ describe("parseRuntimeEnv", () => {
     expect(() => parseRuntimeEnv({ ...base, DATABASE_POOL_MAX: "0" })).toThrow();
     expect(() => parseRuntimeEnv({ ...base, READINESS_TIMEOUT_MS: "50" })).toThrow();
   });
+
+  it("rejects production-unsafe auth/rate-limit configs and half-configured ntfy", () => {
+    const prodBase = {
+      NODE_ENV: "production",
+      DATABASE_URL: "postgres://test:test@localhost:5432/treasury-ops",
+      REDIS_URL: "redis://localhost:6379",
+      TRUSTED_ORIGINS: "https://treasury.example.com",
+      BETTER_AUTH_SECRET: "a-very-long-test-secret-that-is-safe",
+      BETTER_AUTH_URL: "https://treasury.example.com",
+      AUTH_COOKIE_SECURE: "true",
+      PORTFOLIO_IMPORT_ENCRYPTION_KEY: testEncryptionKey
+    };
+
+    expect(() => parseRuntimeEnv({ ...prodBase, AUTH_COOKIE_SECURE: "false" })).toThrow();
+    expect(() => parseRuntimeEnv({ ...prodBase, DISABLE_RATE_LIMITING: "true" })).toThrow();
+    expect(() => parseRuntimeEnv({ ...prodBase, NTFY_URL: "https://ntfy.example.com" })).toThrow();
+    expect(() => parseRuntimeEnv({ ...prodBase, NTFY_TOPIC: "ops" })).toThrow();
+    expect(() => parseRuntimeEnv(prodBase)).not.toThrow();
+  });
 });

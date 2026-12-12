@@ -54,6 +54,41 @@ function sharesReferenceToken(incomingDescription: string, candidateDescription:
 }
 
 const COUNTERPARTY_TOKEN_SIMILARITY_BPS = 9_000;
+const MIN_DISTINCTIVE_TOKEN_LENGTH = 4;
+const VARIABLE_AMOUNT_TOLERANCE_BPS = 1_500; // 15% tolerance for FX/tax drift on strong merchant match
+
+const GENERIC_MERCHANT_TOKENS = new Set([
+  "auto",
+  "bill",
+  "corp",
+  "india",
+  "limited",
+  "online",
+  "plan",
+  "plus",
+  "private",
+  "service",
+  "services",
+  "store",
+  "subscr",
+  "subs",
+  "tech"
+]);
+
+function isDistinctiveToken(token: string): boolean {
+  return token.length >= MIN_DISTINCTIVE_TOKEN_LENGTH && !GENERIC_MERCHANT_TOKENS.has(token);
+}
+
+/**
+ * Pure integer basis-point check: true when |incoming - candidate| <= 15% of candidate.
+ * Covers FX fluctuations and card markup on USD-billed subscriptions (e.g. Claude/OpenAI)
+ * without using floating point on integer-paise amounts.
+ */
+function isWithinVariableAmountTolerance(incomingMinor: number, candidateMinor: number): boolean {
+  if (candidateMinor <= 0) return false;
+  const diff = Math.abs(incomingMinor - candidateMinor);
+  return diff * 10_000 <= candidateMinor * VARIABLE_AMOUNT_TOLERANCE_BPS;
+}
 
 /**
  * Bank descriptions add transport words and sometimes legal suffixes
@@ -74,16 +109,18 @@ function hasStrongCounterpartyMatch(
   const compactIncoming = incoming.counterpartyKey.replaceAll(" ", "");
   const compactCandidate = candidate.counterpartyKey.replaceAll(" ", "");
   if (
-    Math.min(compactIncoming.length, compactCandidate.length) >= 4 &&
+    Math.min(compactIncoming.length, compactCandidate.length) >= MIN_DISTINCTIVE_TOKEN_LENGTH &&
     (compactIncoming.includes(compactCandidate) || compactCandidate.includes(compactIncoming))
   ) {
     return true;
   }
 
   for (const incomingToken of incoming.tokens) {
+    if (!isDistinctiveToken(incomingToken)) continue;
     for (const candidateToken of candidate.tokens) {
+      if (!isDistinctiveToken(candidateToken)) continue;
       if (
-        incomingToken !== candidateToken &&
+        incomingToken === candidateToken ||
         jaroWinklerSimilarityBps(incomingToken, candidateToken) >= COUNTERPARTY_TOKEN_SIMILARITY_BPS
       ) {
         return true;
@@ -163,6 +200,34 @@ export function matchIncomingTransaction(
     return {
       outcome: "ambiguous",
       candidateTransactionIds: exact.map((candidate) => candidate.transactionId)
+    };
+  }
+
+  // Tier 1.5: strong merchant identity within ±15% amount tolerance covers
+  // USD-billed / FX-varying subscriptions (e.g. Claude/OpenAI card charges)
+  // without a bank e-mandate token, so both auto-post placeholders and
+  // manual-post expected occurrences link cleanly instead of doubling.
+  const variableCounterpartyMatches = sameWindow.filter(
+    (candidate) =>
+      hasStrongCounterpartyMatch(incoming.description, candidate.templateDescription) &&
+      isWithinVariableAmountTolerance(incoming.amountMinor, candidate.amountMinor)
+  );
+  if (variableCounterpartyMatches.length === 1) {
+    const [only] = variableCounterpartyMatches;
+    if (only === undefined)
+      throw new Error("unreachable: variableCounterpartyMatches.length === 1");
+    return {
+      outcome: "auto_matched",
+      recurringTransactionId: only.transactionId,
+      recurringRuleId: only.ruleId
+    };
+  }
+  if (variableCounterpartyMatches.length > 1) {
+    return {
+      outcome: "ambiguous",
+      candidateTransactionIds: variableCounterpartyMatches.map(
+        (candidate) => candidate.transactionId
+      )
     };
   }
 

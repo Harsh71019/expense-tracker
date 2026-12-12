@@ -1,12 +1,11 @@
-import { Redis } from "ioredis";
+import type { ConnectionOptions } from "bullmq";
 
 /**
- * BullMQ requires its own ioredis connection with `maxRetriesPerRequest: null`
- * — using a connection with a bounded retry count (like the general-purpose
- * one in common/redis/redis.service.ts) makes BullMQ throw at runtime. Every
- * Queue/Worker in the app must be constructed with a connection from here,
- * never the shared RedisService's client.
+ * Returns plain BullMQ ConnectionOptions rather than an external ioredis instance.
+ * When BullMQ receives ConnectionOptions it owns the underlying client lifecycle —
+ * attaching error listeners and closing the socket cleanly on queue.close()/worker.close()
+ * instead of leaking external ioredis connections on shutdown.
  */
-export function createQueueConnection(redisUrl: string): Redis {
-  return new Redis(redisUrl, { maxRetriesPerRequest: null });
+export function createQueueConnection(redisUrl: string): ConnectionOptions {
+  return { url: redisUrl, maxRetriesPerRequest: null };
 }

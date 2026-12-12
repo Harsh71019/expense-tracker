@@ -58,7 +58,8 @@ async function bootstrapWorker(): Promise<void> {
   const billStatementsWorker = startBillStatementsWorker(
     app.get(RuntimeConfigService),
     app.get(BillReconciliationService),
-    logger
+    logger,
+    loggingContext
   );
   const spendingWarningsWorker = startSpendingWarningsWorker(
     app.get(RuntimeConfigService),
@@ -84,14 +85,12 @@ async function bootstrapWorker(): Promise<void> {
     logger,
     loggingContext
   );
-  const forecastingWorker = startForecastingWorker(config, app.get(ForecastingService), logger);
-  logger.log({ event: LogEvent.WorkerStarted, sha: config.env.GIT_SHA }, "worker process started");
-  await app.get(NtfyOpsNotifierService).notify({
-    title: "🔄 TreasuryOps worker started",
-    message: `sha=${config.env.GIT_SHA}`,
-    tags: ["arrows_counterclockwise"]
-  });
-
+  const forecastingWorker = startForecastingWorker(
+    config,
+    app.get(ForecastingService),
+    logger,
+    loggingContext
+  );
   let isShuttingDown = false;
   const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
     if (isShuttingDown) return;
@@ -139,6 +138,13 @@ async function bootstrapWorker(): Promise<void> {
   };
   process.once("SIGTERM", () => void shutdown("SIGTERM"));
   process.once("SIGINT", () => void shutdown("SIGINT"));
+
+  logger.log({ event: LogEvent.WorkerStarted, sha: config.env.GIT_SHA }, "worker process started");
+  await app.get(NtfyOpsNotifierService).notify({
+    title: "🔄 TreasuryOps worker started",
+    message: `sha=${config.env.GIT_SHA}`,
+    tags: ["arrows_counterclockwise"]
+  });
 }
 
 void bootstrapWorker().catch((error: unknown) => {

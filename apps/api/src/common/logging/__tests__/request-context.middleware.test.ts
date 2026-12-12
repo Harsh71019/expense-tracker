@@ -63,4 +63,26 @@ describe("RequestContextMiddleware", () => {
     );
     expect(mockNext).toHaveBeenCalled();
   });
+
+  it("replaces invalid or overly long x-request-id headers with a fresh UUID", () => {
+    const mockContext = {
+      run: vi.fn().mockImplementation((_ctx, next) => next())
+    };
+    // @ts-expect-error - mock LoggingContextService
+    const middleware = new RequestContextMiddleware(mockContext);
+
+    for (const badHeader of ["", "bad\r\nheader", "has spaces", "x".repeat(200)]) {
+      const mockRequest = { headers: { "x-request-id": badHeader } };
+      const mockResponse = { setHeader: vi.fn() };
+      const mockNext = vi.fn();
+
+      // @ts-expect-error - mock Express request/response/next
+      middleware.use(mockRequest, mockResponse, mockNext);
+
+      expect(mockRequest.headers["x-request-id"]).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+      );
+      expect(mockNext).toHaveBeenCalledOnce();
+    }
+  });
 });

@@ -54,6 +54,28 @@ describe("ApiKeysService", () => {
     expect(result.result).toMatchObject({ id: "key-1", key: "ak_secret" });
   });
 
+  it("does not persist the plaintext key in idempotency records and omits it on replay", async () => {
+    const storedMetadata = pluginKey();
+    const idempotency = {
+      execute: vi.fn().mockResolvedValue({ result: storedMetadata, replayed: true })
+    };
+    const mockAuthService = {
+      auth: { api: { createApiKey: vi.fn() } }
+    };
+    // @ts-expect-error - mock AuthService and IdempotencyPostgresService for unit testing
+    const service = new ApiKeysService(mockAuthService, idempotency);
+
+    const replayed = await service.create(
+      "user-1",
+      { name: "n8n", permissions: { transactions: ["write"] } },
+      "key-1"
+    );
+
+    expect(replayed.replayed).toBe(true);
+    expect(replayed.result.key).toBe("");
+    expect(mockAuthService.auth.api.createApiKey).not.toHaveBeenCalled();
+  });
+
   it("converts an expiresAt date into expiresIn seconds for createApiKey", async () => {
     const createApiKey = vi
       .fn<(input: { body: { expiresIn?: number } }) => Promise<Record<string, unknown>>>()

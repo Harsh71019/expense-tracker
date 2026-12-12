@@ -9,7 +9,8 @@ const mockRedisInstance = {
   getdel: vi.fn().mockResolvedValue("deleted-val"),
   del: vi.fn().mockResolvedValue(1),
   eval: vi.fn().mockResolvedValue(42),
-  quit: vi.fn().mockResolvedValue("OK")
+  quit: vi.fn().mockResolvedValue("OK"),
+  on: vi.fn()
 };
 
 // Mock class for ioredis
@@ -24,6 +25,7 @@ vi.mock("ioredis", () => {
       del = mockRedisInstance.del;
       eval = mockRedisInstance.eval;
       quit = mockRedisInstance.quit;
+      on = mockRedisInstance.on;
     }
   };
 });

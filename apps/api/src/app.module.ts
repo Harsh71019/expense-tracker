@@ -16,6 +16,7 @@ import { LoggingContextService } from "./common/logging/logging-context.service.
 import { LoggingModule } from "./common/logging/logging.module.js";
 import { createPinoDestination } from "./common/logging/pino-destination.js";
 import { PINO_REDACT_PATHS } from "./common/logging/redact-paths.js";
+import { resolveRequestId } from "./common/logging/request-context.middleware.js";
 import { ResponseBodyLoggingInterceptor } from "./common/logging/response-body-logging.interceptor.js";
 import { MetricsController } from "./common/observability/metrics.controller.js";
 import { ObservabilityModule } from "./common/observability/observability.module.js";
@@ -25,6 +26,7 @@ import { RedisService } from "./common/redis/redis.service.js";
 import { SchedulerModule } from "./common/scheduler/scheduler.module.js";
 import { RedisThrottlerStorage } from "./common/throttler/redis-throttler.storage.js";
 import { throttleTracker } from "./common/throttler/throttle-tracker.js";
+import { AuthGuard } from "./auth/auth.guard.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { AccountsModule } from "./accounts/accounts.module.js";
 import { ApiKeysModule } from "./api-keys/api-keys.module.js";
@@ -157,8 +159,7 @@ function isUnthrottledPath(context: ExecutionContext): boolean {
             },
             mixin: () => context.get() ?? {},
             genReqId: (request, response) => {
-              const requestId = request.headers["x-request-id"];
-              const id = typeof requestId === "string" ? requestId : crypto.randomUUID();
+              const id = resolveRequestId(request.headers["x-request-id"]);
               response.setHeader("x-request-id", id);
               return id;
             }
@@ -176,6 +177,8 @@ function isUnthrottledPath(context: ExecutionContext): boolean {
   ],
   controllers: [MetricsController],
   providers: [
+    // AuthGuard MUST precede ThrottlerGuard so request.authUser is populated for per-user rate limits.
+    { provide: APP_GUARD, useExisting: AuthGuard },
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_INTERCEPTOR, useClass: ResponseBodyLoggingInterceptor }
   ]

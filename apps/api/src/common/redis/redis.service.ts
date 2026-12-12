@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable, Optional } from "@nestjs/common";
 import type { OnModuleDestroy } from "@nestjs/common";
 import { Redis } from "ioredis";
+import { Logger } from "nestjs-pino";
 import { z } from "zod";
 
 import { RuntimeConfigService } from "../config/runtime-config.service.js";
@@ -70,8 +71,14 @@ const WorkerHeartbeatSchema = z.iso
 export class RedisService implements OnModuleDestroy {
   private readonly client: Redis;
 
-  constructor(config: RuntimeConfigService) {
+  constructor(
+    config: RuntimeConfigService,
+    @Optional() @Inject(Logger) logger?: Pick<Logger, "error">
+  ) {
     this.client = new Redis(config.env.REDIS_URL, { maxRetriesPerRequest: 1 });
+    this.client.on("error", (error: Error) => {
+      logger?.error({ event: "redis.client_error", err: error }, "redis client error");
+    });
   }
 
   async ping(): Promise<boolean> {

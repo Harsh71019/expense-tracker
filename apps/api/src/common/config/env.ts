@@ -45,16 +45,45 @@ export const RuntimeEnvSchema = z
   })
   .superRefine((environment, context) => {
     if (
-      environment.NODE_ENV === "test" ||
-      environment.PORTFOLIO_IMPORT_ENCRYPTION_KEY !== undefined
+      environment.NODE_ENV !== "test" &&
+      environment.PORTFOLIO_IMPORT_ENCRYPTION_KEY === undefined
     ) {
-      return;
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["PORTFOLIO_IMPORT_ENCRYPTION_KEY"],
+        message: "Portfolio import encryption requires a base64-encoded 32-byte AES-256 key."
+      });
     }
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["PORTFOLIO_IMPORT_ENCRYPTION_KEY"],
-      message: "Portfolio import encryption requires a base64-encoded 32-byte AES-256 key."
-    });
+
+    if (
+      environment.NODE_ENV === "production" &&
+      environment.BETTER_AUTH_URL.startsWith("https://") &&
+      !environment.AUTH_COOKIE_SECURE
+    ) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["AUTH_COOKIE_SECURE"],
+        message: "AUTH_COOKIE_SECURE must be true in production when BETTER_AUTH_URL uses HTTPS."
+      });
+    }
+
+    if (environment.NODE_ENV === "production" && environment.DISABLE_RATE_LIMITING) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["DISABLE_RATE_LIMITING"],
+        message: "DISABLE_RATE_LIMITING cannot be enabled in production."
+      });
+    }
+
+    const hasNtfyUrl = environment.NTFY_URL !== undefined;
+    const hasNtfyTopic = environment.NTFY_TOPIC !== undefined;
+    if (hasNtfyUrl !== hasNtfyTopic) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [hasNtfyUrl ? "NTFY_TOPIC" : "NTFY_URL"],
+        message: "NTFY_URL and NTFY_TOPIC must either both be set or both be omitted."
+      });
+    }
   });
 
 export type RuntimeEnv = z.infer<typeof RuntimeEnvSchema>;

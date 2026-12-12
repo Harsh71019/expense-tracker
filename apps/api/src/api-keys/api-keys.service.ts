@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { fromNodeHeaders } from "better-auth/node";
 import {
-  CreateApiKeyResponseSchema,
+  ApiKeySchema,
   type ApiKey,
   type ApiKeyPermissions,
   type CreateApiKey,
@@ -11,6 +11,7 @@ import {
 import type { Request } from "express";
 
 import { AuthService } from "../auth/auth.service.js";
+import { EntityNotFoundError } from "../common/errors/entity-not-found.error.js";
 import {
   IdempotencyPostgresService,
   type IdempotentResult
@@ -34,17 +35,18 @@ export class ApiKeysService {
     private readonly idempotency: IdempotencyPostgresService
   ) {}
 
-  create(
+  async create(
     userId: string,
     input: CreateApiKey,
     key: string
   ): Promise<IdempotentResult<CreateApiKeyResponse>> {
-    return this.idempotency.execute(
+    let createdSecret: string | null = null;
+    const outcome = await this.idempotency.execute(
       userId,
       "api-key.create",
       key,
       input,
-      CreateApiKeyResponseSchema,
+      ApiKeySchema,
       async () => {
         const created = await this.authService.auth.api.createApiKey({
           body: {
@@ -55,9 +57,18 @@ export class ApiKeysService {
             ...(input.expiresAt === undefined ? {} : { expiresIn: secondsUntil(input.expiresAt) })
           }
         });
-        return { ...toApiKey(created), key: created.key };
+        createdSecret = created.key;
+        return toApiKey(created);
       }
     );
+    return {
+      result: {
+        ...outcome.result,
+        // Never persist plaintext API keys in idempotency_records; replays omit the secret.
+        key: createdSecret ?? ""
+      },
+      replayed: outcome.replayed
+    };
   }
 
   async list(request: Request): Promise<ApiKey[]> {
@@ -69,22 +80,43 @@ export class ApiKeysService {
 
   async update(userId: string, keyId: string, input: UpdateApiKey): Promise<ApiKey> {
     const { permissions, ...rest } = input;
-    const updated = await this.authService.auth.api.updateApiKey({
-      body: {
-        keyId,
-        userId,
-        ...rest,
-        ...(permissions === undefined ? {} : { permissions: toPluginPermissions(permissions) })
+    try {
+      const updated = await this.authService.auth.api.updateApiKey({
+        body: {
+          keyId,
+          userId,
+          ...rest,
+          ...(permissions === undefined ? {} : { permissions: toPluginPermissions(permissions) })
+        }
+      });
+      return toApiKey(updated);
+    } catch (error: unknown) {
+      if (isBetterAuthNotFoundError(error)) {
+        throw new EntityNotFoundError("API key");
       }
-    });
-    return toApiKey(updated);
+      throw error;
+    }
   }
 
   async revoke(userId: string, keyId: string): Promise<void> {
-    await this.authService.auth.api.updateApiKey({
-      body: { keyId, userId, enabled: false }
-    });
+    try {
+      await this.authService.auth.api.updateApiKey({
+        body: { keyId, userId, enabled: false }
+      });
+    } catch (error: unknown) {
+      if (isBetterAuthNotFoundError(error)) {
+        throw new EntityNotFoundError("API key");
+      }
+      throw error;
+    }
   }
+}
+
+function isBetterAuthNotFoundError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  if ("statusCode" in error && error.statusCode === 404) return true;
+  if ("status" in error && (error.status === "NOT_FOUND" || error.status === 404)) return true;
+  return false;
 }
 
 function secondsUntil(date: Date): number {

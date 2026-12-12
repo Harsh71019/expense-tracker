@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, asc, eq, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { DATABASE_CONNECTION } from "../common/db/db.module.js";
@@ -221,6 +221,20 @@ export class NotificationOutboxRepository {
       )
       .returning({ id: notificationOutbox.id });
     return rows.length === 1;
+  }
+
+  /** Worker-only retention pruning of old sent/terminal-failed outbox rows across all tenants. */
+  async systemDeleteTerminalBefore(cutoff: Date): Promise<number> {
+    const deleted = await this.db
+      .delete(notificationOutbox)
+      .where(
+        or(
+          and(eq(notificationOutbox.status, "sent"), lt(notificationOutbox.sentAt, cutoff)),
+          and(isNotNull(notificationOutbox.failedAt), lt(notificationOutbox.failedAt, cutoff))
+        )
+      )
+      .returning({ id: notificationOutbox.id });
+    return deleted.length;
   }
 }
 

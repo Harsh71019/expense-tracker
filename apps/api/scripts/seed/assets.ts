@@ -22,7 +22,7 @@ function monthsAgoDate(monthsBack: number): Date {
  * per-kind constraints (maturityAt/annualRateBps only for fixed_deposit,
  * quantityMilliUnits only for gold/silver, only loan_liability may be
  * negative) — plus a follow-up valuation on the investment asset and the
- * loan_receivable closed out as fully repaid.
+ * silver asset closed out.
  */
 export async function seedFullAssets(
   services: SeedServices,
@@ -79,7 +79,7 @@ export async function seedFullAssets(
     source: "manual"
   });
 
-  await services.assets.close(userId, loanReceivable.id);
+  await services.assets.close(userId, silver.id);
 
   return { loanReceivable, loanLiability, fixedDeposit, gold, silver, investment };
 }

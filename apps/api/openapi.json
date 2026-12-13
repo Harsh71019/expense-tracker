@@ -10384,6 +10384,439 @@
         },
         "required": ["id", "userId", "goalId", "type", "amountMinor", "occurredAt", "createdAt"]
       },
+      "BudgetsOverviewResponse": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "currentMonth": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "isCurrentMonth": {
+            "type": "boolean"
+          },
+          "computedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "alertPolicy": {
+            "type": "object",
+            "properties": {
+              "thresholdsBps": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                }
+              }
+            },
+            "required": ["thresholdsBps"]
+          },
+          "overview": {
+            "type": "object",
+            "properties": {
+              "plannedMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "spentInBudgetedCategoriesMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "remainingMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "unbudgetedSpentMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeBudgetCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "plannedMinor",
+              "spentInBudgetedCategoriesMinor",
+              "remainingMinor",
+              "unbudgetedSpentMinor",
+              "activeBudgetCount"
+            ]
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "plannedMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "spentInBudgetedCategoriesMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "remainingMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "unbudgetedSpentMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeBudgetCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "overallUtilizationBps": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expectedUtilizationBps": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "daysElapsed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "daysInMonth": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "onTrackCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "approachingCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reachedCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "plannedMinor",
+              "spentInBudgetedCategoriesMinor",
+              "remainingMinor",
+              "unbudgetedSpentMinor",
+              "activeBudgetCount",
+              "overallUtilizationBps",
+              "expectedUtilizationBps",
+              "daysElapsed",
+              "daysInMonth",
+              "onTrackCount",
+              "approachingCount",
+              "reachedCount"
+            ]
+          },
+          "chartItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "categoryName": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": ["string", "null"]
+                },
+                "limitMinor": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "spentMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "projectedMinor": {
+                  "type": ["integer", "null"],
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "utilizationBps": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["under", "approaching", "reached"]
+                }
+              },
+              "required": [
+                "categoryId",
+                "categoryName",
+                "color",
+                "limitMinor",
+                "spentMinor",
+                "projectedMinor",
+                "utilizationBps",
+                "state"
+              ]
+            }
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "plannedMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "spentMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "unbudgetedMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["month", "label", "plannedMinor", "spentMinor", "unbudgetedMinor"]
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "budget": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "categoryId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "limitMinor": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "categoryId",
+                    "limitMinor",
+                    "isArchived",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                },
+                "category": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": ["string", "null"]
+                    },
+                    "color": {
+                      "type": ["string", "null"]
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["id", "name", "icon", "color", "isArchived"]
+                },
+                "spentMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "remainingMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "utilizationBps": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pace": {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "type": "string",
+                      "enum": ["historical_curve", "linear_calendar", "abstain"]
+                    },
+                    "version": {
+                      "type": "number",
+                      "enum": [1]
+                    },
+                    "asOf": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    },
+                    "inputWatermark": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    },
+                    "historyMonths": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "isSufficient": {
+                      "type": "boolean"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "eligible_history",
+                          "insufficient_history",
+                          "ineffective_budget",
+                          "resource_limit"
+                        ]
+                      }
+                    },
+                    "confidenceBps": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "expectedSpentMinor": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "paceDeltaMinor": {
+                      "type": ["integer", "null"],
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "paceRatioBps": {
+                      "type": ["integer", "null"],
+                      "minimum": 0
+                    },
+                    "projectedMonthEndMinor": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "projectedRangeLowMinor": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "projectedRangeHighMinor": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "projectedUtilizationBps": {
+                      "type": ["integer", "null"],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "version",
+                    "asOf",
+                    "inputWatermark",
+                    "historyMonths",
+                    "isSufficient",
+                    "evidence",
+                    "confidenceBps",
+                    "expectedSpentMinor",
+                    "paceDeltaMinor",
+                    "paceRatioBps",
+                    "projectedMonthEndMinor",
+                    "projectedRangeLowMinor",
+                    "projectedRangeHighMinor",
+                    "projectedUtilizationBps"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["under", "approaching", "reached"]
+                },
+                "isEffective": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "budget",
+                "category",
+                "spentMinor",
+                "remainingMinor",
+                "utilizationBps",
+                "pace",
+                "state",
+                "isEffective"
+              ]
+            }
+          }
+        },
+        "required": [
+          "period",
+          "currentMonth",
+          "isCurrentMonth",
+          "computedAt",
+          "alertPolicy",
+          "overview",
+          "summary",
+          "chartItems",
+          "trend",
+          "items"
+        ]
+      },
       "BudgetPage": {
         "type": "object",
         "properties": {
@@ -29701,6 +30134,86 @@
         }
       }
     },
+    "/v1/budgets/overview": {
+      "get": {
+        "operationId": "getBudgetsOverview",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            },
+            "required": false,
+            "name": "period",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": ["true"]
+                },
+                {
+                  "type": "string",
+                  "enum": ["false"]
+                }
+              ]
+            },
+            "required": false,
+            "name": "includeArchived",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Monthly budget overview, calendar pace summary, category bars, and 6-month adherence trend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetsOverviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/budgets": {
       "get": {
         "security": [
@@ -35558,7 +36071,7 @@
                   "disposalDate": {
                     "type": ["string", "null"],
                     "format": "date-time",
-                    "default": "2026-12-13T10:59:24.711Z"
+                    "default": "2026-12-13T11:04:48.128Z"
                   },
                   "quoteOverrideMicroRupeesPerUnit": {
                     "type": "integer",

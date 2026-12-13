@@ -118,6 +118,8 @@ import {
   AssetIdSchema,
   BudgetIdSchema,
   BudgetPageSchema,
+  BudgetsOverviewQuerySchema,
+  BudgetsOverviewResponseSchema,
   BudgetSchema,
   CreateValuationSchema,
   MarketRatesSchema,
@@ -343,6 +345,9 @@ const DismissSpendingWarningResponse = DismissSpendingWarningResponseSchema.meta
 });
 const Budget = BudgetSchema.meta({ id: "Budget" });
 const BudgetPage = BudgetPageSchema.meta({ id: "BudgetPage" });
+const BudgetsOverviewResponse = BudgetsOverviewResponseSchema.meta({
+  id: "BudgetsOverviewResponse"
+});
 const Goal = GoalSchema.meta({ id: "Goal" });
 const GoalContribution = GoalContributionSchema.meta({ id: "GoalContribution" });
 const GoalPlan = GoalPlanSchema.meta({ id: "GoalPlan" });
@@ -2160,6 +2165,22 @@ registry.registerPath({
     },
     404: { description: "Goal not found", ...json(ProblemDetails) },
     ...idempotencyConflictResponse,
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/budgets/overview",
+  operationId: "getBudgetsOverview",
+  security: secured,
+  request: { query: BudgetsOverviewQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Monthly budget overview, calendar pace summary, category bars, and 6-month adherence trend",
+      ...json(BudgetsOverviewResponse)
+    },
     ...problemResponses
   }
 });

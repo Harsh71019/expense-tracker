@@ -2,9 +2,13 @@ import type { ReactNode } from "react";
 
 import { BudgetsPage } from "@/features/budgets";
 import { getBudgetPage } from "@/features/budgets/server/get-budgets";
+import { getBudgetsOverview } from "@/features/budgets/server/get-budgets-overview";
 import { getCategories } from "@/features/categories/server/get-categories";
 
 export default async function BudgetsRoute(): Promise<ReactNode> {
-  const [initialPage, categories] = await Promise.all([getBudgetPage(), getCategories()]);
-  return <BudgetsPage initialPage={initialPage} categories={categories} />;
+  const [overview, categories] = await Promise.all([getBudgetsOverview(), getCategories()]);
+  const initialPage = overview === null ? await getBudgetPage() : null;
+  return (
+    <BudgetsPage initialPage={initialPage} initialOverview={overview} categories={categories} />
+  );
 }

@@ -205,6 +205,9 @@ vi.mock("@/features/budgets", () => ({
 vi.mock("@/features/budgets/server/get-budgets", () => ({
   getBudgetPage: async () => null
 }));
+vi.mock("@/features/budgets/server/get-budgets-overview", () => ({
+  getBudgetsOverview: async () => null
+}));
 vi.mock("@/features/recurring", () => ({
   getRecurringOverview: async () => null,
   getRecurringRules: async () => [],

@@ -343,8 +343,10 @@ export type {
   DisposalEstimateResult
 } from "./asset-market.js";
 export {
+  BudgetAdherencePointSchema,
   BudgetAlertPolicySchema,
   BudgetCategorySchema,
+  BudgetChartBarItemSchema,
   BudgetIdSchema,
   BudgetOverviewSchema,
   BudgetPageSchema,
@@ -354,13 +356,18 @@ export {
   BudgetProgressSchema,
   BudgetProgressStateSchema,
   BudgetSchema,
+  BudgetsOverviewQuerySchema,
+  BudgetsOverviewResponseSchema,
+  BudgetsOverviewSummarySchema,
   ListBudgetsQuerySchema,
   UpsertBudgetSchema
 } from "./budget.js";
 export type {
   Budget,
+  BudgetAdherencePoint,
   BudgetAlertPolicy,
   BudgetCategory,
+  BudgetChartBarItem,
   BudgetId,
   BudgetOverview,
   BudgetPage,
@@ -368,6 +375,9 @@ export type {
   BudgetPaceMethod,
   BudgetProgress,
   BudgetProgressState,
+  BudgetsOverviewQuery,
+  BudgetsOverviewResponse,
+  BudgetsOverviewSummary,
   ListBudgetsQuery,
   UpsertBudget
 } from "./budget.js";

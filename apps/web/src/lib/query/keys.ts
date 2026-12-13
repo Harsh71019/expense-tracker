@@ -41,6 +41,8 @@ export const qk = {
   goalPlan: (goalId: string) => [...goalRoot, "plan", goalId] as const,
   goalContributions: (goalId: string) => [...goalRoot, "contributions", goalId] as const,
   budgets: () => budgetRoot,
+  budgetsOverview: (period?: string, includeArchived = false) =>
+    [...budgetRoot, "overview", { period: period ?? "current", includeArchived }] as const,
   budgetLists: () => [...budgetRoot, "list"] as const,
   budgetList: (filters: Readonly<{ includeArchived: boolean; limit: number }>) =>
     [...budgetRoot, "list", filters] as const,

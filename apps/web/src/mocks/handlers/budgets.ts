@@ -72,6 +72,105 @@ function findBudget(store: MockStore, budgetId: string): BudgetDto | undefined {
 
 export function budgetHandlers(http: MockHttp, store: MockStore): HttpHandler[] {
   return [
+    http.get("/v1/budgets/overview", ({ query, response }) => {
+      const currentMonth = istMonth(new Date());
+      const period = query.get("period") ?? currentMonth;
+      const includeArchived = query.get("includeArchived") === "true";
+      const totals = spendByCategory(store, period);
+      const ov = overview(store, totals);
+      const items = store.budgets
+        .filter((budget) => includeArchived || !budget.isArchived)
+        .flatMap((budget) => {
+          const category = findCategory(store, budget.categoryId);
+          if (category === undefined) return [];
+          const spentMinor = totals.get(category.id) ?? 0;
+          const utilizationBps = Math.floor((spentMinor * 10_000) / budget.limitMinor);
+          return [
+            {
+              budget,
+              category: {
+                id: category.id,
+                name: category.name,
+                icon: category.icon ?? null,
+                color: category.color ?? null,
+                isArchived: category.isArchived
+              },
+              spentMinor,
+              remainingMinor: budget.limitMinor - spentMinor,
+              utilizationBps,
+              pace: {
+                method: "abstain" as const,
+                version: 1 as const,
+                asOf: new Date().toISOString(),
+                inputWatermark: new Date().toISOString(),
+                historyMonths: 0,
+                isSufficient: false,
+                evidence: ["insufficient_history" as const],
+                confidenceBps: 0,
+                expectedSpentMinor: null,
+                paceDeltaMinor: null,
+                paceRatioBps: null,
+                projectedMonthEndMinor: null,
+                projectedRangeLowMinor: null,
+                projectedRangeHighMinor: null,
+                projectedUtilizationBps: null
+              },
+              state:
+                utilizationBps >= 10_000
+                  ? ("reached" as const)
+                  : utilizationBps >= 8000
+                    ? ("approaching" as const)
+                    : ("under" as const),
+              isEffective: isEffective(store, budget)
+            }
+          ];
+        });
+      const overallUtilizationBps =
+        ov.plannedMinor > 0
+          ? Math.floor((ov.spentInBudgetedCategoriesMinor * 10_000) / ov.plannedMinor)
+          : 0;
+      return response(200).json({
+        period,
+        currentMonth,
+        isCurrentMonth: period === currentMonth,
+        computedAt: new Date().toISOString(),
+        alertPolicy: { thresholdsBps: [8000, 10_000] },
+        overview: ov,
+        summary: {
+          ...ov,
+          overallUtilizationBps,
+          expectedUtilizationBps: 5000,
+          daysElapsed: 15,
+          daysInMonth: 30,
+          onTrackCount: items.filter((i) => i.isEffective && i.state === "under").length,
+          approachingCount: items.filter((i) => i.isEffective && i.state === "approaching").length,
+          reachedCount: items.filter((i) => i.isEffective && i.state === "reached").length
+        },
+        chartItems: items
+          .filter((i) => i.isEffective)
+          .map((i) => ({
+            categoryId: i.category.id,
+            categoryName: i.category.name,
+            color: i.category.color,
+            limitMinor: i.budget.limitMinor,
+            spentMinor: i.spentMinor,
+            projectedMinor: null,
+            utilizationBps: i.utilizationBps,
+            state: i.state
+          })),
+        trend: [
+          {
+            month: period,
+            label: period,
+            plannedMinor: ov.plannedMinor,
+            spentMinor: ov.spentInBudgetedCategoriesMinor,
+            unbudgetedMinor: ov.unbudgetedSpentMinor
+          }
+        ],
+        items
+      });
+    }),
+
     http.get("/v1/budgets", ({ query, response }) => {
       const month = istMonth(new Date());
       const totals = spendByCategory(store, month);

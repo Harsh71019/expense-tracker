@@ -77,7 +77,7 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
   - *Current state:* Legacy detail layout (`ab1fc61` polish only).
   - *New UI ideas:* Compact header + 4 KPI cards (Current Value, Cost Basis, Unrealized Gain, Last Updated) + Recharts valuation history curve + disposal/valuation action drawers.
 
-- [ ] **`/budgets`** (`apps/web/src/app/(app)/budgets/page.tsx`, `apps/web/src/features/budgets/components/budgets-page.tsx`)
+- [x] **`/budgets`** (`apps/web/src/app/(app)/budgets/page.tsx`, `apps/web/src/features/budgets/components/budgets-page.tsx`)
   - *Current state:* Legacy `PageHeader` + grouped cards (`Attention` / `On Track`).
   - *New API ideas:* `GET /v1/budgets/overview?period=YYYY-MM` (total budgeted vs spent vs remaining, pace vs `daysElapsed/daysInMonth`, 6-month adherence trend, unbudgeted spend leakage).
   - *New UI ideas:* Dashboard-style month stepper pill + 4 KPI cards + Hero budget-pace gauge + Recharts budgeted-vs-actual grouped bar chart + interactive budget drawer.

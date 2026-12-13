@@ -6056,6 +6056,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/budgets/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getBudgetsOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/budgets": {
     parameters: {
       query?: never;
@@ -13052,6 +13068,108 @@ export interface components {
       /** Format: date-time */
       createdAt: string | null;
     };
+    BudgetsOverviewResponse: {
+      period: string;
+      currentMonth: string;
+      isCurrentMonth: boolean;
+      /** Format: date-time */
+      computedAt: string | null;
+      alertPolicy: {
+        thresholdsBps: number[];
+      };
+      overview: {
+        plannedMinor: number;
+        spentInBudgetedCategoriesMinor: number;
+        remainingMinor: number;
+        unbudgetedSpentMinor: number;
+        activeBudgetCount: number;
+      };
+      summary: {
+        plannedMinor: number;
+        spentInBudgetedCategoriesMinor: number;
+        remainingMinor: number;
+        unbudgetedSpentMinor: number;
+        activeBudgetCount: number;
+        overallUtilizationBps: number;
+        expectedUtilizationBps: number;
+        daysElapsed: number;
+        daysInMonth: number;
+        onTrackCount: number;
+        approachingCount: number;
+        reachedCount: number;
+      };
+      chartItems: {
+        /** Format: uuid */
+        categoryId: string;
+        categoryName: string;
+        color: string | null;
+        limitMinor: number;
+        spentMinor: number;
+        projectedMinor: number | null;
+        utilizationBps: number;
+        /** @enum {string} */
+        state: "under" | "approaching" | "reached";
+      }[];
+      trend: {
+        month: string;
+        label: string;
+        plannedMinor: number;
+        spentMinor: number;
+        unbudgetedMinor: number;
+      }[];
+      items: {
+        budget: {
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** Format: uuid */
+          categoryId: string;
+          limitMinor: number;
+          isArchived: boolean;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+        };
+        category: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+          icon: string | null;
+          color: string | null;
+          isArchived: boolean;
+        };
+        spentMinor: number;
+        remainingMinor: number;
+        utilizationBps: number;
+        pace: {
+          /** @enum {string} */
+          method: "historical_curve" | "linear_calendar" | "abstain";
+          /** @enum {number} */
+          version: 1;
+          /** Format: date-time */
+          asOf: string | null;
+          /** Format: date-time */
+          inputWatermark: string | null;
+          historyMonths: number;
+          isSufficient: boolean;
+          evidence: (
+            "eligible_history" | "insufficient_history" | "ineffective_budget" | "resource_limit"
+          )[];
+          confidenceBps: number;
+          expectedSpentMinor: number | null;
+          paceDeltaMinor: number | null;
+          paceRatioBps: number | null;
+          projectedMonthEndMinor: number | null;
+          projectedRangeLowMinor: number | null;
+          projectedRangeHighMinor: number | null;
+          projectedUtilizationBps: number | null;
+        };
+        /** @enum {string} */
+        state: "under" | "approaching" | "reached";
+        isEffective: boolean;
+      }[];
+    };
     BudgetPage: {
       month: string;
       /** Format: date-time */
@@ -17859,6 +17977,56 @@ export interface operations {
       };
     };
   };
+  getBudgetsOverview: {
+    parameters: {
+      query?: {
+        period?: string;
+        includeArchived?: "true" | "false";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Monthly budget overview, calendar pace summary, category bars, and 6-month adherence trend */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BudgetsOverviewResponse"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   listPendingTransactions: {
     parameters: {
       query?: {
@@ -18988,7 +19156,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T10:59:24.711Z
+           * @default 2026-12-13T11:04:48.128Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

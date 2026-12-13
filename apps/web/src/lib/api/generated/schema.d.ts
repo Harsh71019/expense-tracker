@@ -2353,6 +2353,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/assets/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getAssetsOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/assets/market-rates": {
     parameters: {
       query?: never;
@@ -10943,6 +10959,116 @@ export interface components {
       /** Format: date-time */
       updatedAt: string | null;
     };
+    AssetsOverview: {
+      /** @enum {string} */
+      range: "30d" | "90d" | "1y" | "all";
+      /** Format: date-time */
+      asOf: string | null;
+      netWorth: {
+        /** Format: date-time */
+        asOf: string | null;
+        netWorthMinor: number;
+        accounts: {
+          /** Format: uuid */
+          accountId: string;
+          name: string;
+          balanceMinor: number;
+        }[];
+        assets: {
+          /** Format: uuid */
+          assetId: string;
+          name: string;
+          /** @enum {string} */
+          kind:
+            | "loan_receivable"
+            | "loan_liability"
+            | "fixed_deposit"
+            | "gold"
+            | "silver"
+            | "investment";
+          valueMinor: number;
+          /** Format: date-time */
+          valuedAt: string | null;
+        }[];
+        /** @default [] */
+        receivables: {
+          /** Format: uuid */
+          receivableId: string;
+          counterpartyName: string;
+          outstandingMinor: number;
+          /** Format: date-time */
+          asOf: string | null;
+        }[];
+      };
+      summary: {
+        netWorthMinor: number;
+        accountsMinor: number;
+        receivablesMinor: number;
+        grossAssetsMinor: number;
+        liabilitiesMinor: number;
+        netAssetsMinor: number;
+        investedCostMinor: number;
+        unrealizedGainMinor: number;
+        unrealizedGainPct: number | null;
+        activeCount: number;
+        staleCount: number;
+      };
+      byKind: {
+        /** @enum {string} */
+        kind:
+          "loan_receivable" | "loan_liability" | "fixed_deposit" | "gold" | "silver" | "investment";
+        count: number;
+        investedCostMinor: number;
+        currentValueMinor: number;
+        unrealizedGainMinor: number;
+        unrealizedGainPct: number | null;
+        staleCount: number;
+      }[];
+      history: {
+        date: string;
+        label: string;
+        assetsMinor: number;
+        investedCostMinor: number;
+        netWorthMinor: number;
+      }[];
+      assets: {
+        asset: {
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** @enum {string} */
+          kind:
+            | "loan_receivable"
+            | "loan_liability"
+            | "fixed_deposit"
+            | "gold"
+            | "silver"
+            | "investment";
+          name: string;
+          /** Format: date-time */
+          openedAt: string | null;
+          /** Format: date-time */
+          maturityAt?: string | null;
+          annualRateBps?: number;
+          quantityMilliUnits?: number;
+          isClosed: boolean;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+        };
+        currentValueMinor: number;
+        investedCostMinor: number;
+        unrealizedGainMinor: number;
+        unrealizedGainPct: number | null;
+        /** Format: date-time */
+        valuedAt: string | null;
+        /** @enum {string|null} */
+        latestSource: "manual" | "maturity_projection" | "market_quote" | null;
+        isStale: boolean;
+        sparklineMinor: number[];
+      }[];
+    };
     MarketRates: {
       /** Format: date-time */
       asOf: string | null;
@@ -16577,6 +16703,55 @@ export interface operations {
       };
     };
   };
+  getAssetsOverview: {
+    parameters: {
+      query?: {
+        range?: "30d" | "90d" | "1y" | "all";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Consolidated assets & net worth overview, history curve, and stale alerts */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssetsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   listAssetFundings: {
     parameters: {
       query?: {
@@ -18813,7 +18988,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T10:41:34.944Z
+           * @default 2026-12-13T10:59:24.711Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

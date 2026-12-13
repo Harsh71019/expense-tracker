@@ -1,33 +1,56 @@
 "use client";
 
-import type { Asset, AssetKind, NetWorth } from "@treasury-ops/shared";
+import type {
+  Asset,
+  AssetKind,
+  AssetOverviewItem,
+  AssetsOverview,
+  AssetsOverviewRange,
+  NetWorth
+} from "@treasury-ops/shared";
+import { AlertTriangle, FileSpreadsheet, Landmark, Plus } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
-import { AnimatedList, AnimatedListItem } from "@/components/bits";
+import { AnimatedList, AnimatedListItem, BorderGlow, RubberSegment } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
-import { NetWorthAllocationCard, useNetWorth } from "@/features/net-worth";
+import { useNetWorth } from "@/features/net-worth";
 import { toast } from "@/lib/toast";
 
 import { useCloseAsset } from "../hooks/use-asset-mutations";
 import { useAssets } from "../hooks/use-assets";
+import { useAssetsOverview } from "../hooks/use-assets-overview";
 import { ASSET_KIND_ORDER, ASSET_KIND_SHORT_LABEL } from "../model/asset-visuals";
 import { AddValuationDialog } from "./add-valuation-dialog";
 import { AssetCard } from "./asset-card";
 import { AssetHistoryDrawer } from "./asset-history-drawer";
+import { AssetsAnalyticsPanel } from "./assets-analytics-panel";
+import { AssetsKpiStrip } from "./assets-kpi-strip";
 import { CloseAssetDialog } from "./close-asset-dialog";
 import { CreateAssetDrawer } from "./create-asset-drawer";
 import { NetWorthHero } from "./net-worth-hero";
 
+const RANGE_OPTIONS: ReadonlyArray<{ value: AssetsOverviewRange; label: string }> = [
+  { value: "30d", label: "30D" },
+  { value: "90d", label: "90D" },
+  { value: "1y", label: "1Y" },
+  { value: "all", label: "ALL" }
+];
+
 type AssetManagerProps = Readonly<{
   initialAssets: Asset[];
   initialNetWorth: NetWorth | null;
+  initialOverview?: AssetsOverview | null;
 }>;
 
-export function AssetManager({ initialAssets, initialNetWorth }: AssetManagerProps): ReactNode {
+export function AssetManager({
+  initialAssets,
+  initialNetWorth,
+  initialOverview
+}: AssetManagerProps): ReactNode {
+  const [range, setRange] = useState<AssetsOverviewRange>("90d");
+  const overviewQuery = useAssetsOverview(range, initialOverview, "90d");
   const assets = useAssets(initialAssets);
   const netWorth = useNetWorth(initialNetWorth ?? undefined);
   const closeAsset = useCloseAsset();
@@ -37,10 +60,20 @@ export function AssetManager({ initialAssets, initialNetWorth }: AssetManagerPro
   const [valuationTarget, setValuationTarget] = useState<Asset>();
   const [historyTarget, setHistoryTarget] = useState<Asset>();
   const [closeTarget, setCloseTarget] = useState<Asset>();
-
   const [searchQuery, setSearchQuery] = useState("");
 
-  const open = (assets.data ?? initialAssets).filter((asset) => !asset.isClosed);
+  const overview = overviewQuery.data ?? initialOverview ?? undefined;
+  const effectiveNetWorth = overview?.netWorth ?? netWorth.data ?? initialNetWorth ?? undefined;
+
+  const overviewById = new Map<string, AssetOverviewItem>(
+    (overview?.assets ?? []).map((item) => [item.asset.id, item])
+  );
+
+  const open: Asset[] =
+    overview !== undefined
+      ? overview.assets.map((item) => item.asset).filter((asset) => !asset.isClosed)
+      : (assets.data ?? initialAssets).filter((asset) => !asset.isClosed);
+
   const counts: Partial<Record<AssetKind, number>> = {};
   for (const asset of open) {
     counts[asset.kind] = (counts[asset.kind] ?? 0) + 1;
@@ -68,40 +101,71 @@ export function AssetManager({ initialAssets, initialNetWorth }: AssetManagerPro
 
   return (
     <section className="space-y-5">
-      <PageHeader
-        eyebrow="Wealth & holdings"
-        title="Assets & net worth"
-        description={
-          <>
-            <span>Valuations, investment holdings, deposits, and total net worth tracking.</span>{" "}
+      <BorderGlow className="w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div>
+              <p className="font-mono text-2xs font-semibold tracking-[1.4px] text-foreground-muted uppercase">
+                Wealth &amp; holdings
+              </p>
+              <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+                Assets &amp; net worth
+              </h1>
+            </div>
+            <RubberSegment
+              ariaLabel="Asset history range"
+              options={RANGE_OPTIONS}
+              value={range}
+              onChange={setRange}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/debts-given"
-              className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
             >
-              Looking for money owed to you? See Debt Given →
+              <Landmark className="h-3.5 w-3.5 text-accent" />
+              Debt Given
             </Link>
-          </>
-        }
-        action={
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link href="/portfolio-import" className="w-full sm:w-auto">
-              <Button type="button" variant="secondary" className="w-full sm:w-auto">
-                Import CAS Statement
-              </Button>
+            <Link
+              href="/portfolio-import"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 text-accent" />
+              Import CAS Statement
             </Link>
-            <Button type="button" className="w-full sm:w-auto" onClick={() => setCreateOpen(true)}>
-              <span className="mr-1 text-base leading-none">+</span> New asset
+            <Button type="button" className="rounded-full" onClick={() => setCreateOpen(true)}>
+              <Plus className="mr-1 h-4 w-4" /> New asset
             </Button>
           </div>
-        }
-      />
-
-      {netWorth.data === undefined ? null : (
-        <div className="space-y-5">
-          <NetWorthHero netWorth={netWorth.data} />
-          <NetWorthAllocationCard netWorth={netWorth.data} />
         </div>
-      )}
+      </BorderGlow>
+
+      {overview !== undefined && overview.summary.staleCount > 0 ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/35 bg-warning/10 px-4 py-3 text-xs text-foreground"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
+            <span>
+              <strong className="font-semibold">
+                {overview.summary.staleCount} holding
+                {overview.summary.staleCount === 1 ? " has" : "s have"} stale valuations
+              </strong>{" "}
+              (last valued more than 30 days ago). Update a checkpoint below to keep net worth
+              accurate.
+            </span>
+          </div>
+        </div>
+      ) : null}
+
+      {overview !== undefined ? <AssetsKpiStrip summary={overview.summary} /> : null}
+
+      {effectiveNetWorth !== undefined ? <NetWorthHero netWorth={effectiveNetWorth} /> : null}
+
+      {overview !== undefined ? <AssetsAnalyticsPanel overview={overview} /> : null}
 
       {open.length > 0 && (
         <div
@@ -134,52 +198,18 @@ export function AssetManager({ initialAssets, initialNetWorth }: AssetManagerPro
             )}
           </div>
 
-          <div className="-mx-1 flex flex-1 items-center gap-1.5 overflow-x-auto px-1">
-            <button
-              type="button"
-              aria-pressed={filter === "all"}
-              onClick={() => setFilter("all")}
-              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                filter === "all"
-                  ? "border-accent bg-accent-glow text-accent shadow-xs"
-                  : "border-line bg-surface-muted/45 text-foreground-muted hover:border-line-strong hover:text-foreground"
-              }`}
-            >
-              All
-              <span
-                className={`tnum rounded-full px-1.5 py-0.5 font-mono text-2xs font-semibold ${
-                  filter === "all" ? "text-accent" : "bg-surface-muted text-foreground-muted"
-                }`}
-              >
-                {open.length}
-              </span>
-            </button>
-            {visibleKinds.map((kind) => {
-              const active = filter === kind;
-              return (
-                <button
-                  key={kind}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setFilter(kind)}
-                  className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    active
-                      ? "border-accent bg-accent-glow text-accent shadow-xs"
-                      : "border-line bg-surface-muted/45 text-foreground-muted hover:border-line-strong hover:text-foreground"
-                  }`}
-                >
-                  {ASSET_KIND_SHORT_LABEL[kind]}
-                  <span
-                    className={`tnum rounded-full px-1.5 py-0.5 font-mono text-2xs font-semibold ${
-                      active ? "text-accent" : "bg-surface-muted text-foreground-muted"
-                    }`}
-                  >
-                    {counts[kind]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <RubberSegment<AssetKind | "all">
+            ariaLabel="Filter assets by kind"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: "all", label: `All (${open.length})` },
+              ...visibleKinds.map((kind) => ({
+                value: kind,
+                label: `${ASSET_KIND_SHORT_LABEL[kind]} (${counts[kind] ?? 0})`
+              }))
+            ]}
+          />
 
           {isFiltered && (
             <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-line pt-2.5">
@@ -233,7 +263,10 @@ export function AssetManager({ initialAssets, initialNetWorth }: AssetManagerPro
             <AnimatedListItem key={asset.id} index={index}>
               <AssetCard
                 asset={asset}
-                netWorthEntry={netWorth.data?.assets.find((entry) => entry.assetId === asset.id)}
+                netWorthEntry={effectiveNetWorth?.assets.find(
+                  (entry) => entry.assetId === asset.id
+                )}
+                overviewItem={overviewById.get(asset.id)}
                 onAddValuation={setValuationTarget}
                 onHistory={setHistoryTarget}
                 onClose={setCloseTarget}

@@ -164,6 +164,9 @@ vi.mock("@/features/dashboard/hooks/use-investments", () => ({
 }));
 vi.mock("@/features/categories/server/get-categories", () => ({ getCategories: async () => [] }));
 vi.mock("@/features/assets/server/get-assets", () => ({ getAssets: async () => [] }));
+vi.mock("@/features/assets/server/get-assets-overview", () => ({
+  getAssetsOverview: async () => null
+}));
 vi.mock("@/features/financial-profile/server/get-protection-profile", () => ({
   DEBT_PAGE_SIZE: 50,
   getProtectionState: async () => ({

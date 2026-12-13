@@ -11,6 +11,7 @@ import { AssetMarketMutationService } from "./asset-market-mutation.service.js";
 import { AssetPositionService } from "./asset-position.service.js";
 import { AssetService } from "./asset.service.js";
 import { AssetMutationService } from "./asset-mutation.service.js";
+import { AssetOverviewService } from "./asset-overview.service.js";
 import { AssetDiagnosticReadService } from "./asset-diagnostic-read.service.js";
 import { AssetReserveCandidateReadService } from "./asset-reserve-candidate-read.service.js";
 import { LiabilityAssetReadService } from "./liability-asset-read.service.js";
@@ -41,6 +42,7 @@ import { DisposalEstimateService } from "./disposal-estimate.service.js";
     AssetService,
     ValuationRepository,
     AssetMutationService,
+    AssetOverviewService,
     LiabilityAssetReadService,
     AssetDiagnosticReadService,
     AssetReserveCandidateReadService,

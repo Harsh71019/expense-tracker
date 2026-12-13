@@ -1,5 +1,6 @@
 import type {
   AccountsOverviewRange,
+  AssetsOverviewRange,
   DashboardRange,
   DeclaredDebtStatus,
   GoalStatus,
@@ -80,6 +81,7 @@ export const qk = {
   recurringOccurrencesOutstanding: () => ["recurring-occurrences", "outstanding"] as const,
   pendingTransactions: () => ["pending-transactions"] as const,
   assets: () => ["assets"] as const,
+  assetsOverview: (range: AssetsOverviewRange) => ["assets", "overview", range] as const,
   asset: (assetId: string) => ["assets", "detail", assetId] as const,
   assetValuations: (assetId: string) => ["asset-valuations", assetId] as const,
   assetFundings: (assetId: string) => ["asset-fundings", assetId] as const,

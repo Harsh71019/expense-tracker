@@ -68,12 +68,12 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
 
 ### Priority B — Wealth, Planning & Intelligence
 
-- [ ] **`/assets`** (`apps/web/src/app/(app)/assets/page.tsx`, `apps/web/src/features/assets/components/asset-manager.tsx`)
+- [x] **`/assets`** (`apps/web/src/app/(app)/assets/page.tsx`, `apps/web/src/features/assets/components/asset-manager.tsx`)
   - *Current state:* Legacy `PageHeader` + `NetWorthHero` + `NetWorthAllocationCard`.
   - *New API ideas:* `GET /v1/assets/overview` (`30d`/`90d`/`1y`/`all` net worth history curve, invested cost vs current valuation, unrealized gain per asset kind, stale-valuation warnings).
   - *New UI ideas:* Compact bar (`RubberSegment` range + pill links to `/portfolio-import` & `/debts-given`) + 4 KPI cards (Net Worth, Total Assets, Liabilities, Unrealized P&L) + Recharts net-worth & allocation bento + search/kind `RubberSegment` grid.
 
-- [ ] **`/assets/[assetId]`** (`apps/web/src/app/(app)/assets/[assetId]/page.tsx`, `apps/web/src/features/assets/components/asset-detail.tsx`)
+- [x] **`/assets/[assetId]`** (`apps/web/src/app/(app)/assets/[assetId]/page.tsx`, `apps/web/src/features/assets/components/asset-detail.tsx`)
   - *Current state:* Legacy detail layout (`ab1fc61` polish only).
   - *New UI ideas:* Compact header + 4 KPI cards (Current Value, Cost Basis, Unrealized Gain, Last Updated) + Recharts valuation history curve + disposal/valuation action drawers.
 

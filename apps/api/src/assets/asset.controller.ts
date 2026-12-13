@@ -1,9 +1,23 @@
-import { Body, Controller, Get, Headers, HttpCode, Param, Post, Res } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  HttpCode,
+  Optional,
+  Param,
+  Post,
+  Query,
+  Res,
+  ServiceUnavailableException
+} from "@nestjs/common";
 import {
   AssetIdSchema,
+  AssetsOverviewQuerySchema,
   CreateAssetSchema,
   CreateValuationSchema,
   type Asset,
+  type AssetsOverview,
   type MarketRates,
   type Valuation,
   type ValuationPage
@@ -13,6 +27,7 @@ import { z } from "zod";
 
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
 import { CurrentUser } from "../auth/current-user.decorator.js";
+import { AssetOverviewService } from "./asset-overview.service.js";
 import { AssetService } from "./asset.service.js";
 import { AssetMutationService } from "./asset-mutation.service.js";
 import { MarketRatesService } from "./market-rates.service.js";
@@ -24,7 +39,8 @@ export class AssetController {
   constructor(
     private readonly assets: AssetService,
     private readonly marketRates: MarketRatesService,
-    private readonly mutations?: AssetMutationService
+    private readonly mutations?: AssetMutationService,
+    @Optional() private readonly overviewService?: AssetOverviewService
   ) {}
 
   @Post()
@@ -52,6 +68,18 @@ export class AssetController {
   @Get()
   list(@CurrentUser() user: AuthenticatedUser): Promise<Asset[]> {
     return this.assets.list(user.id);
+  }
+
+  @Get("overview")
+  getOverview(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<AssetsOverview> {
+    if (this.overviewService === undefined) {
+      throw new ServiceUnavailableException("Asset overview service is unavailable.");
+    }
+    const parsed = AssetsOverviewQuerySchema.parse(query);
+    return this.overviewService.getOverview(user.id, parsed.range);
   }
 
   @Get("market-rates")

@@ -78,4 +78,16 @@ export class ValuationRepository {
     }
     return latest;
   }
+
+  async listForAssets(userId: string, assetIds: readonly AssetId[]): Promise<Valuation[]> {
+    if (assetIds.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(assetValuations)
+      .where(
+        and(eq(assetValuations.userId, userId), inArray(assetValuations.assetId, [...assetIds]))
+      )
+      .orderBy(assetValuations.assetId, desc(assetValuations.valuedAt), desc(assetValuations.id));
+    return rows.map((row) => ValuationSchema.parse(row));
+  }
 }

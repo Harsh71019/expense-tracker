@@ -113,6 +113,8 @@ import {
   TransferGroupIdSchema,
   CreateAssetSchema,
   AssetSchema,
+  AssetsOverviewQuerySchema,
+  AssetsOverviewSchema,
   AssetIdSchema,
   BudgetIdSchema,
   BudgetPageSchema,
@@ -297,6 +299,7 @@ const Transfer = TransferSchema.meta({ id: "Transfer" });
 const TransferReversal = TransferReversalSchema.meta({ id: "TransferReversal" });
 const TransfersOverview = TransfersOverviewSchema.meta({ id: "TransfersOverview" });
 const Asset = AssetSchema.meta({ id: "Asset" });
+const AssetsOverview = AssetsOverviewSchema.meta({ id: "AssetsOverview" });
 const MarketRates = MarketRatesSchema.meta({ id: "MarketRates" });
 const Valuation = ValuationSchema.meta({ id: "Valuation" });
 const ValuationPage = ValuationPageSchema.meta({ id: "ValuationPage" });
@@ -1119,6 +1122,21 @@ registry.registerPath({
   security: secured,
   responses: {
     200: { description: "Asset list", ...json(z.array(Asset)) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/assets/overview",
+  operationId: "getAssetsOverview",
+  security: secured,
+  request: { query: AssetsOverviewQuerySchema },
+  responses: {
+    200: {
+      description: "Consolidated assets & net worth overview, history curve, and stale alerts",
+      ...json(AssetsOverview)
+    },
     ...problemResponses
   }
 });

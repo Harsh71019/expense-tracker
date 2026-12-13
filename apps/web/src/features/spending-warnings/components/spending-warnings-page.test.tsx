@@ -34,6 +34,9 @@ const mocks = vi.hoisted(
 vi.mock("../hooks/use-spending-warnings", () => ({
   useSpendingWarnings: () => mocks
 }));
+vi.mock("../hooks/use-spending-warnings-overview", () => ({
+  useSpendingWarningsOverview: () => ({ data: undefined })
+}));
 vi.mock("../hooks/use-dismiss-spending-warning", () => ({
   useDismissSpendingWarning: () => ({
     mutate: vi.fn(),

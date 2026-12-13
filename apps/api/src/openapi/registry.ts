@@ -157,6 +157,9 @@ import {
   UpsertProtectionSchema,
   MonthSchema,
   MonthlyReportSchema,
+  ReportsOverviewQuerySchema,
+  ReportsOverviewSchema,
+  InsightsOverviewSchema,
   CreateRecurringRuleSchema,
   CreateGoalSchema,
   CreateGoalContributionSchema,
@@ -197,6 +200,7 @@ import {
   ListSpendingWarningsQuerySchema,
   SpendingWarningIdSchema,
   SpendingWarningPageSchema,
+  SpendingWarningsOverviewSchema,
   UpdateGoalSchema,
   ListBudgetsQuerySchema,
   UpsertBudgetSchema,
@@ -325,6 +329,11 @@ const ProtectionSnapshot = ProtectionSnapshotSchema.meta({ id: "ProtectionSnapsh
 const DeclaredDebt = DeclaredDebtSchema.meta({ id: "DeclaredDebt" });
 const DeclaredDebtPage = DeclaredDebtPageSchema.meta({ id: "DeclaredDebtPage" });
 const MonthlyReport = MonthlyReportSchema.meta({ id: "MonthlyReport" });
+const ReportsOverview = ReportsOverviewSchema.meta({ id: "ReportsOverview" });
+const InsightsOverview = InsightsOverviewSchema.meta({ id: "InsightsOverview" });
+const SpendingWarningsOverview = SpendingWarningsOverviewSchema.meta({
+  id: "SpendingWarningsOverview"
+});
 const RecurringRule = RecurringRuleSchema.meta({ id: "RecurringRule" });
 const DetectedStreamPage = DetectedStreamPageSchema.meta({ id: "DetectedStreamPage" });
 const DetectedStreamReview = DetectedStreamReviewSchema.meta({ id: "DetectedStreamReview" });
@@ -1505,6 +1514,21 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/reports/overview",
+  operationId: "getReportsOverview",
+  security: secured,
+  request: { query: ReportsOverviewQuerySchema },
+  responses: {
+    200: {
+      description: "Monthly report with MoM deltas, rolling averages, and variance",
+      ...json(ReportsOverview)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/reports/monthly/{month}",
   security: secured,
   request: { params: month },
@@ -1964,6 +1988,20 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/spending-warnings/overview",
+  operationId: "getSpendingWarningsOverview",
+  security: secured,
+  responses: {
+    200: {
+      description: "Active spending warnings summary metrics, category spikes, and coverage",
+      ...json(SpendingWarningsOverview)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/spending-warnings",
   security: secured,
   request: { query: ListSpendingWarningsQuerySchema },
@@ -2338,6 +2376,21 @@ registry.registerPath({
     ...problemResponses
   }
 });
+registry.registerPath({
+  method: "get",
+  path: "/v1/insights/overview",
+  operationId: "getInsightsOverview",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Behavioral spending insights digest: MoM delta, weekday vs weekend burn, and merchant creep",
+      ...json(InsightsOverview)
+    },
+    ...problemResponses
+  }
+});
+
 registry.registerPath({
   method: "get",
   path: "/v1/insights/cash-flow-forecast",

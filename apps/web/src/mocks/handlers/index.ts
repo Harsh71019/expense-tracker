@@ -13,6 +13,7 @@ import { categoryHandlers } from "./categories";
 import { categoryRuleHandlers } from "./category-rules";
 import { exportHandlers } from "./export";
 import { importHandlers } from "./imports";
+import { insightsHandlers } from "./insights";
 import { goalHandlers } from "./goals";
 import { netWorthHandlers } from "./net-worth";
 import { profileHandlers } from "./profile";
@@ -54,6 +55,7 @@ export function createHandlers(baseUrl: string, store: MockStore): HttpHandler[]
     ...reportHandlers(http, store),
     ...recurringHandlers(http, store),
     ...spendingWarningHandlers(http, store),
+    ...insightsHandlers(http),
     ...reviewInboxHandlers()
   ];
 }

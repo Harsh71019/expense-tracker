@@ -2989,6 +2989,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/reports/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getReportsOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/reports/monthly/{month}": {
     parameters: {
       query?: never;
@@ -5131,6 +5147,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/spending-warnings/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getSpendingWarningsOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/spending-warnings": {
     parameters: {
       query?: never;
@@ -6905,6 +6937,22 @@ export interface paths {
         };
       };
     };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/insights/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getInsightsOverview"];
     put?: never;
     post?: never;
     delete?: never;
@@ -11583,6 +11631,130 @@ export interface components {
         limit: number;
       };
     };
+    ReportsOverview: {
+      month: string;
+      prevMonth: string;
+      report: {
+        userId: string;
+        month: string;
+        byCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        byAccount: {
+          /** Format: uuid */
+          accountId: string;
+          netMinor: number;
+        }[];
+        totalExpenseMinor: number;
+        totalIncomeMinor: number;
+        totalCashOutflowMinor: number;
+        totalConsumptionMinor: number;
+        totalAssetFundingMinor: number;
+        consumptionByCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        formulaVersion: number;
+        /** Format: date-time */
+        computedAt: string | null;
+        consumptionTree: {
+          /** Format: uuid */
+          categoryId?: string;
+          /** Format: uuid */
+          parentCategoryId?: string;
+          depth: number;
+          name: string;
+          icon?: string;
+          color?: string;
+          isArchived: boolean;
+          directSpentMinor: number;
+          directIncomeMinor: number;
+          directTxnCount: number;
+          totalSpentMinor: number;
+          totalIncomeMinor: number;
+          totalTxnCount: number;
+        }[];
+      } | null;
+      prevReport: {
+        userId: string;
+        month: string;
+        byCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        byAccount: {
+          /** Format: uuid */
+          accountId: string;
+          netMinor: number;
+        }[];
+        totalExpenseMinor: number;
+        totalIncomeMinor: number;
+        totalCashOutflowMinor: number;
+        totalConsumptionMinor: number;
+        totalAssetFundingMinor: number;
+        consumptionByCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        formulaVersion: number;
+        /** Format: date-time */
+        computedAt: string | null;
+        consumptionTree: {
+          /** Format: uuid */
+          categoryId?: string;
+          /** Format: uuid */
+          parentCategoryId?: string;
+          depth: number;
+          name: string;
+          icon?: string;
+          color?: string;
+          isArchived: boolean;
+          directSpentMinor: number;
+          directIncomeMinor: number;
+          directTxnCount: number;
+          totalSpentMinor: number;
+          totalIncomeMinor: number;
+          totalTxnCount: number;
+        }[];
+      } | null;
+      deltas: {
+        incomeDeltaMinor: number;
+        consumptionDeltaMinor: number;
+        assetFundingDeltaMinor: number;
+        savingsDeltaMinor: number;
+        savingsRateBps: number | null;
+        prevSavingsRateBps: number | null;
+        rollingAvgConsumptionMinor: number;
+        rollingAvgIncomeMinor: number;
+      };
+      trend: {
+        month: string;
+        label: string;
+        incomeMinor: number;
+        consumptionMinor: number;
+        assetFundingMinor: number;
+        savingsMinor: number;
+      }[];
+      categoryVariance: {
+        name: string;
+        currentMinor: number;
+        previousMinor: number;
+        deltaMinor: number;
+      }[];
+    };
     MonthlyReport: {
       userId: string;
       month: string;
@@ -12863,6 +13035,125 @@ export interface components {
       /** Format: date-time */
       updatedAt: string | null;
     };
+    SpendingWarningsOverview: {
+      summary: {
+        activeCount: number;
+        highSeverityCount: number;
+        attentionSeverityCount: number;
+        dismissedCount: number;
+        estimatedMonthlySavingsMinor: number;
+        topAffectedCategoryName: string | null;
+        /** Format: date-time */
+        lastAnalyzedAt: string | null;
+        /** @enum {string} */
+        status: "learning" | "ready" | "stale" | "unavailable";
+      };
+      byKind: {
+        overall_spend_spike: number;
+        category_spend_spike: number;
+        unusually_large_expense: number;
+      };
+      categorySpikes: {
+        categoryName: string;
+        currentMinor: number;
+        baselineMedianMinor: number;
+        deltaMinor: number;
+        ratioBasisPoints: number;
+      }[];
+      analysis: {
+        /** @enum {string} */
+        status: "learning" | "ready" | "stale" | "unavailable";
+        /** Format: date-time */
+        computedAt?: string | null;
+        /** Format: date-time */
+        sourceThrough?: string | null;
+        /** Format: date-time */
+        historyStart?: string | null;
+        eligibleKinds: (
+          "overall_spend_spike" | "category_spend_spike" | "unusually_large_expense"
+        )[];
+        baselineExpenseCount: number;
+      };
+      items: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        fingerprint: string;
+        /** @enum {string} */
+        kind: "overall_spend_spike" | "category_spend_spike" | "unusually_large_expense";
+        /** @enum {string} */
+        severity: "attention" | "high";
+        /** @enum {string} */
+        status: "active" | "dismissed" | "resolved";
+        /** Format: uuid */
+        categoryId?: string;
+        /** Format: uuid */
+        transactionId?: string;
+        /** Format: date-time */
+        windowStart: string | null;
+        /** Format: date-time */
+        windowEnd: string | null;
+        evidence:
+          | {
+              /** @enum {string} */
+              kind: "overall_spend_spike";
+              currentMinor: number;
+              baselineMedianMinor: number;
+              deltaMinor: number;
+              ratioBasisPoints: number;
+              /** Format: date-time */
+              windowStart: string | null;
+              /** Format: date-time */
+              windowEnd: string | null;
+              baselineWindowCount: number;
+              baselineExpenseCount: number;
+            }
+          | {
+              /** @enum {string} */
+              kind: "category_spend_spike";
+              /** Format: uuid */
+              categoryId?: string;
+              categoryName?: string;
+              currentMinor: number;
+              baselineMedianMinor: number;
+              deltaMinor: number;
+              ratioBasisPoints: number;
+              /** Format: date-time */
+              windowStart: string | null;
+              /** Format: date-time */
+              windowEnd: string | null;
+              baselineWindowCount: number;
+              baselineExpenseCount: number;
+              currentExpenseCount: number;
+            }
+          | {
+              /** @enum {string} */
+              kind: "unusually_large_expense";
+              /** Format: uuid */
+              transactionId: string;
+              /** Format: uuid */
+              categoryId?: string;
+              categoryName?: string;
+              amountMinor: number;
+              thresholdMinor: number;
+              baselineMedianMinor: number;
+              baselineQ1Minor: number;
+              baselineQ3Minor: number;
+              baselineExpenseCount: number;
+              /** Format: date-time */
+              occurredAt: string | null;
+            };
+        detectorVersion: number;
+        /** Format: date-time */
+        firstDetectedAt: string | null;
+        /** Format: date-time */
+        lastDetectedAt: string | null;
+        /** Format: date-time */
+        dismissedAt?: string | null;
+        /** Format: date-time */
+        resolvedAt?: string | null;
+      }[];
+    };
     SpendingWarningPage: {
       items: {
         /** Format: uuid */
@@ -13519,6 +13810,42 @@ export interface components {
         label: string;
         incomeMinor: number;
         expenseMinor: number;
+      }[];
+    };
+    InsightsOverview: {
+      /** Format: date-time */
+      asOf: string | null;
+      month: string;
+      prevMonth: string;
+      summary: {
+        currentSpendMinor: number;
+        prevSpendMinor: number;
+        momDeltaMinor: number;
+        momDeltaPct: number | null;
+        weekdayDailyAvgMinor: number;
+        weekendDailyAvgMinor: number;
+        activeRecurringMonthlyMinor: number;
+        activeSubscriptionCount: number;
+      };
+      weekdayVsWeekend: {
+        label: string;
+        avgDailyMinor: number;
+        totalMinor: number;
+      }[];
+      topMerchants: {
+        description: string;
+        currentMinor: number;
+        prevMinor: number;
+        deltaMinor: number;
+        txnCount: number;
+      }[];
+      callouts: {
+        id: string;
+        /** @enum {string} */
+        tone: "positive" | "warning" | "neutral";
+        title: string;
+        detail: string;
+        href: string;
       }[];
     };
     CashflowForecastSnapshot: {
@@ -18189,6 +18516,102 @@ export interface operations {
       };
     };
   };
+  getReportsOverview: {
+    parameters: {
+      query?: {
+        month?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Monthly report with MoM deltas, rolling averages, and variance */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReportsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getSpendingWarningsOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Active spending warnings summary metrics, category spikes, and coverage */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SpendingWarningsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   getGoalsOverview: {
     parameters: {
       query?: {
@@ -18257,6 +18680,53 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BudgetsOverviewResponse"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getInsightsOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Behavioral spending insights digest: MoM delta, weekday vs weekend burn, and merchant creep */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InsightsOverview"];
         };
       };
       /** @description Unauthenticated */
@@ -19417,7 +19887,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T11:07:52.660Z
+           * @default 2026-12-13T11:13:00.651Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

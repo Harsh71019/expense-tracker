@@ -939,15 +939,39 @@ export {
   MONTHLY_ROLLUP_FORMULA_VERSION,
   MonthlyReportSchema,
   MonthlyRollupSchema,
-  MonthSchema
+  MonthSchema,
+  ReportCategoryVarianceItemSchema,
+  ReportDeltasSchema,
+  ReportTrendPointSchema,
+  ReportsOverviewQuerySchema,
+  ReportsOverviewSchema
 } from "./report.js";
 export type {
   AccountRollup,
   CategoryRollup,
   Month,
   MonthlyReport,
-  MonthlyRollup
+  MonthlyRollup,
+  ReportCategoryVarianceItem,
+  ReportDeltas,
+  ReportTrendPoint,
+  ReportsOverview,
+  ReportsOverviewQuery
 } from "./report.js";
+export {
+  InsightsDayPatternItemSchema,
+  InsightsMerchantCreepItemSchema,
+  InsightsOverviewCalloutSchema,
+  InsightsOverviewSchema,
+  InsightsOverviewSummarySchema
+} from "./insights-overview.js";
+export type {
+  InsightsDayPatternItem,
+  InsightsMerchantCreepItem,
+  InsightsOverview,
+  InsightsOverviewCallout,
+  InsightsOverviewSummary
+} from "./insights-overview.js";
 export {
   BatchCategorizeTransactionsResultSchema,
   BatchCategorizeTransactionsSchema,
@@ -1054,6 +1078,9 @@ export {
   SpendingWarningSchema,
   SpendingWarningSeveritySchema,
   SpendingWarningStatusSchema,
+  SpendingWarningsOverviewCategorySpikeSchema,
+  SpendingWarningsOverviewSchema,
+  SpendingWarningsOverviewSummarySchema,
   UnusuallyLargeExpenseEvidenceSchema
 } from "./spending-warning.js";
 export type {
@@ -1070,6 +1097,9 @@ export type {
   SpendingWarningPage,
   SpendingWarningSeverity,
   SpendingWarningStatus,
+  SpendingWarningsOverview,
+  SpendingWarningsOverviewCategorySpike,
+  SpendingWarningsOverviewSummary,
   UnusuallyLargeExpenseEvidence
 } from "./spending-warning.js";
 export {

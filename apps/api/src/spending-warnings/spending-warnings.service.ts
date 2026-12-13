@@ -1,11 +1,14 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type {
-  DismissSpendingWarningResponse,
-  ListSpendingWarningsQuery,
-  SpendingWarningAnalysis,
-  SpendingWarningEvidence,
-  SpendingWarningKind,
-  SpendingWarningPage
+import {
+  SpendingWarningsOverviewSchema,
+  type DismissSpendingWarningResponse,
+  type ListSpendingWarningsQuery,
+  type SpendingWarningAnalysis,
+  type SpendingWarningEvidence,
+  type SpendingWarningKind,
+  type SpendingWarningPage,
+  type SpendingWarningsOverview,
+  type SpendingWarningsOverviewCategorySpike
 } from "@treasury-ops/shared";
 
 import { AuditRepository } from "../audit/audit.repository.js";
@@ -115,6 +118,66 @@ export class SpendingWarningsService {
       this.repository.getAnalysisState(userId)
     ]);
     return { ...page, analysis: buildCoverage(state) };
+  }
+
+  async getOverview(userId: string): Promise<SpendingWarningsOverview> {
+    const [page, state] = await Promise.all([
+      this.repository.list(userId, { limit: 50 }),
+      this.repository.getAnalysisState(userId)
+    ]);
+    const analysis = buildCoverage(state);
+    const items = page.items;
+    const byKind = {
+      overall_spend_spike: 0,
+      category_spend_spike: 0,
+      unusually_large_expense: 0
+    };
+    let highSeverityCount = 0;
+    let attentionSeverityCount = 0;
+    const categorySpikes: SpendingWarningsOverviewCategorySpike[] = [];
+    let categoryDeltaSum = 0;
+    let overallDeltaMax = 0;
+
+    for (const warning of items) {
+      byKind[warning.kind] += 1;
+      if (warning.severity === "high") {
+        highSeverityCount += 1;
+      } else {
+        attentionSeverityCount += 1;
+      }
+      if (warning.evidence.kind === "category_spend_spike") {
+        categoryDeltaSum += warning.evidence.deltaMinor;
+        categorySpikes.push({
+          categoryName: warning.evidence.categoryName ?? "Uncategorized",
+          currentMinor: warning.evidence.currentMinor,
+          baselineMedianMinor: warning.evidence.baselineMedianMinor,
+          deltaMinor: warning.evidence.deltaMinor,
+          ratioBasisPoints: warning.evidence.ratioBasisPoints
+        });
+      } else if (warning.evidence.kind === "overall_spend_spike") {
+        overallDeltaMax = Math.max(overallDeltaMax, warning.evidence.deltaMinor);
+      }
+    }
+
+    categorySpikes.sort((a, b) => b.deltaMinor - a.deltaMinor);
+    const estimatedMonthlySavingsMinor = categoryDeltaSum > 0 ? categoryDeltaSum : overallDeltaMax;
+
+    return SpendingWarningsOverviewSchema.parse({
+      summary: {
+        activeCount: items.length,
+        highSeverityCount,
+        attentionSeverityCount,
+        dismissedCount: 0,
+        estimatedMonthlySavingsMinor,
+        topAffectedCategoryName: categorySpikes[0]?.categoryName ?? null,
+        lastAnalyzedAt: analysis.computedAt ?? null,
+        status: analysis.status
+      },
+      byKind,
+      categorySpikes: categorySpikes.slice(0, 8),
+      analysis,
+      items
+    });
   }
 
   async dismiss(userId: string, warningId: string): Promise<DismissSpendingWarningResponse> {

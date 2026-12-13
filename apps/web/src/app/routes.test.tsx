@@ -92,6 +92,9 @@ vi.mock("@/features/insights/hooks/use-recent-activity", () => ({
 vi.mock("@/features/insights/server/get-recent-activity", () => ({
   getRecentActivity: async () => mocks.recentActivity
 }));
+vi.mock("@/features/insights/server/get-insights-overview", () => ({
+  getInsightsOverview: async () => null
+}));
 vi.mock("@/features/dashboard/server/get-stats", () => ({ getStats: async () => mocks.stats }));
 vi.mock("@/features/dashboard/server/get-monthly-spending", () => ({
   getMonthlySpending: async () => mocks.monthlySpending
@@ -277,6 +280,9 @@ vi.mock("@/features/reports", () => ({
 vi.mock("@/features/reports/server/get-monthly-rollup", () => ({
   getMonthlyRollup: async () => null
 }));
+vi.mock("@/features/reports/server/get-reports-overview", () => ({
+  getReportsOverview: async () => null
+}));
 vi.mock("@/features/reports/components/pie-chart", () => ({
   PieChart: () => <svg role="img" aria-label="Spend mix pie chart" />
 }));
@@ -299,6 +305,7 @@ vi.mock("@/features/pending-transactions/server/get-pending-transactions", () =>
 vi.mock("@/features/spending-warnings", () => ({
   SpendingWarningsPage: () => <h1>Spending patterns</h1>,
   getSpendingWarnings: async () => null,
+  getSpendingWarningsOverview: async () => null,
   parseSpendingWarningFilters: () => ({ filter: "all" })
 }));
 

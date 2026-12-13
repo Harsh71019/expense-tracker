@@ -104,8 +104,11 @@ export const qk = {
   importMapping: (accountId: string) => ["import-mapping", accountId] as const,
   monthlyRollups: () => ["monthly-rollup"] as const,
   monthlyRollup: (month: string) => ["monthly-rollup", month] as const,
+  reportsOverview: (month: string) => ["reports", "overview", month] as const,
+  insightsOverview: () => ["insights", "overview"] as const,
   apiKeys: () => ["api-keys"] as const,
   spendingWarnings: () => spendingWarningRoot,
+  spendingWarningsOverview: () => [...spendingWarningRoot, "overview"] as const,
   spendingWarningLists: () => [...spendingWarningRoot, "list"] as const,
   spendingWarningList: (filters: SpendingWarningFilters) =>
     [...spendingWarningRoot, "list", filters] as const,

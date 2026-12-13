@@ -91,22 +91,22 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
   - *Current state:* Legacy detail layout.
   - *New UI ideas:* Progress hero + 4 KPI cards (Saved, Monthly Pace, Projected Date, Buffer Impact) + contribution trend chart + ledger/manual contribution bento.
 
-- [ ] **`/cash-flow`** (`apps/web/src/app/(app)/cash-flow/page.tsx`, `apps/web/src/features/cashflow-forecast/components/cashflow-forecast-page.tsx`)
+- [x] **`/cash-flow`** (`apps/web/src/app/(app)/cash-flow/page.tsx`, `apps/web/src/features/cashflow-forecast/components/cashflow-forecast-page.tsx`)
   - *Current state:* Legacy `PageHeader` + `SpotlightCard`s + `CashflowForecastChart`.
   - *New API ideas:* Enrich `GET /v1/insights/forecasting` (or add `/overview`) with best/base/worst confidence bands, lowest projected balance date, and upcoming large inflow/outflow event markers.
   - *New UI ideas:* Compact bar with `RubberSegment` (`30D`/`60D`/`90D`) + 4 KPI cards (Starting Cash, Projected End Balance, Lowest Runway Point, Net Delta) + full-width Recharts area chart + scheduled cash events list.
 
-- [ ] **`/reports`** (`apps/web/src/app/(app)/reports/page.tsx`, `apps/web/src/features/reports/components/report-page.tsx`)
+- [x] **`/reports`** (`apps/web/src/app/(app)/reports/page.tsx`, `apps/web/src/features/reports/components/report-page.tsx`)
   - *Current state:* Legacy `PageHeader` + single-month rollup view.
   - *New API ideas:* `GET /v1/reports/overview?month=YYYY-MM` (adds MoM & 3-month rolling average deltas, savings rate comparison, category variance, and account net-flow summary).
   - *New UI ideas:* Dashboard-style month stepper pill + 4 KPI cards (Income, Spend, Invested, Savings Rate with MoM deltas) + Recharts category/trend panels + CSV/pack export pill button.
 
-- [ ] **`/insights`** (`apps/web/src/app/(app)/insights/page.tsx`, `apps/web/src/features/insights/components/dashboard-home.tsx`)
+- [x] **`/insights`** (`apps/web/src/app/(app)/insights/page.tsx`, `apps/web/src/features/insights/components/dashboard-home.tsx`)
   - *Current state:* Legacy pre-redesign `DashboardHome` (duplicates BalanceCard + AccountsPanel + QuickAdd + RecentActivity with old `PageHeader`).
   - *New API ideas:* `GET /v1/insights/overview` (MoM anomaly callouts, weekend-vs-weekday burn, merchant creep, subscription creep, runway highlights) — or retire/redirect `/insights` if redundant with `/`.
   - *New UI ideas:* If kept as Insights Hub: Hero insight digest + 4 KPI cards + Recharts habit/day-of-week & merchant trend bento.
 
-- [ ] **`/spending-warnings`** (`apps/web/src/app/(app)/spending-warnings/page.tsx`, `apps/web/src/features/spending-warnings/components/spending-warnings-page.tsx`)
+- [x] **`/spending-warnings`** (`apps/web/src/app/(app)/spending-warnings/page.tsx`, `apps/web/src/features/spending-warnings/components/spending-warnings-page.tsx`)
   - *Current state:* Legacy `PageHeader` + filter/list.
   - *New API ideas:* `GET /v1/spending-warnings/overview` (active alerts by severity, estimated monthly savings if resolved, category spike sparklines, last analysis timestamp).
   - *New UI ideas:* Compact bar with "Run scan" pill button + `RubberSegment` severity/status filter + 4 KPI cards + warning cards with inline impact sparklines.

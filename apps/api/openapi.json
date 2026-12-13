@@ -5508,6 +5508,518 @@
         },
         "required": ["items", "pageInfo"]
       },
+      "ReportsOverview": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "prevMonth": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "report": {
+            "type": ["object", "null"],
+            "properties": {
+              "userId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              },
+              "byCategory": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "categoryId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "spentMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "incomeMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "txnCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": ["spentMinor", "incomeMinor", "txnCount"]
+                }
+              },
+              "byAccount": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "netMinor": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["accountId", "netMinor"]
+                }
+              },
+              "totalExpenseMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalIncomeMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalCashOutflowMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalConsumptionMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalAssetFundingMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "consumptionByCategory": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "categoryId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "spentMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "incomeMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "txnCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": ["spentMinor", "incomeMinor", "txnCount"]
+                }
+              },
+              "formulaVersion": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "computedAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "consumptionTree": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "categoryId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "parentCategoryId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "depth": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "directSpentMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "directIncomeMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "directTxnCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "totalSpentMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "totalIncomeMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "totalTxnCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "depth",
+                    "name",
+                    "isArchived",
+                    "directSpentMinor",
+                    "directIncomeMinor",
+                    "directTxnCount",
+                    "totalSpentMinor",
+                    "totalIncomeMinor",
+                    "totalTxnCount"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "userId",
+              "month",
+              "byCategory",
+              "byAccount",
+              "totalExpenseMinor",
+              "totalIncomeMinor",
+              "totalCashOutflowMinor",
+              "totalConsumptionMinor",
+              "totalAssetFundingMinor",
+              "consumptionByCategory",
+              "formulaVersion",
+              "computedAt",
+              "consumptionTree"
+            ]
+          },
+          "prevReport": {
+            "type": ["object", "null"],
+            "properties": {
+              "userId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "month": {
+                "type": "string",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              },
+              "byCategory": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "categoryId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "spentMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "incomeMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "txnCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": ["spentMinor", "incomeMinor", "txnCount"]
+                }
+              },
+              "byAccount": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "netMinor": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["accountId", "netMinor"]
+                }
+              },
+              "totalExpenseMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalIncomeMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalCashOutflowMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalConsumptionMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalAssetFundingMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "consumptionByCategory": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "categoryId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "spentMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "incomeMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "txnCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": ["spentMinor", "incomeMinor", "txnCount"]
+                }
+              },
+              "formulaVersion": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "computedAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "consumptionTree": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "categoryId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "parentCategoryId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "depth": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "directSpentMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "directIncomeMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "directTxnCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "totalSpentMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "totalIncomeMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "totalTxnCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "depth",
+                    "name",
+                    "isArchived",
+                    "directSpentMinor",
+                    "directIncomeMinor",
+                    "directTxnCount",
+                    "totalSpentMinor",
+                    "totalIncomeMinor",
+                    "totalTxnCount"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "userId",
+              "month",
+              "byCategory",
+              "byAccount",
+              "totalExpenseMinor",
+              "totalIncomeMinor",
+              "totalCashOutflowMinor",
+              "totalConsumptionMinor",
+              "totalAssetFundingMinor",
+              "consumptionByCategory",
+              "formulaVersion",
+              "computedAt",
+              "consumptionTree"
+            ]
+          },
+          "deltas": {
+            "type": "object",
+            "properties": {
+              "incomeDeltaMinor": {
+                "type": "integer"
+              },
+              "consumptionDeltaMinor": {
+                "type": "integer"
+              },
+              "assetFundingDeltaMinor": {
+                "type": "integer"
+              },
+              "savingsDeltaMinor": {
+                "type": "integer"
+              },
+              "savingsRateBps": {
+                "type": ["integer", "null"]
+              },
+              "prevSavingsRateBps": {
+                "type": ["integer", "null"]
+              },
+              "rollingAvgConsumptionMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rollingAvgIncomeMinor": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "incomeDeltaMinor",
+              "consumptionDeltaMinor",
+              "assetFundingDeltaMinor",
+              "savingsDeltaMinor",
+              "savingsRateBps",
+              "prevSavingsRateBps",
+              "rollingAvgConsumptionMinor",
+              "rollingAvgIncomeMinor"
+            ]
+          },
+          "trend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "incomeMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "consumptionMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "assetFundingMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "savingsMinor": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "month",
+                "label",
+                "incomeMinor",
+                "consumptionMinor",
+                "assetFundingMinor",
+                "savingsMinor"
+              ]
+            }
+          },
+          "categoryVariance": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "currentMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "previousMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "deltaMinor": {
+                  "type": "integer"
+                }
+              },
+              "required": ["name", "currentMinor", "previousMinor", "deltaMinor"]
+            }
+          }
+        },
+        "required": [
+          "month",
+          "prevMonth",
+          "report",
+          "prevReport",
+          "deltas",
+          "trend",
+          "categoryVariance"
+        ]
+      },
       "MonthlyReport": {
         "type": "object",
         "properties": {
@@ -9660,6 +10172,419 @@
           "updatedAt"
         ]
       },
+      "SpendingWarningsOverview": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object",
+            "properties": {
+              "activeCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "highSeverityCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "attentionSeverityCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dismissedCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "estimatedMonthlySavingsMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "topAffectedCategoryName": {
+                "type": ["string", "null"]
+              },
+              "lastAnalyzedAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["learning", "ready", "stale", "unavailable"]
+              }
+            },
+            "required": [
+              "activeCount",
+              "highSeverityCount",
+              "attentionSeverityCount",
+              "dismissedCount",
+              "estimatedMonthlySavingsMinor",
+              "topAffectedCategoryName",
+              "lastAnalyzedAt",
+              "status"
+            ]
+          },
+          "byKind": {
+            "type": "object",
+            "properties": {
+              "overall_spend_spike": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "category_spend_spike": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unusually_large_expense": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": ["overall_spend_spike", "category_spend_spike", "unusually_large_expense"]
+          },
+          "categorySpikes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryName": {
+                  "type": "string"
+                },
+                "currentMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "baselineMedianMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "deltaMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "ratioBasisPoints": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "categoryName",
+                "currentMinor",
+                "baselineMedianMinor",
+                "deltaMinor",
+                "ratioBasisPoints"
+              ]
+            }
+          },
+          "analysis": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["learning", "ready", "stale", "unavailable"]
+              },
+              "computedAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "sourceThrough": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "historyStart": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "eligibleKinds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["overall_spend_spike", "category_spend_spike", "unusually_large_expense"]
+                }
+              },
+              "baselineExpenseCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": ["status", "eligibleKinds", "baselineExpenseCount"]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "userId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fingerprint": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["overall_spend_spike", "category_spend_spike", "unusually_large_expense"]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": ["attention", "high"]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["active", "dismissed", "resolved"]
+                },
+                "categoryId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "transactionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "windowStart": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "windowEnd": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "evidence": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["overall_spend_spike"]
+                        },
+                        "currentMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "baselineMedianMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "deltaMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "ratioBasisPoints": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "windowStart": {
+                          "type": ["string", "null"],
+                          "format": "date-time"
+                        },
+                        "windowEnd": {
+                          "type": ["string", "null"],
+                          "format": "date-time"
+                        },
+                        "baselineWindowCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "baselineExpenseCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "currentMinor",
+                        "baselineMedianMinor",
+                        "deltaMinor",
+                        "ratioBasisPoints",
+                        "windowStart",
+                        "windowEnd",
+                        "baselineWindowCount",
+                        "baselineExpenseCount"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["category_spend_spike"]
+                        },
+                        "categoryId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "categoryName": {
+                          "type": "string"
+                        },
+                        "currentMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "baselineMedianMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "deltaMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "ratioBasisPoints": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "windowStart": {
+                          "type": ["string", "null"],
+                          "format": "date-time"
+                        },
+                        "windowEnd": {
+                          "type": ["string", "null"],
+                          "format": "date-time"
+                        },
+                        "baselineWindowCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "baselineExpenseCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "currentExpenseCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "currentMinor",
+                        "baselineMedianMinor",
+                        "deltaMinor",
+                        "ratioBasisPoints",
+                        "windowStart",
+                        "windowEnd",
+                        "baselineWindowCount",
+                        "baselineExpenseCount",
+                        "currentExpenseCount"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": ["unusually_large_expense"]
+                        },
+                        "transactionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "categoryId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "categoryName": {
+                          "type": "string"
+                        },
+                        "amountMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "thresholdMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "baselineMedianMinor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "baselineQ1Minor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "baselineQ3Minor": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "baselineExpenseCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "occurredAt": {
+                          "type": ["string", "null"],
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "transactionId",
+                        "amountMinor",
+                        "thresholdMinor",
+                        "baselineMedianMinor",
+                        "baselineQ1Minor",
+                        "baselineQ3Minor",
+                        "baselineExpenseCount",
+                        "occurredAt"
+                      ]
+                    }
+                  ]
+                },
+                "detectorVersion": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "firstDetectedAt": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "lastDetectedAt": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "dismissedAt": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "resolvedAt": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "fingerprint",
+                "kind",
+                "severity",
+                "status",
+                "windowStart",
+                "windowEnd",
+                "evidence",
+                "detectorVersion",
+                "firstDetectedAt",
+                "lastDetectedAt"
+              ]
+            }
+          }
+        },
+        "required": ["summary", "byKind", "categorySpikes", "analysis", "items"]
+      },
       "SpendingWarningPage": {
         "type": "object",
         "properties": {
@@ -12064,6 +12989,162 @@
           }
         },
         "required": ["range", "buckets"]
+      },
+      "InsightsOverview": {
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "prevMonth": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "currentSpendMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prevSpendMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "momDeltaMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "momDeltaPct": {
+                "type": ["number", "null"]
+              },
+              "weekdayDailyAvgMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "weekendDailyAvgMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeRecurringMonthlyMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeSubscriptionCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "currentSpendMinor",
+              "prevSpendMinor",
+              "momDeltaMinor",
+              "momDeltaPct",
+              "weekdayDailyAvgMinor",
+              "weekendDailyAvgMinor",
+              "activeRecurringMonthlyMinor",
+              "activeSubscriptionCount"
+            ]
+          },
+          "weekdayVsWeekend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "avgDailyMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "totalMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["label", "avgDailyMinor", "totalMinor"]
+            }
+          },
+          "topMerchants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "currentMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "prevMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "deltaMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "txnCount": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": ["description", "currentMinor", "prevMinor", "deltaMinor", "txnCount"]
+            }
+          },
+          "callouts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "tone": {
+                  "type": "string",
+                  "enum": ["positive", "warning", "neutral"]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "tone", "title", "detail", "href"]
+            }
+          }
+        },
+        "required": [
+          "asOf",
+          "month",
+          "prevMonth",
+          "summary",
+          "weekdayVsWeekend",
+          "topMerchants",
+          "callouts"
+        ]
       },
       "CashflowForecastSnapshot": {
         "type": ["object", "null"],
@@ -26982,6 +28063,69 @@
         }
       }
     },
+    "/v1/reports/overview": {
+      "get": {
+        "operationId": "getReportsOverview",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "month",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Monthly report with MoM deltas, rolling averages, and variance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportsOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/reports/monthly/{month}": {
       "get": {
         "security": [
@@ -29708,6 +30852,58 @@
         }
       }
     },
+    "/v1/spending-warnings/overview": {
+      "get": {
+        "operationId": "getSpendingWarningsOverview",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active spending warnings summary metrics, category spikes, and coverage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpendingWarningsOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/spending-warnings": {
       "get": {
         "security": [
@@ -32138,6 +33334,58 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CashflowResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/insights/overview": {
+      "get": {
+        "operationId": "getInsightsOverview",
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Behavioral spending insights digest: MoM delta, weekday vs weekend burn, and merchant creep",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsightsOverview"
                 }
               }
             }
@@ -36878,7 +38126,7 @@
                   "disposalDate": {
                     "type": ["string", "null"],
                     "format": "date-time",
-                    "default": "2026-12-13T11:07:52.660Z"
+                    "default": "2026-12-13T11:13:00.651Z"
                   },
                   "quoteOverrideMicroRupeesPerUnit": {
                     "type": "integer",

@@ -167,6 +167,7 @@ import {
   RecurringOccurrenceIdSchema,
   RecurringOccurrencePageSchema,
   RecurringOccurrenceSchema,
+  RecurringOverviewSchema,
   RecurringReconciliationReviewItemSchema,
   ReorderGoalsSchema,
   RecurringReconciliationIdSchema,
@@ -318,6 +319,7 @@ const RecurringRule = RecurringRuleSchema.meta({ id: "RecurringRule" });
 const DetectedStreamPage = DetectedStreamPageSchema.meta({ id: "DetectedStreamPage" });
 const DetectedStreamReview = DetectedStreamReviewSchema.meta({ id: "DetectedStreamReview" });
 const RecurringStats = RecurringStatsSchema.meta({ id: "RecurringStats" });
+const RecurringOverview = RecurringOverviewSchema.meta({ id: "RecurringOverview" });
 const RecurringReconciliation = RecurringReconciliationSchema.meta({
   id: "RecurringReconciliation"
 });
@@ -1755,6 +1757,19 @@ registry.registerPath({
     200: {
       description: "Recurring rule statistics with 30-day and rolling 12-month forecasts",
       ...json(RecurringStats)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/recurring/overview",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Consolidated recurring workspace overview with rules, stats, detected streams, reconciliations, cadence/category mix, and upcoming 30-day schedule",
+      ...json(RecurringOverview)
     },
     ...problemResponses
   }

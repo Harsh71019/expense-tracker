@@ -70,6 +70,7 @@ export const qk = {
   ) => ["category-recommendations", "query", input] as const,
   categoryRules: () => ["category-rules"] as const,
   recurringRules: () => ["recurring-rules"] as const,
+  recurringOverview: () => ["recurring-rules", "overview"] as const,
   recurringStats: () => ["recurring-rules", "stats"] as const,
   recurringReconciliations: () => ["recurring-reconciliations"] as const,
   recurringOccurrences: (ruleId: string) => ["recurring-occurrences", ruleId] as const,

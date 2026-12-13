@@ -56,10 +56,7 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
 
 - [x] **`/bills/[billId]`** (`apps/web/src/app/(app)/bills/[billId]/page.tsx`, `apps/web/src/features/bills/components/bill-detail.tsx`) — *Revamped with compact top bar + `BlurText`, 4 KPI cards (`BillSummary`), and `BorderGlow` lifecycle stepper (`BillLifecycle`).*
 
-- [ ] **`/recurring`** (`apps/web/src/app/(app)/recurring/page.tsx`, `apps/web/src/features/recurring/components/recurring-manager.tsx`)
-  - *Current state:* Legacy `PageHeader` + 6 separate server fetches in `page.tsx`.
-  - *New API ideas:* `GET /v1/recurring/overview` consolidating rules, stats, detected streams, pending reconciliations, annualized burn, and category mix into one response.
-  - *New UI ideas:* Compact bar with `RubberSegment` (`Rules`/`Detected`/`Reconcile`/`Upcoming`), 4 KPI cards (Monthly Commitment, Annualized Cost, Due Next 7d, Detected Streams), Recharts cadence/category donut + 30-day upcoming strip.
+- [x] **`/recurring`** (`apps/web/src/app/(app)/recurring/page.tsx`, `apps/web/src/features/recurring/components/recurring-manager.tsx`) — *Revamped with `GET /v1/recurring/overview` (consolidating all 6 server fetches into one call), `RubberSegment` workspace tabs (`Rules`/`Detected`/`Reconcile`/`Upcoming`), 4 KPI cards (`RecurringOverviewKpiStrip`), Recharts cadence/category `DonutChart`, and 30-day upcoming strip.*
 
 - [ ] **`/transfers`** (`apps/web/src/app/(app)/transfers/page.tsx`, `apps/web/src/features/transfers/components/transfer-list.tsx`)
   - *Current state:* Legacy `PageHeader` + flat list.

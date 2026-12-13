@@ -26,6 +26,7 @@ type GoalCardProps = Readonly<{
   onMoveUp?: (() => void) | undefined;
   onMoveDown?: (() => void) | undefined;
   onAbandon?: ((goal: Goal) => void) | undefined;
+  onContribute?: ((goal: Goal) => void) | undefined;
 }>;
 
 const toneClasses = {
@@ -61,7 +62,8 @@ export function GoalCard({
   canMoveDown = false,
   onMoveUp,
   onMoveDown,
-  onAbandon
+  onAbandon,
+  onContribute
 }: GoalCardProps): ReactNode {
   const [menuOpen, setMenuOpen] = useState(false);
   const verdict = goalVerdict(goal, plan, new Date());
@@ -172,26 +174,42 @@ export function GoalCard({
         </div>
       </div>
 
-      {goal.status === "active" && (onMoveUp !== undefined || onMoveDown !== undefined) ? (
-        <div className="mt-4 flex justify-end gap-1.5 border-t border-line pt-3">
-          <button
-            type="button"
-            disabled={!canMoveUp}
-            onClick={onMoveUp}
-            aria-label={`Move ${goal.name} up`}
-            className="min-h-10 rounded-full border border-transparent px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line hover:bg-surface-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-30"
-          >
-            ↑ Move up
-          </button>
-          <button
-            type="button"
-            disabled={!canMoveDown}
-            onClick={onMoveDown}
-            aria-label={`Move ${goal.name} down`}
-            className="min-h-10 rounded-full border border-transparent px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line hover:bg-surface-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-30"
-          >
-            ↓ Move down
-          </button>
+      {goal.status === "active" &&
+      (onMoveUp !== undefined || onMoveDown !== undefined || onContribute !== undefined) ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-1.5 border-t border-line pt-3">
+          {goal.fundingMode === "manual_envelope" && onContribute !== undefined ? (
+            <button
+              type="button"
+              onClick={() => onContribute(goal)}
+              className="min-h-10 rounded-full border border-accent/30 bg-accent-glow px-3.5 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              + Deposit
+            </button>
+          ) : (
+            <span />
+          )}
+          {onMoveUp !== undefined || onMoveDown !== undefined ? (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={!canMoveUp}
+                onClick={onMoveUp}
+                aria-label={`Move ${goal.name} up`}
+                className="min-h-10 rounded-full border border-transparent px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line hover:bg-surface-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-30"
+              >
+                ↑ Move up
+              </button>
+              <button
+                type="button"
+                disabled={!canMoveDown}
+                onClick={onMoveDown}
+                aria-label={`Move ${goal.name} down`}
+                className="min-h-10 rounded-full border border-transparent px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line hover:bg-surface-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-30"
+              >
+                ↓ Move down
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </SpotlightCard>

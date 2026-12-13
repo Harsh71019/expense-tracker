@@ -54,6 +54,68 @@ function findGoal(store: MockStore, goalId: string): GoalDto | undefined {
 
 export function goalHandlers(http: MockHttp, store: MockStore): HttpHandler[] {
   return [
+    http.get("/v1/goals/overview", ({ response }) => {
+      const active = store.goals
+        .filter((goal) => goal.status === "active")
+        .sort((left, right) => left.priority - right.priority)
+        .map((goal) => liveGoal(store, goal));
+      const achieved = store.goals
+        .filter((goal) => goal.status === "achieved")
+        .map((goal) => liveGoal(store, goal));
+      const totalTargetMinor = active.reduce((s, g) => s + g.targetMinor, 0);
+      const totalSavedMinor = active.reduce((s, g) => s + Math.max(0, g.progressMinor), 0);
+      const totalRemainingMinor = active.reduce(
+        (s, g) => s + Math.max(0, g.targetMinor - Math.max(0, g.progressMinor)),
+        0
+      );
+      return response(200).json({
+        asOf: new Date().toISOString(),
+        active,
+        achieved,
+        plans: active.map((g) => ({
+          goalId: g.id,
+          mode:
+            g.targetDate === undefined ? ("at_current_rate" as const) : ("target_date" as const),
+          requiredMonthlyMinor: 500_000,
+          projectedCompletionDate: null
+        })),
+        accounts: store.accounts.filter((a) => !a.isArchived),
+        feasibility: null,
+        safetyBuffer: null,
+        summary: {
+          activeCount: active.length,
+          achievedCount: achieved.length,
+          totalTargetMinor,
+          totalSavedMinor,
+          totalRemainingMinor,
+          overallProgressPct:
+            totalTargetMinor > 0
+              ? Math.min(100, Math.round((totalSavedMinor / totalTargetMinor) * 1000) / 10)
+              : 0,
+          monthlyAllocationMinor: active.length * 500_000,
+          freeSurplusMinor: 2_000_000,
+          onTrackCount: active.length,
+          atRiskCount: 0
+        },
+        timeline: active.map((g) => ({
+          goalId: g.id,
+          name: g.name,
+          progressMinor: g.progressMinor,
+          targetMinor: g.targetMinor,
+          pct:
+            g.targetMinor > 0
+              ? Math.min(
+                  100,
+                  Math.round((Math.max(0, g.progressMinor) / g.targetMinor) * 1000) / 10
+                )
+              : 0,
+          requiredMonthlyMinor: 500_000,
+          allocatedMonthlyMinor: 500_000,
+          statusLabel: "On track"
+        }))
+      });
+    }),
+
     http.get("/v1/goals", ({ query, response }) => {
       const status = query.get("status") ?? "active";
       return response(200).json(

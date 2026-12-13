@@ -21,7 +21,8 @@ import {
   type Goal,
   type GoalContribution,
   type GoalFeasibilityReport,
-  type GoalPlan
+  type GoalPlan,
+  type GoalsOverview
 } from "@treasury-ops/shared";
 import type { Response } from "express";
 import { z } from "zod";
@@ -39,6 +40,15 @@ export class GoalController {
     private readonly goals: GoalService,
     private readonly mutations: GoalMutationService
   ) {}
+
+  @Get("overview")
+  getOverview(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<GoalsOverview> {
+    const parsed = GoalFeasibilityQuerySchema.parse(query);
+    return this.goals.getOverview(user.id, parsed.asOf);
+  }
 
   @Get("feasibility")
   getFeasibility(

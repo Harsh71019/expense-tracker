@@ -670,6 +670,16 @@ export type {
   UpdateGoal
 } from "./goal.js";
 export {
+  GoalOverviewTimelineItemSchema,
+  GoalsOverviewSchema,
+  GoalsOverviewSummarySchema
+} from "./goal-overview.js";
+export type {
+  GoalOverviewTimelineItem,
+  GoalsOverview,
+  GoalsOverviewSummary
+} from "./goal-overview.js";
+export {
   ALLOWED_IMPORT_FILE_EXTENSIONS,
   ALLOWED_IMPORT_MIME_TYPES,
   AccountImportMappingSchema,

@@ -223,6 +223,9 @@ vi.mock("@/features/goals/server/get-goals", () => ({
   getGoals: async () => [],
   getGoalPlan: async () => null
 }));
+vi.mock("@/features/goals/server/get-goals-overview", () => ({
+  getGoalsOverview: async () => null
+}));
 vi.mock("@/features/profile", () => ({
   ProfileSummary: ({ email, action }: { email: string; action?: ReactNode }) => (
     <section>

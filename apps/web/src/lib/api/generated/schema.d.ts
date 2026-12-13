@@ -5283,6 +5283,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/goals/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getGoalsOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/goals/feasibility": {
     parameters: {
       query?: never;
@@ -12955,6 +12971,202 @@ export interface components {
       /** Format: date-time */
       dismissedAt: string | null;
     };
+    GoalsOverview: {
+      /** Format: date-time */
+      asOf: string | null;
+      active: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        name: string;
+        targetMinor: number;
+        /** Format: date-time */
+        targetDate?: string | null;
+        /** @enum {string} */
+        fundingMode: "linked_account" | "tagged" | "manual_envelope";
+        /** Format: uuid */
+        linkedAccountId?: string;
+        tag?: string;
+        priority: number;
+        /** @enum {string} */
+        status: "active" | "achieved" | "abandoned";
+        startedMinor: number;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+        progressMinor: number;
+      }[];
+      achieved: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        name: string;
+        targetMinor: number;
+        /** Format: date-time */
+        targetDate?: string | null;
+        /** @enum {string} */
+        fundingMode: "linked_account" | "tagged" | "manual_envelope";
+        /** Format: uuid */
+        linkedAccountId?: string;
+        tag?: string;
+        priority: number;
+        /** @enum {string} */
+        status: "active" | "achieved" | "abandoned";
+        startedMinor: number;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+        progressMinor: number;
+      }[];
+      plans: {
+        /** Format: uuid */
+        goalId: string;
+        /** @enum {string} */
+        mode: "target_date" | "at_current_rate";
+        requiredMonthlyMinor: number | null;
+        /** Format: date-time */
+        projectedCompletionDate: string | null;
+      }[];
+      accounts: {
+        name: string;
+        /** @enum {string} */
+        type: "bank" | "credit_card" | "cash" | "wallet" | "investment";
+        openingBalanceMinor: number;
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** @enum {string} */
+        currency: "INR";
+        balanceMinor: number;
+        creditCardConfig?: {
+          statementDay: number;
+          dueDay: number;
+          /** Format: date-time */
+          nextStatementAt: string | null;
+        };
+        isArchived: boolean;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+      feasibility: {
+        /** Format: date-time */
+        asOf: string | null;
+        /** Format: uuid */
+        forecastSnapshotId: string | null;
+        /** @enum {string|null} */
+        forecastModel:
+          | "known_cashflow_only"
+          | "seasonal_naive"
+          | "trailing_median"
+          | "ses"
+          | "croston"
+          | "sba"
+          | "tsb"
+          | null;
+        /** Format: date-time */
+        forecastComputedAt: string | null;
+        isForecastStale: boolean;
+        isForecastSufficient: boolean;
+        safetyBufferVersion: number | null;
+        /** @enum {string} */
+        safetyBufferMode: "fixed_amount" | "essential_months" | "emergency_fund_goal";
+        safetyBufferTargetMinor: number;
+        liquidBalanceMinor: number;
+        liquidBufferGapMinor: number;
+        conservativeAvailableMonthlyMinor: number;
+        totalRequiredMonthlyMinor: number;
+        monthlySurplusMinor: number;
+        scenarios: {
+          /** @enum {string} */
+          scenarioType: "priority_order" | "target_date_order" | "proportional";
+          name: string;
+          description: string;
+          allocations: {
+            /** Format: uuid */
+            goalId: string;
+            goalName: string;
+            priority: number;
+            /** Format: date-time */
+            targetDate: string | null;
+            targetMinor: number;
+            progressMinor: number;
+            remainingMinor: number;
+            requiredMonthlyMinor: number | null;
+            allocatedMonthlyMinor: number;
+            monthlyFundingGapMinor: number;
+            monthlyFundingSurplusMinor: number;
+            /** @enum {string} */
+            status: "feasible" | "delayed" | "at_risk" | "overdue" | "achieved" | "indeterminate";
+            projectedRange: {
+              /** Format: date-time */
+              optimisticDate: string | null;
+              /** Format: date-time */
+              baselineDate: string | null;
+              /** Format: date-time */
+              pessimisticDate: string | null;
+            };
+            explainability: string;
+          }[];
+          totalAllocatedMonthlyMinor: number;
+          unallocatedSurplusMinor: number;
+        }[];
+        assumptions: {
+          [key: string]: unknown;
+        };
+      } | null;
+      safetyBuffer: {
+        preference: {
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          version: number;
+          /** @enum {string} */
+          mode: "fixed_amount" | "essential_months" | "emergency_fund_goal";
+          amountMinor: number | null;
+          months: number | null;
+          /** Format: uuid */
+          emergencyFundGoalId: string | null;
+          /** Format: date-time */
+          effectiveFrom: string | null;
+          /** Format: date-time */
+          createdAt: string | null;
+        } | null;
+        isFallback: boolean;
+        fallbackPolicy: string | null;
+        targetMinor: number;
+        liquidBalanceMinor: number;
+        bufferGapMinor: number;
+        bufferSurplusMinor: number;
+        monthlyEssentialOutflowMinor: number;
+      } | null;
+      summary: {
+        activeCount: number;
+        achievedCount: number;
+        totalTargetMinor: number;
+        totalSavedMinor: number;
+        totalRemainingMinor: number;
+        overallProgressPct: number;
+        monthlyAllocationMinor: number;
+        freeSurplusMinor: number;
+        onTrackCount: number;
+        atRiskCount: number;
+      };
+      timeline: {
+        /** Format: uuid */
+        goalId: string;
+        name: string;
+        progressMinor: number;
+        targetMinor: number;
+        pct: number;
+        requiredMonthlyMinor: number | null;
+        allocatedMonthlyMinor: number;
+        statusLabel: string;
+      }[];
+    };
     GoalFeasibilityReport: {
       /** Format: date-time */
       asOf: string | null;
@@ -17977,6 +18189,55 @@ export interface operations {
       };
     };
   };
+  getGoalsOverview: {
+    parameters: {
+      query?: {
+        asOf?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Consolidated goals overview: active/achieved goals, all plans, feasibility report, safety buffer, and timeline */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GoalsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   getBudgetsOverview: {
     parameters: {
       query?: {
@@ -19156,7 +19417,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T11:04:48.128Z
+           * @default 2026-12-13T11:07:52.660Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import {
   GoalFeasibilityReportSchema,
   GoalSchema,
+  GoalsOverviewSchema,
   type CreateGoal,
   type CreateGoalContribution,
   type Goal,
@@ -10,6 +11,7 @@ import {
   type GoalId,
   type GoalPlan,
   type GoalStatus,
+  type GoalsOverview,
   type ReorderGoals,
   type StoredGoal,
   type UpdateGoal
@@ -216,6 +218,115 @@ export class GoalService {
     });
 
     return GoalFeasibilityReportSchema.parse(report);
+  }
+
+  async getOverview(userId: string, asOf: Date = new Date()): Promise<GoalsOverview> {
+    const [active, achieved, forecast, safetyBufferPreference, userAccounts, bufferState] =
+      await Promise.all([
+        this.list(userId, "active"),
+        this.list(userId, "achieved"),
+        this.forecasting.getLatest(userId, 30),
+        this.safetyBuffer.getEffective(userId, asOf),
+        this.accounts.list(userId),
+        this.safetyBuffer.getState(userId, asOf).catch(() => null)
+      ]);
+
+    const liquidAccounts = userAccounts.filter(
+      (a) => !a.isArchived && a.type !== "credit_card" && a.type !== "investment"
+    );
+    const liquidBalanceMinor = liquidAccounts.reduce((sum, a) => sum + a.balanceMinor, 0);
+
+    const feasibility = GoalFeasibilityReportSchema.parse(
+      generateFeasibilityReport({
+        goals: active,
+        forecast,
+        safetyBufferPreference,
+        liquidBalanceMinor,
+        asOf
+      })
+    );
+
+    const plans = active.map((goal) => calculateGoalPlan(goal, asOf));
+    const planByGoalId = new Map(plans.map((p) => [p.goalId, p]));
+    const priorityScenario =
+      feasibility.scenarios.find((s) => s.scenarioType === "priority_order") ??
+      feasibility.scenarios[0];
+    const allocationByGoalId = new Map(
+      priorityScenario?.allocations.map((a) => [a.goalId, a]) ?? []
+    );
+
+    const totalTargetMinor = active.reduce((sum, g) => sum + g.targetMinor, 0);
+    const totalSavedMinor = active.reduce((sum, g) => sum + Math.max(0, g.progressMinor), 0);
+    const totalRemainingMinor = active.reduce(
+      (sum, g) => sum + Math.max(0, g.targetMinor - Math.max(0, g.progressMinor)),
+      0
+    );
+    const overallProgressPct =
+      totalTargetMinor > 0
+        ? Math.min(100, Math.round((totalSavedMinor / totalTargetMinor) * 1000) / 10)
+        : 0;
+
+    let onTrackCount = 0;
+    let atRiskCount = 0;
+    const timeline = active.map((goal) => {
+      const plan = planByGoalId.get(goal.id);
+      const allocation = allocationByGoalId.get(goal.id);
+      const pct =
+        goal.targetMinor > 0
+          ? Math.min(
+              100,
+              Math.round((Math.max(0, goal.progressMinor) / goal.targetMinor) * 1000) / 10
+            )
+          : 0;
+      const status = allocation?.status ?? "indeterminate";
+      if (status === "feasible" || status === "achieved" || status === "indeterminate") {
+        onTrackCount += 1;
+      } else {
+        atRiskCount += 1;
+      }
+      return {
+        goalId: goal.id,
+        name: goal.name,
+        progressMinor: goal.progressMinor,
+        targetMinor: goal.targetMinor,
+        pct,
+        requiredMonthlyMinor: plan?.requiredMonthlyMinor ?? null,
+        allocatedMonthlyMinor: allocation?.allocatedMonthlyMinor ?? 0,
+        statusLabel:
+          status === "feasible"
+            ? "On track"
+            : status === "achieved"
+              ? "Achieved"
+              : status === "delayed"
+                ? "Delayed"
+                : status === "at_risk" || status === "overdue"
+                  ? "At risk"
+                  : "Flexible"
+      };
+    });
+
+    return GoalsOverviewSchema.parse({
+      asOf,
+      active,
+      achieved,
+      plans,
+      accounts: userAccounts.filter((a) => !a.isArchived),
+      feasibility,
+      safetyBuffer: bufferState,
+      summary: {
+        activeCount: active.length,
+        achievedCount: achieved.length,
+        totalTargetMinor,
+        totalSavedMinor,
+        totalRemainingMinor,
+        overallProgressPct,
+        monthlyAllocationMinor: priorityScenario?.totalAllocatedMonthlyMinor ?? 0,
+        freeSurplusMinor: feasibility.monthlySurplusMinor,
+        onTrackCount,
+        atRiskCount
+      },
+      timeline
+    });
   }
 
   async getProgress(userId: string, goal: StoredGoal, tx?: DbTx): Promise<number> {

@@ -164,6 +164,7 @@ import {
   GoalIdSchema,
   GoalPlanSchema,
   GoalSchema,
+  GoalsOverviewSchema,
   ListGoalsQuerySchema,
   ListBillsQuerySchema,
   ListBillStatementRowsQuerySchema,
@@ -351,6 +352,7 @@ const BudgetsOverviewResponse = BudgetsOverviewResponseSchema.meta({
 const Goal = GoalSchema.meta({ id: "Goal" });
 const GoalContribution = GoalContributionSchema.meta({ id: "GoalContribution" });
 const GoalPlan = GoalPlanSchema.meta({ id: "GoalPlan" });
+const GoalsOverview = GoalsOverviewSchema.meta({ id: "GoalsOverview" });
 const Receivable = ReceivableSchema.meta({ id: "Receivable" });
 const ReceivablePage = ReceivablePageSchema.meta({ id: "ReceivablePage" });
 const ReceivableEventPage = ReceivableEventPageSchema.meta({ id: "ReceivableEventPage" });
@@ -2013,6 +2015,22 @@ registry.registerPath({
   },
   responses: {
     202: { description: "Import parse workflow accepted", ...json(ImportBatch) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/goals/overview",
+  operationId: "getGoalsOverview",
+  security: secured,
+  request: { query: GoalFeasibilityQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Consolidated goals overview: active/achieved goals, all plans, feasibility report, safety buffer, and timeline",
+      ...json(GoalsOverview)
+    },
     ...problemResponses
   }
 });

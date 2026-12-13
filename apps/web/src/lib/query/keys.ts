@@ -36,6 +36,7 @@ export const qk = {
   transfers: () => ["transfers"] as const,
   transfersOverview: (range: TransfersOverviewRange) => ["transfers", "overview", range] as const,
   goals: () => goalRoot,
+  goalsOverview: () => [...goalRoot, "overview"] as const,
   goalList: (status: GoalStatus) => [...goalRoot, "list", status] as const,
   goal: (goalId: string) => [...goalRoot, "detail", goalId] as const,
   goalPlan: (goalId: string) => [...goalRoot, "plan", goalId] as const,

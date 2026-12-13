@@ -4,5 +4,8 @@ export { GoalDetail } from "./components/goal-detail";
 export { GoalEditorDrawer } from "./components/goal-editor-drawer";
 export { GoalFeasibilityStudio } from "./components/goal-feasibility-studio";
 export { GoalManager } from "./components/goal-manager";
+export { GoalsKpiStrip } from "./components/goals-kpi-strip";
+export { GoalsTimelinePanel } from "./components/goals-timeline-panel";
 export { ManualGoalContributions } from "./components/manual-goal-contributions";
 export { SafetyBufferDrawer } from "./components/safety-buffer-drawer";
+export { useGoalsOverview } from "./hooks/use-goals-overview";

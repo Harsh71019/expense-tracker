@@ -82,12 +82,12 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
   - *New API ideas:* `GET /v1/budgets/overview?period=YYYY-MM` (total budgeted vs spent vs remaining, pace vs `daysElapsed/daysInMonth`, 6-month adherence trend, unbudgeted spend leakage).
   - *New UI ideas:* Dashboard-style month stepper pill + 4 KPI cards + Hero budget-pace gauge + Recharts budgeted-vs-actual grouped bar chart + interactive budget drawer.
 
-- [ ] **`/goals`** (`apps/web/src/app/(app)/goals/page.tsx`, `apps/web/src/features/goals/components/goal-manager.tsx`)
+- [x] **`/goals`** (`apps/web/src/app/(app)/goals/page.tsx`, `apps/web/src/features/goals/components/goal-manager.tsx`)
   - *Current state:* Legacy `PageHeader` + N+1 `getGoalPlan(goal.id)` fan-out inside `page.tsx`.
   - *New API ideas:* `GET /v1/goals/overview` (replaces N+1 `getGoalPlan` loop: returns active/achieved goals with plans, monthly savings allocation vs free surplus, projected completion timeline, safety buffer status).
   - *New UI ideas:* Compact bar + 4 KPI cards (Total Saved, Target Remaining, Monthly Allocation, On-Track Ratio) + Recharts feasibility timeline + goal bento cards with instant contribution drawer.
 
-- [ ] **`/goals/[goalId]`** (`apps/web/src/app/(app)/goals/[goalId]/page.tsx`, `apps/web/src/features/goals/components/goal-detail.tsx`)
+- [x] **`/goals/[goalId]`** (`apps/web/src/app/(app)/goals/[goalId]/page.tsx`, `apps/web/src/features/goals/components/goal-detail.tsx`)
   - *Current state:* Legacy detail layout.
   - *New UI ideas:* Progress hero + 4 KPI cards (Saved, Monthly Pace, Projected Date, Buffer Impact) + contribution trend chart + ledger/manual contribution bento.
 

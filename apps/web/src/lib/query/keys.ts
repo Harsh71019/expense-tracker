@@ -22,6 +22,7 @@ const billRoot = ["bills"] as const;
 const emiRoot = ["emis"] as const;
 const financialProfileRoot = ["financial-profile"] as const;
 const financialSafetyRoot = ["financial-safety"] as const;
+const retirementRoot = ["retirement"] as const;
 const receivableRoot = ["receivables"] as const;
 
 export const qk = {
@@ -173,5 +174,9 @@ export const qk = {
     [...dashboardRoot, "monthly-pace", period ?? "current"] as const,
   investmentPulse: (period?: string) =>
     [...dashboardRoot, "investment-pulse", period ?? "current"] as const,
-  lifetimeStats: () => [...dashboardRoot, "lifetime-stats"] as const
+  spendingQuotes: (period?: string) =>
+    [...dashboardRoot, "spending-quotes", period ?? "current"] as const,
+  lifetimeStats: () => [...dashboardRoot, "lifetime-stats"] as const,
+  retirementBaseline: () => [...retirementRoot, "baseline"] as const,
+  retirementSimulate: (params: unknown) => [...retirementRoot, "simulate", params] as const
 } as const;

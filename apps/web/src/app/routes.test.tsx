@@ -22,6 +22,7 @@ import InsightsPage from "./(app)/insights/page";
 import OnboardingPage from "./(app)/onboarding/page";
 import ReportsPage from "./(app)/reports/page";
 import RecurringPage from "./(app)/recurring/page";
+import RetirementPage from "./(app)/retirement/page";
 import SettingsPage from "./(app)/settings/page";
 import SpendingWarningsRoute from "./(app)/spending-warnings/page";
 import TransactionsPage from "./(app)/transactions/page";
@@ -132,6 +133,9 @@ vi.mock("@/features/dashboard/server/get-investment-pulse", () => ({
 vi.mock("@/features/dashboard/server/get-recent-activity", () => ({
   getRecentActivity: async () => mocks.recentActivity
 }));
+vi.mock("@/features/dashboard/server/get-spending-quotes", () => ({
+  getSpendingQuotes: async () => null
+}));
 vi.mock("@/features/dashboard/hooks/use-salary-pulse", () => ({
   useSalaryPulse: () => ({ data: undefined })
 }));
@@ -146,6 +150,9 @@ vi.mock("@/features/dashboard/hooks/use-investment-pulse", () => ({
 }));
 vi.mock("@/features/dashboard/hooks/use-recent-activity", () => ({
   useRecentActivity: () => ({ data: mocks.recentActivity })
+}));
+vi.mock("@/features/dashboard/hooks/use-spending-quotes", () => ({
+  useSpendingQuotes: () => ({ data: undefined })
 }));
 vi.mock("@/features/dashboard/hooks/use-stats", () => ({
   useStats: () => ({ data: mocks.stats })
@@ -167,6 +174,16 @@ vi.mock("@/features/dashboard/hooks/use-recurring-forecast", () => ({
 }));
 vi.mock("@/features/dashboard/hooks/use-investments", () => ({
   useInvestments: () => ({ data: mocks.investments })
+}));
+vi.mock("@/features/retirement/server/get-retirement-baseline", () => ({
+  getRetirementBaseline: async () => null
+}));
+vi.mock("@/features/retirement/server/simulate-retirement", () => ({
+  simulateRetirementServer: async () => null
+}));
+vi.mock("@/features/retirement/hooks/use-retirement-planner", () => ({
+  useRetirementBaseline: () => ({ data: undefined }),
+  useRetirementSimulation: () => ({ data: undefined })
 }));
 vi.mock("@/features/categories/server/get-categories", () => ({ getCategories: async () => [] }));
 vi.mock("@/features/categories/server/get-categories-overview", () => ({
@@ -597,6 +614,11 @@ describe("route shells", () => {
 
     render(await BudgetsRoute());
     expect(screen.getByRole("heading", { name: "Monthly budgets" })).toBeVisible();
+
+    render(await RetirementPage());
+    expect(
+      screen.getByRole("heading", { name: /Salary to retirement passive income/i })
+    ).toBeVisible();
   });
 
   it("renders the auth, login, and not-found shells", async () => {

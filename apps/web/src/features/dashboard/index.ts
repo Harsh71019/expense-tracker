@@ -10,5 +10,6 @@ export { getRecentActivity } from "./server/get-recent-activity";
 export { getRecurringForecast } from "./server/get-recurring-forecast";
 export { getSalaryPulse } from "./server/get-salary-pulse";
 export { getSpendMix } from "./server/get-spend-mix";
+export { getSpendingQuotes } from "./server/get-spending-quotes";
 export { getStats } from "./server/get-stats";
 export { getTopSpending } from "./server/get-top-spending";

@@ -20,6 +20,7 @@ import {
   UpdateEmiInstallmentSchema,
   UpdateEmiPlanSchema,
   type EmiInstallmentMutationResult,
+  type EmiOverview,
   type EmiPlan,
   type EmiPlanDetail,
   type EmiPlanPage,
@@ -68,7 +69,13 @@ export class EmiController {
     return result.result;
   }
 
-  // Registered before :emiId so fixed segment is not matched as a UUID param.
+  // Registered before :emiId so fixed segments are not matched as a UUID param.
+  @Get("overview")
+  @Header("Cache-Control", "no-store")
+  getOverview(@CurrentUser() user: AuthenticatedUser): Promise<EmiOverview> {
+    return this.emis.getOverview(user.id);
+  }
+
   @Get("summary")
   @Header("Cache-Control", "no-store")
   getSummary(@CurrentUser() user: AuthenticatedUser): Promise<EmiSummary> {

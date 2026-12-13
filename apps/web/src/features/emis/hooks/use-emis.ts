@@ -2,9 +2,11 @@
 
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import {
+  EmiOverviewSchema,
   EmiPlanDetailSchema,
   EmiPlanPageSchema,
   EmiSummarySchema,
+  type EmiOverview,
   type EmiPlanDetail,
   type EmiPlanPage,
   type EmiSummary,
@@ -43,6 +45,27 @@ export function useEmiPlans(
       }
     },
     ...(initialData === undefined ? {} : { initialData })
+  });
+}
+
+export function useEmiOverview(
+  initialData?: EmiOverview | null
+): UseQueryResult<EmiOverview, Error> {
+  return useQuery({
+    queryKey: qk.emiOverview(),
+    queryFn: async (): Promise<EmiOverview> => {
+      try {
+        const result = await apiClient.GET("/v1/emis/overview");
+        if (result.error !== undefined) throw toAppError(result.error, result.response.status);
+        const parsed = EmiOverviewSchema.safeParse(result.data);
+        if (!parsed.success) throw toAppError(undefined, result.response.status);
+        return parsed.data;
+      } catch (error: unknown) {
+        if (error instanceof Error) throw error;
+        throw toNetworkError(error);
+      }
+    },
+    ...(initialData === undefined || initialData === null ? {} : { initialData })
   });
 }
 

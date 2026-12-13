@@ -47,6 +47,35 @@ describe("EmiController", () => {
     expect(summaryMock).toHaveBeenCalledWith(USER.id);
   });
 
+  it("delegates getOverview with parsed user", async () => {
+    const overviewMock = vi.fn().mockResolvedValue({
+      summary: {
+        totalActivePlans: 0,
+        totalCompletedPlans: 0,
+        totalCancelledPlans: 0,
+        totalObservedInstallments: 0,
+        totalOriginalPrincipalMinor: 0,
+        totalBilledPrincipalMinor: 0,
+        totalBilledInterestMinor: 0,
+        totalRemainingPrincipalMinor: 0,
+        upcomingInstallmentsCount: 0,
+        nextExpectedTotalMinor: 0,
+        totalProjectedInterestMinor: 0,
+        principalPaidPct: 0,
+        avgInterestRateBps: null
+      },
+      byAccount: [],
+      monthlySchedule: [],
+      plans: []
+    });
+
+    // @ts-expect-error - focused controller unit test uses service doubles.
+    const controller = new EmiController({ getOverview: overviewMock }, {});
+
+    await controller.getOverview(USER);
+    expect(overviewMock).toHaveBeenCalledWith(USER.id);
+  });
+
   it("sets Location header on create and Idempotency-Replayed on replay", async () => {
     const createMock = vi
       .fn()

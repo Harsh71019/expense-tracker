@@ -9499,6 +9499,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/emis/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getEmiOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/emis/summary": {
     parameters: {
       query?: never;
@@ -14156,6 +14172,92 @@ export interface components {
       /** Format: date-time */
       updatedAt: string | null;
     };
+    EmiOverview: {
+      summary: {
+        totalActivePlans: number;
+        totalCompletedPlans: number;
+        totalCancelledPlans: number;
+        totalObservedInstallments: number;
+        totalOriginalPrincipalMinor: number;
+        totalBilledPrincipalMinor: number;
+        totalBilledInterestMinor: number;
+        totalRemainingPrincipalMinor: number;
+        upcomingInstallmentsCount: number;
+        nextExpectedTotalMinor: number;
+        totalProjectedInterestMinor: number;
+        principalPaidPct: number;
+        avgInterestRateBps: number | null;
+      };
+      byAccount: {
+        /** Format: uuid */
+        accountId: string;
+        accountName: string;
+        cardBalanceMinor: number;
+        activePlansCount: number;
+        completedPlansCount: number;
+        remainingPrincipalMinor: number;
+        nextExpectedInstallment: {
+          installmentNumber: number;
+          /** Format: date-time */
+          expectedDate: string | null;
+          expectedPrincipalMinor: number;
+          expectedInterestMinor: number | null;
+          expectedTotalMinor: number;
+        } | null;
+      }[];
+      monthlySchedule: {
+        month: string;
+        label: string;
+        principalMinor: number;
+        interestMinor: number;
+        totalMinor: number;
+        installmentsCount: number;
+      }[];
+      plans: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: uuid */
+        accountId: string;
+        accountName?: string;
+        name: string;
+        merchantName: string | null;
+        originalPrincipalMinor: number;
+        totalInstallments: number;
+        interestRateBps: number | null;
+        expectedMonthlyPrincipalMinor: number | null;
+        expectedMonthlyInterestMinor: number | null;
+        /** Format: date-time */
+        startDate: string | null;
+        /** Format: date-time */
+        firstInstallmentDate: string | null;
+        billingDay: number | null;
+        /** @enum {string} */
+        status: "active" | "completed" | "cancelled";
+        /** Format: uuid */
+        purchaseTransactionId: string | null;
+        /** Format: uuid */
+        conversionCreditTransactionId: string | null;
+        notes: string | null;
+        observedInstallmentsCount: number;
+        remainingInstallmentsCount: number;
+        billedPrincipalMinor: number;
+        billedInterestMinor: number;
+        remainingPrincipalMinor: number;
+        nextExpectedInstallment: {
+          installmentNumber: number;
+          /** Format: date-time */
+          expectedDate: string | null;
+          expectedPrincipalMinor: number;
+          expectedInterestMinor: number | null;
+          expectedTotalMinor: number;
+        } | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+    };
     EmiSummary: {
       totalActivePlans: number;
       totalCompletedPlans: number;
@@ -17807,7 +17909,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T08:25:56.795Z
+           * @default 2026-12-13T08:47:15.251Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;
@@ -18846,6 +18948,53 @@ export interface operations {
       };
       /** @description Idempotency key was already used for different request intent */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getEmiOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Complete EMI workspace overview with summary metrics, 12-month runoff schedule, per-card breakdown, and all plans */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
         headers: {
           [name: string]: unknown;
         };

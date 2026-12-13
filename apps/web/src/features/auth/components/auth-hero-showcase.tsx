@@ -19,7 +19,7 @@ type AuthHeroShowcaseProps = Readonly<{
 function resolveIsLight(preference: Theme | null): boolean {
   if (preference === "light") return true;
   if (preference === "dark") return false;
-  if (typeof window === "undefined") return false;
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
   return !window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
@@ -52,17 +52,20 @@ export function AuthHeroShowcase({
     const observer = new MutationObserver(syncTheme);
     observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    media.addEventListener("change", syncTheme);
+    const media =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+    media?.addEventListener("change", syncTheme);
     return () => {
       observer.disconnect();
-      media.removeEventListener("change", syncTheme);
+      media?.removeEventListener("change", syncTheme);
     };
   }, [initialTheme]);
 
   useEffect(() => {
     if (paused) return;
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduced) return;
     }

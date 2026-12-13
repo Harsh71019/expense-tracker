@@ -47,15 +47,8 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
 
 ### Priority A — Core Money & Credit Workspaces
 
-- [ ] **`/emis`** (`apps/web/src/app/(app)/emis/page.tsx`, `apps/web/src/features/emis/components/emi-manager.tsx`)
-  - *Current state:* Freshly merged from `origin/main` (`#228`, `a8af4f1`). Uses legacy `PageHeader` + plain `StatCard`s (never went through `ab1fc61`). Also **not yet registered** in `APP_HUBS` in `apps/web/src/components/app-shell/sections.ts`.
-  - *New API ideas:* `GET /v1/emis/overview` returning active/completed summary, monthly EMI burden vs credit card limits, principal vs interest lifetime split, per-card EMI concentration, and a 6–12 month payoff runoff schedule.
-  - *New UI ideas:* Compact top bar with `RubberSegment` status tabs (`Active`/`Completed`/`Cancelled`/`All`) + pill `+ Add EMI plan` button, 4-card `SpotlightCard` + `CountUp` KPI strip (Remaining Principal, Monthly Outflow, Interest Load %, Next Due), Recharts principal-vs-interest runoff chart, and card-grouped EMI bento cards.
-
-- [ ] **`/emis/[emiId]`** (`apps/web/src/app/(app)/emis/[emiId]/page.tsx`, `apps/web/src/features/emis/components/emi-plan-detail.tsx`)
-  - *Current state:* Legacy `PageHeader` + plain detail layout from `#228`.
-  - *New API ideas:* Leverage overview/schedule projections for remaining interest vs principal breakdown.
-  - *New UI ideas:* Hero payoff progress ring/bar + 4 KPI cards (Principal Paid, Remaining Principal, Interest Paid, Installments Left) + visual amortization timeline + installment recording sheet.
+- [x] **`/emis`** (`apps/web/src/app/(app)/emis/page.tsx`, `apps/web/src/features/emis/components/emi-workspace.tsx`) — *Revamped with `GET /v1/emis/overview`, `EmiKpiStrip`, `EmiLiabilityHero`, `EmiAnalyticsPanel`, `EmiWorkspace`, and `APP_HUBS` wiring.*
+- [x] **`/emis/[emiId]`** (`apps/web/src/app/(app)/emis/[emiId]/page.tsx`, `apps/web/src/features/emis/components/emi-plan-detail.tsx`) — *Revamped with `BlurText` header, 4-card KPI strip, `BorderGlow` upcoming banner, and Recharts amortization chart.*
 
 - [ ] **`/transactions`** (`apps/web/src/app/(app)/transactions/page.tsx`, `apps/web/src/features/transactions/components/txn-list.tsx`)
   - *Current state:* Legacy `PageHeader` + stacked filter panel + list.

@@ -69,6 +69,7 @@ import {
   DashboardSummarySchema,
   EmiInstallmentIdSchema,
   EmiInstallmentMutationResultSchema,
+  EmiOverviewSchema,
   EmiPlanDetailSchema,
   EmiPlanIdSchema,
   EmiPlanPageSchema,
@@ -3163,6 +3164,7 @@ const EmiPlanComponent = EmiPlanSchema.meta({ id: "EmiPlan" });
 const EmiPlanPageComponent = EmiPlanPageSchema.meta({ id: "EmiPlanPage" });
 const EmiPlanDetailComponent = EmiPlanDetailSchema.meta({ id: "EmiPlanDetail" });
 const EmiSummaryComponent = EmiSummarySchema.meta({ id: "EmiSummary" });
+const EmiOverviewComponent = EmiOverviewSchema.meta({ id: "EmiOverview" });
 const EmiInstallmentMutationResultComponent = EmiInstallmentMutationResultSchema.meta({
   id: "EmiInstallmentMutationResult"
 });
@@ -3197,6 +3199,21 @@ registry.registerPath({
     },
     404: { description: "Account or linked transaction not found", ...json(ProblemDetails) },
     ...idempotencyConflictResponse,
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/emis/overview",
+  operationId: "getEmiOverview",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Complete EMI workspace overview with summary metrics, 12-month runoff schedule, per-card breakdown, and all plans",
+      ...json(EmiOverviewComponent)
+    },
     ...problemResponses
   }
 });

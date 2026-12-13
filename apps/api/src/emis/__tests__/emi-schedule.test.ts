@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { computeEmiPlanMetrics } from "../emi-schedule.js";
+import { computeEmiPlanMetrics, projectRemainingEmiSchedule } from "../emi-schedule.js";
 
 describe("computeEmiPlanMetrics", () => {
   const basePlan = {
@@ -113,5 +113,35 @@ describe("computeEmiPlanMetrics", () => {
     expect(metrics.remainingInstallmentsCount).toBe(0);
     expect(metrics.remainingPrincipalMinor).toBe(0);
     expect(metrics.nextExpectedInstallment).toBeNull();
+  });
+
+  it("projects remaining installments forward month by month for active plans", () => {
+    const schedule = projectRemainingEmiSchedule(
+      {
+        ...basePlan,
+        originalPrincipalMinor: 300_000,
+        totalInstallments: 3,
+        interestRateBps: 1200
+      },
+      [
+        {
+          installmentNumber: 1,
+          billedAt: new Date("2026-02-05T00:00:00.000Z"),
+          principalMinor: 100_000,
+          interestMinor: 3_000
+        }
+      ]
+    );
+
+    expect(schedule).toHaveLength(2);
+    expect(schedule[0]?.installmentNumber).toBe(2);
+    expect(schedule[0]?.expectedDate.toISOString()).toBe("2026-03-05T00:00:00.000Z");
+    expect(schedule[0]?.principalMinor).toBe(100_000);
+    // 200_000 * 1200 / 120_000 = 2_000
+    expect(schedule[0]?.interestMinor).toBe(2_000);
+    expect(schedule[1]?.installmentNumber).toBe(3);
+    expect(schedule[1]?.expectedDate.toISOString()).toBe("2026-04-05T00:00:00.000Z");
+    expect(schedule[1]?.principalMinor).toBe(100_000);
+    expect(schedule[1]?.interestMinor).toBe(1_000);
   });
 });

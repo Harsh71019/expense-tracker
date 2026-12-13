@@ -46,6 +46,7 @@ export const APP_HUBS: readonly AppHub[] = [
       "/accounts",
       "/transfers",
       "/bills",
+      "/emis",
       "/recurring",
       "/debts-given",
       "/add"
@@ -55,6 +56,7 @@ export const APP_HUBS: readonly AppHub[] = [
       { label: "Accounts", href: "/accounts" },
       { label: "Transfers", href: "/transfers" },
       { label: "Bills", href: "/bills" },
+      { label: "EMI plans", href: "/emis" },
       { label: "Recurring", href: "/recurring" },
       { label: "Debts given", href: "/debts-given" }
     ]

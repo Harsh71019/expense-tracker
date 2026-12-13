@@ -48,6 +48,7 @@ export const qk = {
   billStatementRows: (billId: string, filters: object) =>
     [...billRoot, "detail", billId, "statement-rows", filters] as const,
   emis: () => emiRoot,
+  emiOverview: () => [...emiRoot, "overview"] as const,
   emiSummary: () => [...emiRoot, "summary"] as const,
   emiList: (filters: Partial<ListEmiPlansQuery>) => [...emiRoot, "list", filters] as const,
   emiDetail: (emiId: string) => [...emiRoot, "detail", emiId] as const,

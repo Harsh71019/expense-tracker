@@ -23,7 +23,7 @@ import {
   type TransactionType,
   type UpdateTransaction
 } from "@treasury-ops/shared";
-import { and, asc, desc, eq, gte, inArray, isNull, lt, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { DATABASE_CONNECTION } from "../common/db/db.module.js";
@@ -1215,6 +1215,43 @@ export class TransactionRepository {
         and(eq(transactions.userId, userId), eq(transactions.transferGroupId, transferGroupId))
       );
     return rows.map(toTransaction);
+  }
+
+  async findPostedTransferLegsInRange(
+    userId: string,
+    from: Date,
+    toExclusive: Date
+  ): Promise<Transaction[]> {
+    const rows = await this.db
+      .select()
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          isNotNull(transactions.transferGroupId),
+          eq(transactions.status, "posted"),
+          gte(transactions.occurredAt, from),
+          lt(transactions.occurredAt, toExclusive)
+        )
+      )
+      .orderBy(desc(transactions.occurredAt), desc(transactions.id));
+    return rows.map(toTransaction);
+  }
+
+  async countLifetimeTransfers(userId: string): Promise<number> {
+    const [row] = await this.db
+      .select({
+        count: sql<string>`count(distinct ${transactions.transferGroupId})::bigint`
+      })
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          isNotNull(transactions.transferGroupId),
+          eq(transactions.status, "posted")
+        )
+      );
+    return parseSafeIntegerMinor(row?.count ?? 0);
   }
 
   async markReversed(

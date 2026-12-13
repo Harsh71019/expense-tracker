@@ -108,6 +108,8 @@ import {
   CreateTransferSchema,
   TransferSchema,
   TransferReversalSchema,
+  TransfersOverviewQuerySchema,
+  TransfersOverviewSchema,
   TransferGroupIdSchema,
   CreateAssetSchema,
   AssetSchema,
@@ -292,6 +294,7 @@ const BatchCategorizeTransactionsResult = BatchCategorizeTransactionsResultSchem
 const ProblemDetails = ProblemDetailsSchema.meta({ id: "ProblemDetails" });
 const Transfer = TransferSchema.meta({ id: "Transfer" });
 const TransferReversal = TransferReversalSchema.meta({ id: "TransferReversal" });
+const TransfersOverview = TransfersOverviewSchema.meta({ id: "TransfersOverview" });
 const Asset = AssetSchema.meta({ id: "Asset" });
 const MarketRates = MarketRatesSchema.meta({ id: "MarketRates" });
 const Valuation = ValuationSchema.meta({ id: "Valuation" });
@@ -1034,6 +1037,22 @@ registry.registerPath({
     },
     404: { description: "Funding not found", ...json(ProblemDetails) },
     ...idempotencyConflictResponse,
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/transfers/overview",
+  operationId: "getTransfersOverview",
+  security: secured,
+  request: { query: TransfersOverviewQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Transfers overview with moved volume, category split, account corridors, and time-series flow",
+      ...json(TransfersOverview)
+    },
     ...problemResponses
   }
 });

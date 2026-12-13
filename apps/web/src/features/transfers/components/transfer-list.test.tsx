@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { TransfersOverviewSchema } from "@treasury-ops/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TransferList } from "./transfer-list";
@@ -51,6 +52,13 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock("@/features/accounts", () => ({ useAccounts: () => ({ data: [] }) }));
+
+vi.mock("../hooks/use-transfers-overview", () => ({
+  useTransfersOverview: (_range: unknown, initialOverview: unknown) => ({
+    data: initialOverview ?? undefined,
+    isError: false
+  })
+}));
 
 vi.mock("@/features/transactions/hooks/use-txn-list", () => ({
   useTxnList: () => ({
@@ -144,5 +152,65 @@ describe("TransferList", () => {
     mocks.items = [mocks.plainTxn];
     render(<TransferList initialPage={emptyPage} />);
     expect(screen.getByRole("heading", { name: "No transfers yet" })).toBeVisible();
+  });
+
+  it("renders KPI strip, range switcher, and corridor breakdown when overview is provided", async () => {
+    const user = userEvent.setup();
+    mocks.items = [mocks.transferLegA1, mocks.transferLegA2];
+    const overview = TransfersOverviewSchema.parse({
+      range: "30d",
+      from: new Date("2026-11-14T00:00:00.000Z"),
+      to: new Date("2026-12-13T23:59:59.000Z"),
+      bucket: "day",
+      summary: {
+        totalMovedMinor: 500_000,
+        transferCount: 1,
+        avgTransferMinor: 500_000,
+        largestTransferMinor: 500_000,
+        cardRepaymentsMinor: 0,
+        cardRepaymentsCount: 0,
+        investmentsMinor: 500_000,
+        investmentsCount: 1,
+        savingsSweepsMinor: 0,
+        savingsSweepsCount: 0,
+        uniqueCorridorsCount: 1,
+        lifetimeTransferCount: 1
+      },
+      corridors: [
+        {
+          fromAccountId: "3fa85f64-5717-4562-b3fc-2c963f66be01",
+          fromAccountName: "HDFC Bank",
+          toAccountId: "3fa85f64-5717-4562-b3fc-2c963f66be02",
+          toAccountName: "Zerodha Coin",
+          category: "investment",
+          movedMinor: 500_000,
+          transferCount: 1,
+          sharePct: 100
+        }
+      ],
+      flowSeries: [
+        {
+          period: "2026-12-10",
+          label: "10 Dec",
+          cardRepaymentsMinor: 0,
+          investmentsMinor: 500_000,
+          savingsSweepsMinor: 0,
+          totalMinor: 500_000,
+          transferCount: 1
+        }
+      ]
+    });
+
+    render(<TransferList initialPage={emptyPage} initialOverview={overview} />);
+
+    expect(screen.getByText("Moved (30D)")).toBeVisible();
+    expect(screen.getByText("Card Repayments")).toBeVisible();
+    expect(screen.getByText("Investments")).toBeVisible();
+    expect(screen.getByText("Savings & Cash")).toBeVisible();
+    expect(screen.getByText("Top account-to-account corridors")).toBeVisible();
+    expect(screen.getByText("HDFC Bank → Zerodha Coin")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Flow Timeline" }));
+    expect(screen.getByText("Card repayments, investments & savings sweeps")).toBeVisible();
   });
 });

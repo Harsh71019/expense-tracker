@@ -243,6 +243,64 @@ export const TransferReversalSchema = z.object({
   legs: z.tuple([TransactionSchema, TransactionSchema])
 });
 
+export const TransfersOverviewRangeSchema = TransactionOverviewRangeSchema;
+
+export const TransfersOverviewQuerySchema = z.object({
+  range: TransfersOverviewRangeSchema.default("30d")
+});
+
+export const TransferCategoryBucketSchema = z.enum([
+  "card_repayment",
+  "investment",
+  "savings_sweep"
+]);
+
+export const TransferOverviewSummarySchema = z.object({
+  totalMovedMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  transferCount: z.number().int().min(0),
+  avgTransferMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  largestTransferMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  cardRepaymentsMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  cardRepaymentsCount: z.number().int().min(0),
+  investmentsMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  investmentsCount: z.number().int().min(0),
+  savingsSweepsMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  savingsSweepsCount: z.number().int().min(0),
+  uniqueCorridorsCount: z.number().int().min(0),
+  lifetimeTransferCount: z.number().int().min(0)
+});
+
+export const TransferCorridorSchema = z.object({
+  fromAccountId: AccountIdSchema,
+  fromAccountName: z.string().min(1),
+  toAccountId: AccountIdSchema,
+  toAccountName: z.string().min(1),
+  category: TransferCategoryBucketSchema,
+  movedMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  transferCount: z.number().int().min(0),
+  sharePct: z.number().min(0).max(100)
+});
+
+export const TransferFlowPointSchema = z.object({
+  period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/),
+  label: z.string().min(1),
+  cardRepaymentsMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  investmentsMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  savingsSweepsMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  totalMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  transferCount: z.number().int().min(0)
+});
+
+export const TransfersOverviewSchema = z.object({
+  range: TransfersOverviewRangeSchema,
+  from: z.coerce.date(),
+  to: z.coerce.date(),
+  bucket: z.enum(["day", "month"]),
+  summary: TransferOverviewSummarySchema,
+  corridors: z.array(TransferCorridorSchema),
+  flowSeries: z.array(TransferFlowPointSchema)
+});
+
 export type CreateTransaction = z.infer<typeof CreateTransactionSchema>;
 export type UpdateTransaction = z.infer<typeof UpdateTransactionSchema>;
 export type BatchCategorizeTransactions = z.infer<typeof BatchCategorizeTransactionsSchema>;
@@ -271,3 +329,10 @@ export type Transfer = z.infer<typeof TransferSchema>;
 export type TransferReversal = z.infer<typeof TransferReversalSchema>;
 export type TransferGroupId = z.infer<typeof TransferGroupIdSchema>;
 export type TransactionSource = z.infer<typeof TransactionSourceSchema>;
+export type TransfersOverviewRange = z.infer<typeof TransfersOverviewRangeSchema>;
+export type TransfersOverviewQuery = z.infer<typeof TransfersOverviewQuerySchema>;
+export type TransferCategoryBucket = z.infer<typeof TransferCategoryBucketSchema>;
+export type TransferOverviewSummary = z.infer<typeof TransferOverviewSummarySchema>;
+export type TransferCorridor = z.infer<typeof TransferCorridorSchema>;
+export type TransferFlowPoint = z.infer<typeof TransferFlowPointSchema>;
+export type TransfersOverview = z.infer<typeof TransfersOverviewSchema>;

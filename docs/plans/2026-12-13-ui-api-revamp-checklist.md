@@ -58,10 +58,7 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
 
 - [x] **`/recurring`** (`apps/web/src/app/(app)/recurring/page.tsx`, `apps/web/src/features/recurring/components/recurring-manager.tsx`) — *Revamped with `GET /v1/recurring/overview` (consolidating all 6 server fetches into one call), `RubberSegment` workspace tabs (`Rules`/`Detected`/`Reconcile`/`Upcoming`), 4 KPI cards (`RecurringOverviewKpiStrip`), Recharts cadence/category `DonutChart`, and 30-day upcoming strip.*
 
-- [ ] **`/transfers`** (`apps/web/src/app/(app)/transfers/page.tsx`, `apps/web/src/features/transfers/components/transfer-list.tsx`)
-  - *Current state:* Legacy `PageHeader` + flat list.
-  - *New API ideas:* `GET /v1/transfers/overview` (`30d`/`90d`/`1y` total moved, top account→account corridors, card repayments vs investments vs savings sweeps).
-  - *New UI ideas:* Compact bar + 4 KPI cards + Recharts corridor/flow breakdown + `AnimatedList` paired transfer cards + quick transfer sheet.
+- [x] **`/transfers`** (`apps/web/src/app/(app)/transfers/page.tsx`, `apps/web/src/features/transfers/components/transfer-list.tsx`) — *Revamped with `GET /v1/transfers/overview` (`30d`/`90d`/`1y`), `TransfersKpiStrip`, `TransfersAnalyticsPanel` (corridors & flow timeline), `RubberSegment` range switcher, and `AnimatedList` paired transfer cards.*
 
 - [ ] **`/debts-given`** (`apps/web/src/app/(app)/debts-given/page.tsx`, `apps/web/src/features/receivables/components/receivable-manager.tsx`)
   - *Current state:* Legacy `PageHeader` + basic summary cards.

@@ -928,9 +928,16 @@ export {
   TransactionSourceSchema,
   TransactionStatusSchema,
   TransactionTypeSchema,
+  TransferCategoryBucketSchema,
+  TransferCorridorSchema,
+  TransferFlowPointSchema,
   TransferGroupIdSchema,
+  TransferOverviewSummarySchema,
   TransferReversalSchema,
   TransferSchema,
+  TransfersOverviewQuerySchema,
+  TransfersOverviewRangeSchema,
+  TransfersOverviewSchema,
   UpdateTransactionSchema
 } from "./transaction.js";
 export type {
@@ -957,8 +964,15 @@ export type {
   TransactionSource,
   TransactionType,
   Transfer,
+  TransferCategoryBucket,
+  TransferCorridor,
+  TransferFlowPoint,
   TransferGroupId,
+  TransferOverviewSummary,
   TransferReversal,
+  TransfersOverview,
+  TransfersOverviewQuery,
+  TransfersOverviewRange,
   UpdateTransaction
 } from "./transaction.js";
 export {

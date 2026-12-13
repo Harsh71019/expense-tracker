@@ -2154,6 +2154,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/transfers/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getTransfersOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/transfers": {
     parameters: {
       query?: never;
@@ -10627,6 +10643,52 @@ export interface components {
         createdAt: string | null;
       };
     };
+    TransfersOverview: {
+      /** @enum {string} */
+      range: "30d" | "90d" | "1y";
+      /** Format: date-time */
+      from: string | null;
+      /** Format: date-time */
+      to: string | null;
+      /** @enum {string} */
+      bucket: "day" | "month";
+      summary: {
+        totalMovedMinor: number;
+        transferCount: number;
+        avgTransferMinor: number;
+        largestTransferMinor: number;
+        cardRepaymentsMinor: number;
+        cardRepaymentsCount: number;
+        investmentsMinor: number;
+        investmentsCount: number;
+        savingsSweepsMinor: number;
+        savingsSweepsCount: number;
+        uniqueCorridorsCount: number;
+        lifetimeTransferCount: number;
+      };
+      corridors: {
+        /** Format: uuid */
+        fromAccountId: string;
+        fromAccountName: string;
+        /** Format: uuid */
+        toAccountId: string;
+        toAccountName: string;
+        /** @enum {string} */
+        category: "card_repayment" | "investment" | "savings_sweep";
+        movedMinor: number;
+        transferCount: number;
+        sharePct: number;
+      }[];
+      flowSeries: {
+        period: string;
+        label: string;
+        cardRepaymentsMinor: number;
+        investmentsMinor: number;
+        savingsSweepsMinor: number;
+        totalMinor: number;
+        transferCount: number;
+      }[];
+    };
     Transfer: {
       /** Format: uuid */
       transferGroupId: string;
@@ -16284,6 +16346,55 @@ export interface operations {
       };
     };
   };
+  getTransfersOverview: {
+    parameters: {
+      query?: {
+        range?: "30d" | "90d" | "1y";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Transfers overview with moved volume, category split, account corridors, and time-series flow */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransfersOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   createTransfer: {
     parameters: {
       query?: never;
@@ -18605,7 +18716,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T10:32:50.243Z
+           * @default 2026-12-13T10:37:30.488Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

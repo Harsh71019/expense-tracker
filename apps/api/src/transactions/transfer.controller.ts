@@ -1,9 +1,11 @@
-import { Body, Controller, Headers, HttpCode, Param, Post, Res } from "@nestjs/common";
+import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query, Res } from "@nestjs/common";
 import {
   CreateTransferSchema,
   TransferGroupIdSchema,
+  TransfersOverviewQuerySchema,
   type Transfer,
-  type TransferReversal
+  type TransferReversal,
+  type TransfersOverview
 } from "@treasury-ops/shared";
 import type { Response } from "express";
 import { z } from "zod";
@@ -17,6 +19,15 @@ const IdempotencyKeySchema = z.string().uuid();
 @Controller("v1/transfers")
 export class TransferController {
   constructor(private readonly transfers: TransferService) {}
+
+  @Get("overview")
+  overview(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<TransfersOverview> {
+    const { range } = TransfersOverviewQuerySchema.parse(query);
+    return this.transfers.getOverview(user.id, range);
+  }
 
   @Post()
   async create(

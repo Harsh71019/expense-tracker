@@ -2,13 +2,19 @@ import { Injectable } from "@nestjs/common";
 import {
   AccountSchema,
   BillPaymentResultSchema,
+  BillsOverviewSchema,
   computeNextCreditCardStatementAt,
   CreditCardPaymentResultSchema,
+  MonthSchema,
+  sumMinorAmounts,
   type Account,
   type AccountId,
+  type BillCardOverviewItem,
   type BillDetail,
+  type BillMonthlyTrendPoint,
   type BillPage,
   type BillPaymentResult,
+  type BillsOverview,
   type CreateCreditCardPayment,
   type CreditCardBill,
   type CreditCardBillId,
@@ -35,6 +41,12 @@ import {
   IdempotencyPostgresService,
   type IdempotentResult
 } from "../common/idempotency/idempotency-postgres.service.js";
+import {
+  addMonthsInIST,
+  istCalendarDateStartUtc,
+  istMonthBounds,
+  toISTMonth
+} from "../common/time/ist.js";
 import type { DbTx } from "../common/db/db-txn.js";
 import { TransactionRepository } from "../transactions/transaction.repository.js";
 import { TransferService } from "../transactions/transfer.service.js";
@@ -89,6 +101,167 @@ export class BillsService {
 
   list(userId: string, query: ListBillsQuery): Promise<BillPage> {
     return this.bills.findMany(userId, query);
+  }
+
+  async getOverview(userId: string): Promise<BillsOverview> {
+    const now = new Date();
+    const currentMonth = MonthSchema.parse(toISTMonth(now));
+    const { start: monthStart, end: monthEnd } = istMonthBounds(currentMonth);
+    const todayStart = istCalendarDateStartUtc(now);
+
+    const [allBills, allAccounts, paidThisMonth] = await Promise.all([
+      this.bills.listAll(userId),
+      this.accounts.listAll(userId),
+      this.bills.paidInPeriod(userId, monthStart, monthEnd)
+    ]);
+
+    const accountById = new Map(allAccounts.map((account) => [account.id, account]));
+    const activeCards = allAccounts.filter(
+      (account) => account.type === "credit_card" && !account.isArchived
+    );
+
+    const billsByCard = new Map<string, CreditCardBill[]>();
+    for (const bill of allBills) {
+      const list = billsByCard.get(bill.accountId) ?? [];
+      list.push(bill);
+      billsByCard.set(bill.accountId, list);
+    }
+
+    const unpaidBills = allBills.filter(
+      (bill) => bill.paymentStatus !== "paid" && bill.remainingMinor > 0
+    );
+    const overdueBills = unpaidBills.filter(
+      (bill) => bill.dueDate.getTime() < todayStart.getTime()
+    );
+    const totalDueMinor = sumMinorAmounts(unpaidBills.map((bill) => bill.remainingMinor));
+    const totalBilledMinor = sumMinorAmounts(allBills.map((bill) => bill.amountDueMinor));
+    const overdueMinor = sumMinorAmounts(overdueBills.map((bill) => bill.remainingMinor));
+
+    const reconciledCount = allBills.filter(
+      (bill) => bill.reconciliationStatus === "reconciled"
+    ).length;
+    const unreconciledCount = allBills.length - reconciledCount;
+    const reconciliationRatePct =
+      allBills.length > 0 ? Math.round((reconciledCount / allBills.length) * 100) : 0;
+
+    const totalCardDebtMinor = sumMinorAmounts(
+      activeCards.map((card) => Math.max(0, -card.balanceMinor))
+    );
+
+    const cards: BillCardOverviewItem[] = activeCards
+      .map((card) => {
+        const cardBills = billsByCard.get(card.id) ?? [];
+        const cardUnpaid = cardBills.filter(
+          (bill) => bill.paymentStatus !== "paid" && bill.remainingMinor > 0
+        );
+        const unpaidBillsMinor = sumMinorAmounts(cardUnpaid.map((bill) => bill.remainingMinor));
+        const debtMinor = Math.max(0, -card.balanceMinor);
+        const unbilledMinor = Math.max(0, debtMinor - unpaidBillsMinor);
+        const cardUnreconciled = cardBills.filter(
+          (bill) => bill.reconciliationStatus === "awaiting_statement"
+        ).length;
+        const latestBill = cardBills[0] ?? null;
+        return {
+          accountId: card.id,
+          accountName: card.name,
+          cardBalanceMinor: card.balanceMinor,
+          debtMinor,
+          unpaidBillsMinor,
+          unbilledMinor,
+          shareOfDuePct:
+            totalDueMinor > 0 ? Math.round((unpaidBillsMinor / totalDueMinor) * 1000) / 10 : 0,
+          shareOfDebtPct:
+            totalCardDebtMinor > 0 ? Math.round((debtMinor / totalCardDebtMinor) * 1000) / 10 : 0,
+          billsCount: cardBills.length,
+          unpaidBillsCount: cardUnpaid.length,
+          unreconciledCount: cardUnreconciled,
+          statementDay: card.creditCardConfig?.statementDay ?? null,
+          dueDay: card.creditCardConfig?.dueDay ?? null,
+          nextStatementAt: card.creditCardConfig?.nextStatementAt ?? null,
+          latestBill
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.unpaidBillsMinor - a.unpaidBillsMinor ||
+          b.debtMinor - a.debtMinor ||
+          a.accountName.localeCompare(b.accountName)
+      );
+
+    const upcomingStatementBalanceMinor = sumMinorAmounts(cards.map((card) => card.unbilledMinor));
+
+    const nextDueBill = [...unpaidBills].sort(
+      (a, b) => a.dueDate.getTime() - b.dueDate.getTime()
+    )[0];
+
+    const monthLabelFormatter = new Intl.DateTimeFormat("en-IN", {
+      month: "short",
+      timeZone: "Asia/Kolkata"
+    });
+    const trendBuckets = new Map<string, { label: string; bills: CreditCardBill[] }>();
+    for (let offset = -5; offset <= 0; offset += 1) {
+      const target = offset === 0 ? now : addMonthsInIST(now, offset);
+      const monthKey = toISTMonth(target);
+      if (!trendBuckets.has(monthKey)) {
+        trendBuckets.set(monthKey, {
+          label: monthLabelFormatter.format(target),
+          bills: []
+        });
+      }
+    }
+    for (const bill of allBills) {
+      const monthKey = toISTMonth(bill.dueDate);
+      const bucket = trendBuckets.get(monthKey);
+      if (bucket !== undefined) {
+        bucket.bills.push(bill);
+      }
+    }
+
+    const monthlyTrend: BillMonthlyTrendPoint[] = [...trendBuckets.entries()].map(
+      ([month, bucket]) => {
+        const billedMinor = sumMinorAmounts(bucket.bills.map((bill) => bill.amountDueMinor));
+        const paidMinor = sumMinorAmounts(bucket.bills.map((bill) => bill.paidMinor));
+        const remainingMinor = sumMinorAmounts(bucket.bills.map((bill) => bill.remainingMinor));
+        const monthReconciled = bucket.bills.filter(
+          (bill) => bill.reconciliationStatus === "reconciled"
+        ).length;
+        return {
+          month,
+          label: bucket.label,
+          billedMinor,
+          paidMinor,
+          remainingMinor,
+          billsCount: bucket.bills.length,
+          reconciledCount: monthReconciled,
+          reconciliationRatePct:
+            bucket.bills.length > 0 ? Math.round((monthReconciled / bucket.bills.length) * 100) : 0
+        };
+      }
+    );
+
+    return BillsOverviewSchema.parse({
+      summary: {
+        totalDueMinor,
+        totalBilledMinor,
+        paidThisMonthMinor: paidThisMonth.totalMinor,
+        paidThisMonthCount: paidThisMonth.count,
+        upcomingStatementBalanceMinor,
+        totalCardDebtMinor,
+        activeCardCount: activeCards.length,
+        totalBillsCount: allBills.length,
+        unpaidBillsCount: unpaidBills.length,
+        reconciledCount,
+        unreconciledCount,
+        reconciliationRatePct,
+        overdueCount: overdueBills.length,
+        overdueMinor,
+        nextDueDate: nextDueBill?.dueDate ?? null,
+        nextDueAccountName:
+          nextDueBill === undefined ? null : (accountById.get(nextDueBill.accountId)?.name ?? null)
+      },
+      cards,
+      monthlyTrend
+    });
   }
 
   async get(userId: string, billId: CreditCardBillId): Promise<BillDetail> {

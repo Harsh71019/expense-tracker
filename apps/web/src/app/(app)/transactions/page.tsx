@@ -7,16 +7,16 @@ import {
   type TransactionSearchParams
 } from "@/features/transactions";
 import { getTxnPage } from "@/features/transactions/server/get-txn-page";
-import { getTransactionInsights } from "@/features/transactions/server/get-transaction-insights";
+import { getTransactionOverview } from "@/features/transactions/server/get-transaction-overview";
 import { getPendingTransactions } from "@/features/pending-transactions/server/get-pending-transactions";
 
 export default async function TransactionsPage({
   searchParams
 }: Readonly<{ searchParams: Promise<TransactionSearchParams> }>): Promise<ReactNode> {
   const filters = parseTransactionFilters(await searchParams);
-  const [firstPage, insights, pendingTransactions] = await Promise.all([
+  const [firstPage, overview, pendingTransactions] = await Promise.all([
     getTxnPage(filters),
-    getTransactionInsights(),
+    getTransactionOverview("30d"),
     getPendingTransactions()
   ]);
   return (
@@ -24,7 +24,7 @@ export default async function TransactionsPage({
       <TxnList
         filters={filters}
         initialPage={firstPage}
-        initialInsights={insights}
+        initialOverview={overview}
         initialPendingTransactions={pendingTransactions}
       />
     </PageShell>

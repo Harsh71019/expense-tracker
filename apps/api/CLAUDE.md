@@ -11,7 +11,7 @@ This is the `apps/api` package of the TreasuryOps monorepo — read the root `/C
 Run from this directory, or via `pnpm --filter @treasury-ops/api <script>` from the repo root.
 
 ```bash
-pnpm dev                      # tsc --watch + node --watch, needs ../../packages/shared built first
+pnpm dev                      # tsx scripts/dev.ts — tsc --watch, restarts the API once per clean compile; needs ../../packages/shared built first
 pnpm build                    # tsc -p tsconfig.json
 pnpm lint                     # eslint against shared root config, --max-warnings=0
 pnpm typecheck                 # tsc --noEmit -p tsconfig.test.json (includes test/ in the check)

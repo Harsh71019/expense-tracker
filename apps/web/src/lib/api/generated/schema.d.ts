@@ -434,6 +434,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/imports/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getImportsOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/imports": {
     parameters: {
       query?: never;
@@ -1213,6 +1229,22 @@ export interface paths {
     };
     trace?: never;
   };
+  "/v1/categories/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getCategoriesOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/categories": {
     parameters: {
       query?: never;
@@ -1796,6 +1828,22 @@ export interface paths {
     };
     trace?: never;
   };
+  "/v1/category-rules/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getCategoryRulesOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/category-rules": {
     parameters: {
       query?: never;
@@ -2058,6 +2106,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/transactions/quick-presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getTransactionQuickPresets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/transactions/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getTransactionsOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/transactions/{transactionId}": {
     parameters: {
       query?: never;
@@ -2132,6 +2212,22 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations["reverseAssetFunding"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/transfers/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getTransfersOverview"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2315,6 +2411,22 @@ export interface paths {
         };
       };
     };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/assets/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getAssetsOverview"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2861,6 +2973,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/receivables/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getReceivablesOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/receivables/{receivableId}": {
     parameters: {
       query?: never;
@@ -2919,6 +3047,22 @@ export interface paths {
     get?: never;
     put?: never;
     post: operations["createReceivableCorrection"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/reports/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getReportsOverview"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2990,6 +3134,22 @@ export interface paths {
         };
       };
     };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/export/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getExportPreview"];
     put?: never;
     post?: never;
     delete?: never;
@@ -4510,6 +4670,68 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/recurring/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Consolidated recurring workspace overview with rules, stats, detected streams, reconciliations, cadence/category mix, and upcoming 30-day schedule */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RecurringOverview"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/recurring/{ruleId}": {
     parameters: {
       query?: never;
@@ -5005,6 +5227,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/spending-warnings/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getSpendingWarningsOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/spending-warnings": {
     parameters: {
       query?: never;
@@ -5151,6 +5389,22 @@ export interface paths {
         };
       };
     };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/goals/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getGoalsOverview"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -5924,6 +6178,22 @@ export interface paths {
         };
       };
     };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/budgets/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getBudgetsOverview"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -6747,6 +7017,22 @@ export interface paths {
         };
       };
     };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/insights/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getInsightsOverview"];
     put?: never;
     post?: never;
     delete?: never;
@@ -7637,6 +7923,68 @@ export interface paths {
           };
           content: {
             "application/json": components["schemas"]["BillPage"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/bills/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Credit-card bills overview with cycle dues, card utilization, 6-month trend, and reconciliation rate */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["BillsOverview"];
           };
         };
         /** @description Unauthenticated */
@@ -9499,6 +9847,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/emis/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getEmiOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/emis/summary": {
     parameters: {
       query?: never;
@@ -9820,6 +10184,79 @@ export interface components {
         }[];
       }[];
     };
+    ImportsOverview: {
+      summary: {
+        totalBatches: number;
+        committedBatches: number;
+        revertedBatches: number;
+        failedBatches: number;
+        totalRowsImported: number;
+        totalRowsSkipped: number;
+      };
+      batches: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: uuid */
+        accountId: string;
+        filename: string;
+        fileHash: string;
+        mapping: {
+          date: string;
+          description: string;
+          /** @enum {string} */
+          dateFormat: "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY-MM-DD";
+          /** @enum {string} */
+          amountConvention: "single_signed" | "debit_credit_cols";
+          amount?: string;
+          debit?: string;
+          credit?: string;
+          reference?: string;
+          balance?: string;
+        };
+        reconciliation?: {
+          periodFrom: string;
+          periodThrough: string;
+          referenceColumn?: string;
+          balanceColumn: string;
+          statementOpeningBalanceMinor?: number;
+          statementClosingBalanceMinor?: number;
+          balanceChainValid?: boolean;
+          balanceProblemRows?: number[];
+        };
+        /** @enum {string} */
+        status:
+          | "pending"
+          | "pending_parse"
+          | "parsing"
+          | "staged"
+          | "commit_queued"
+          | "committing"
+          | "committed"
+          | "revert_queued"
+          | "reverting"
+          | "reverted"
+          | "failed";
+        /** @enum {string} */
+        failureCode?: "invalid_csv" | "parse_retries_exhausted";
+        /** Format: date-time */
+        failedAt?: string | null;
+        stats: {
+          total: number;
+          staged: number;
+          duplicates: number;
+          committed: number;
+        };
+        /** Format: date-time */
+        committedAt?: string | null;
+        /** Format: date-time */
+        revertedAt?: string | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+    };
     ImportBatch: {
       /** Format: uuid */
       id: string;
@@ -10094,6 +10531,136 @@ export interface components {
       isDuplicate: boolean;
       include: boolean;
     };
+    CategoriesOverview: {
+      period: string;
+      summary: {
+        activeCount: number;
+        archivedCount: number;
+        expenseCount: number;
+        incomeCount: number;
+        uncategorizedTxnCount: number;
+        uncategorizedSpentMinor: number;
+        ruleCoveredCount: number;
+        budgetedCount: number;
+      };
+      categories: {
+        name: string;
+        /** @enum {string} */
+        kind: "expense" | "income";
+        /** Format: uuid */
+        parentId?: string;
+        icon?: string;
+        color?: string;
+        /** @enum {string} */
+        group?: "essential" | "lifestyle";
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        isArchived: boolean;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+      rollup: {
+        userId: string;
+        month: string;
+        byCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        byAccount: {
+          /** Format: uuid */
+          accountId: string;
+          netMinor: number;
+        }[];
+        totalExpenseMinor: number;
+        totalIncomeMinor: number;
+        totalCashOutflowMinor: number;
+        totalConsumptionMinor: number;
+        totalAssetFundingMinor: number;
+        consumptionByCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        formulaVersion: number;
+        /** Format: date-time */
+        computedAt: string | null;
+      } | null;
+      budgets: {
+        budget: {
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** Format: uuid */
+          categoryId: string;
+          limitMinor: number;
+          isArchived: boolean;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+        };
+        category: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+          icon: string | null;
+          color: string | null;
+          isArchived: boolean;
+        };
+        spentMinor: number;
+        remainingMinor: number;
+        utilizationBps: number;
+        pace: {
+          /** @enum {string} */
+          method: "historical_curve" | "linear_calendar" | "abstain";
+          /** @enum {number} */
+          version: 1;
+          /** Format: date-time */
+          asOf: string | null;
+          /** Format: date-time */
+          inputWatermark: string | null;
+          historyMonths: number;
+          isSufficient: boolean;
+          evidence: (
+            "eligible_history" | "insufficient_history" | "ineffective_budget" | "resource_limit"
+          )[];
+          confidenceBps: number;
+          expectedSpentMinor: number | null;
+          paceDeltaMinor: number | null;
+          paceRatioBps: number | null;
+          projectedMonthEndMinor: number | null;
+          projectedRangeLowMinor: number | null;
+          projectedRangeHighMinor: number | null;
+          projectedUtilizationBps: number | null;
+        };
+        /** @enum {string} */
+        state: "under" | "approaching" | "reached";
+        isEffective: boolean;
+      }[];
+      ruleHitCounts: {
+        /** Format: uuid */
+        categoryId: string;
+        ruleCount: number;
+      }[];
+      topSpendingCategories: {
+        /** Format: uuid */
+        categoryId: string;
+        name: string;
+        color: string | null;
+        spentMinor: number;
+        limitMinor: number | null;
+        utilizationBps: number | null;
+        txnCount: number;
+      }[];
+    };
     Category: {
       name: string;
       /** @enum {string} */
@@ -10112,6 +10679,37 @@ export interface components {
       createdAt: string | null;
       /** Format: date-time */
       updatedAt: string | null;
+    };
+    CategoryRulesOverview: {
+      totalRules: number;
+      activeCategoryCount: number;
+      coveredCategoryCount: number;
+      coveragePercent: number;
+      recentExpenseCount: number;
+      autoMatchedCount: number;
+      autoMatchRatePct: number;
+      ruleHitCounts: {
+        /** Format: uuid */
+        ruleId: string;
+        hitCount: number;
+      }[];
+      topUnmatchedMerchants: {
+        description: string;
+        count: number;
+        totalMinor: number;
+      }[];
+      rules: {
+        pattern: string;
+        /** Format: uuid */
+        categoryId: string;
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
     };
     CategoryRule: {
       pattern: string;
@@ -10237,6 +10835,67 @@ export interface components {
         transactionCount: number;
       } | null;
       lifetimeTransactionCount: number;
+    };
+    QuickPresetsResponse: {
+      presets: {
+        id: string;
+        /** @enum {string} */
+        type: "expense" | "income";
+        description: string;
+        amountMinor: number;
+        /** Format: uuid */
+        accountId: string;
+        accountName: string;
+        /** Format: uuid */
+        categoryId: string | null;
+        categoryName: string | null;
+        frequencyCount: number;
+      }[];
+    };
+    TransactionOverview: {
+      /** @enum {string} */
+      range: "30d" | "90d" | "1y";
+      /** Format: date-time */
+      from: string | null;
+      /** Format: date-time */
+      to: string | null;
+      /** @enum {string} */
+      bucket: "day" | "month";
+      summary: {
+        transactionCount: number;
+        inflowMinor: number;
+        outflowMinor: number;
+        netMinor: number;
+        uncategorizedCount: number;
+        expenseCount: number;
+        avgExpenseMinor: number;
+        lifetimeTransactionCount: number;
+      };
+      cashflowSeries: {
+        period: string;
+        label: string;
+        inflowMinor: number;
+        outflowMinor: number;
+        transactionCount: number;
+      }[];
+      topCategories: {
+        /** Format: uuid */
+        categoryId?: string;
+        name: string;
+        color?: string;
+        icon?: string;
+        amountMinor: number;
+        transactionCount: number;
+        sharePct: number;
+      }[];
+      highestExpense: {
+        /** Format: uuid */
+        id: string;
+        description: string;
+        amountMinor: number;
+        /** Format: date-time */
+        occurredAt: string | null;
+      } | null;
     };
     Transaction: {
       /** Format: uuid */
@@ -10425,6 +11084,52 @@ export interface components {
         /** Format: date-time */
         createdAt: string | null;
       };
+    };
+    TransfersOverview: {
+      /** @enum {string} */
+      range: "30d" | "90d" | "1y";
+      /** Format: date-time */
+      from: string | null;
+      /** Format: date-time */
+      to: string | null;
+      /** @enum {string} */
+      bucket: "day" | "month";
+      summary: {
+        totalMovedMinor: number;
+        transferCount: number;
+        avgTransferMinor: number;
+        largestTransferMinor: number;
+        cardRepaymentsMinor: number;
+        cardRepaymentsCount: number;
+        investmentsMinor: number;
+        investmentsCount: number;
+        savingsSweepsMinor: number;
+        savingsSweepsCount: number;
+        uniqueCorridorsCount: number;
+        lifetimeTransferCount: number;
+      };
+      corridors: {
+        /** Format: uuid */
+        fromAccountId: string;
+        fromAccountName: string;
+        /** Format: uuid */
+        toAccountId: string;
+        toAccountName: string;
+        /** @enum {string} */
+        category: "card_repayment" | "investment" | "savings_sweep";
+        movedMinor: number;
+        transferCount: number;
+        sharePct: number;
+      }[];
+      flowSeries: {
+        period: string;
+        label: string;
+        cardRepaymentsMinor: number;
+        investmentsMinor: number;
+        savingsSweepsMinor: number;
+        totalMinor: number;
+        transferCount: number;
+      }[];
     };
     Transfer: {
       /** Format: uuid */
@@ -10663,6 +11368,116 @@ export interface components {
       createdAt: string | null;
       /** Format: date-time */
       updatedAt: string | null;
+    };
+    AssetsOverview: {
+      /** @enum {string} */
+      range: "30d" | "90d" | "1y" | "all";
+      /** Format: date-time */
+      asOf: string | null;
+      netWorth: {
+        /** Format: date-time */
+        asOf: string | null;
+        netWorthMinor: number;
+        accounts: {
+          /** Format: uuid */
+          accountId: string;
+          name: string;
+          balanceMinor: number;
+        }[];
+        assets: {
+          /** Format: uuid */
+          assetId: string;
+          name: string;
+          /** @enum {string} */
+          kind:
+            | "loan_receivable"
+            | "loan_liability"
+            | "fixed_deposit"
+            | "gold"
+            | "silver"
+            | "investment";
+          valueMinor: number;
+          /** Format: date-time */
+          valuedAt: string | null;
+        }[];
+        /** @default [] */
+        receivables: {
+          /** Format: uuid */
+          receivableId: string;
+          counterpartyName: string;
+          outstandingMinor: number;
+          /** Format: date-time */
+          asOf: string | null;
+        }[];
+      };
+      summary: {
+        netWorthMinor: number;
+        accountsMinor: number;
+        receivablesMinor: number;
+        grossAssetsMinor: number;
+        liabilitiesMinor: number;
+        netAssetsMinor: number;
+        investedCostMinor: number;
+        unrealizedGainMinor: number;
+        unrealizedGainPct: number | null;
+        activeCount: number;
+        staleCount: number;
+      };
+      byKind: {
+        /** @enum {string} */
+        kind:
+          "loan_receivable" | "loan_liability" | "fixed_deposit" | "gold" | "silver" | "investment";
+        count: number;
+        investedCostMinor: number;
+        currentValueMinor: number;
+        unrealizedGainMinor: number;
+        unrealizedGainPct: number | null;
+        staleCount: number;
+      }[];
+      history: {
+        date: string;
+        label: string;
+        assetsMinor: number;
+        investedCostMinor: number;
+        netWorthMinor: number;
+      }[];
+      assets: {
+        asset: {
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** @enum {string} */
+          kind:
+            | "loan_receivable"
+            | "loan_liability"
+            | "fixed_deposit"
+            | "gold"
+            | "silver"
+            | "investment";
+          name: string;
+          /** Format: date-time */
+          openedAt: string | null;
+          /** Format: date-time */
+          maturityAt?: string | null;
+          annualRateBps?: number;
+          quantityMilliUnits?: number;
+          isClosed: boolean;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+        };
+        currentValueMinor: number;
+        investedCostMinor: number;
+        unrealizedGainMinor: number;
+        unrealizedGainPct: number | null;
+        /** Format: date-time */
+        valuedAt: string | null;
+        /** @enum {string|null} */
+        latestSource: "manual" | "maturity_projection" | "market_quote" | null;
+        isStale: boolean;
+        sparklineMinor: number[];
+      }[];
     };
     MarketRates: {
       /** Format: date-time */
@@ -11062,6 +11877,40 @@ export interface components {
       activeCount: number;
       dueCount: number;
     };
+    ReceivablesOverview: {
+      summary: {
+        totalOutstandingMinor: number;
+        totalConfirmedRepaidMinor: number;
+        totalOriginalPrincipalMinor: number;
+        recoveryRatePct: number;
+        activeCount: number;
+        settledCount: number;
+        cancelledCount: number;
+        overdueCount: number;
+        overdueMinor: number;
+        repaidLast30dMinor: number;
+        repaidLast30dCount: number;
+        counterpartyCount: number;
+      };
+      agingBuckets: {
+        /** @enum {string} */
+        bucket: "lt_30d" | "d30_90" | "gt_90d";
+        label: string;
+        count: number;
+        outstandingMinor: number;
+        sharePct: number;
+      }[];
+      byCounterparty: {
+        counterpartyName: string;
+        activeCount: number;
+        settledCount: number;
+        outstandingMinor: number;
+        confirmedRepaidMinor: number;
+        recoveryRatePct: number;
+        overdueCount: number;
+        shareOfOutstandingPct: number;
+      }[];
+    };
     Receivable: {
       /** Format: uuid */
       id: string;
@@ -11112,6 +11961,130 @@ export interface components {
         limit: number;
       };
     };
+    ReportsOverview: {
+      month: string;
+      prevMonth: string;
+      report: {
+        userId: string;
+        month: string;
+        byCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        byAccount: {
+          /** Format: uuid */
+          accountId: string;
+          netMinor: number;
+        }[];
+        totalExpenseMinor: number;
+        totalIncomeMinor: number;
+        totalCashOutflowMinor: number;
+        totalConsumptionMinor: number;
+        totalAssetFundingMinor: number;
+        consumptionByCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        formulaVersion: number;
+        /** Format: date-time */
+        computedAt: string | null;
+        consumptionTree: {
+          /** Format: uuid */
+          categoryId?: string;
+          /** Format: uuid */
+          parentCategoryId?: string;
+          depth: number;
+          name: string;
+          icon?: string;
+          color?: string;
+          isArchived: boolean;
+          directSpentMinor: number;
+          directIncomeMinor: number;
+          directTxnCount: number;
+          totalSpentMinor: number;
+          totalIncomeMinor: number;
+          totalTxnCount: number;
+        }[];
+      } | null;
+      prevReport: {
+        userId: string;
+        month: string;
+        byCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        byAccount: {
+          /** Format: uuid */
+          accountId: string;
+          netMinor: number;
+        }[];
+        totalExpenseMinor: number;
+        totalIncomeMinor: number;
+        totalCashOutflowMinor: number;
+        totalConsumptionMinor: number;
+        totalAssetFundingMinor: number;
+        consumptionByCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        formulaVersion: number;
+        /** Format: date-time */
+        computedAt: string | null;
+        consumptionTree: {
+          /** Format: uuid */
+          categoryId?: string;
+          /** Format: uuid */
+          parentCategoryId?: string;
+          depth: number;
+          name: string;
+          icon?: string;
+          color?: string;
+          isArchived: boolean;
+          directSpentMinor: number;
+          directIncomeMinor: number;
+          directTxnCount: number;
+          totalSpentMinor: number;
+          totalIncomeMinor: number;
+          totalTxnCount: number;
+        }[];
+      } | null;
+      deltas: {
+        incomeDeltaMinor: number;
+        consumptionDeltaMinor: number;
+        assetFundingDeltaMinor: number;
+        savingsDeltaMinor: number;
+        savingsRateBps: number | null;
+        prevSavingsRateBps: number | null;
+        rollingAvgConsumptionMinor: number;
+        rollingAvgIncomeMinor: number;
+      };
+      trend: {
+        month: string;
+        label: string;
+        incomeMinor: number;
+        consumptionMinor: number;
+        assetFundingMinor: number;
+        savingsMinor: number;
+      }[];
+      categoryVariance: {
+        name: string;
+        currentMinor: number;
+        previousMinor: number;
+        deltaMinor: number;
+      }[];
+    };
     MonthlyReport: {
       userId: string;
       month: string;
@@ -11159,6 +12132,15 @@ export interface components {
         totalIncomeMinor: number;
         totalTxnCount: number;
       }[];
+    };
+    ExportPreview: {
+      rowCount: number;
+      /** Format: date-time */
+      earliestOccurredAt: string | null;
+      /** Format: date-time */
+      latestOccurredAt: string | null;
+      totalInflowMinor: number;
+      totalOutflowMinor: number;
     };
     UserProfile: {
       userId: string;
@@ -11814,6 +12796,395 @@ export interface components {
         }[];
       };
     };
+    RecurringOverview: {
+      summary: {
+        monthlyCommitmentMinor: number;
+        annualizedCostMinor: number;
+        annualizedIncomeMinor: number;
+        dueNext7dCount: number;
+        dueNext7dExpenseMinor: number;
+        dueNext7dIncomeMinor: number;
+        detectedStreamsCount: number;
+        pendingReconciliationsCount: number;
+      };
+      stats: {
+        /** @enum {number} */
+        forecastDays: 30;
+        totalRules: number;
+        activeRules: number;
+        pausedRules: number;
+        upcomingTransactionCount: number;
+        upcomingExpenseMinor: number;
+        upcomingIncomeMinor: number;
+        upcomingNetMinor: number;
+        topSpendingCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          name: string;
+          color?: string;
+          icon?: string;
+          amountMinor: number;
+          transactionCount: number;
+        } | null;
+        twelveMonthForecast: {
+          /** @enum {number} */
+          forecastMonths: 12;
+          transactionCount: number;
+          expenseMinor: number;
+          incomeMinor: number;
+          netMinor: number;
+          monthlyExpenseAverageMinor: number;
+          ruleProjections: {
+            /** Format: uuid */
+            recurringRuleId: string;
+            description: string;
+            /** @enum {string} */
+            type: "expense" | "income";
+            amountMinor: number;
+            occurrenceCount: number;
+            projectedMinor: number;
+          }[];
+        };
+      };
+      rules: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        template: {
+          /** Format: uuid */
+          accountId: string;
+          /** Format: uuid */
+          assetId?: string;
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          type: "expense" | "income";
+          amountMinor: number;
+          description: string;
+          /** @default [] */
+          tags: string[];
+        };
+        rrule: string;
+        /** Format: date-time */
+        startAt: string | null;
+        /** Format: date-time */
+        nextRunAt: string | null;
+        /** Format: date-time */
+        lastRunAt?: string | null;
+        isPaused: boolean;
+        /** @default true */
+        autoPost: boolean;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+      reconciliations: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: uuid */
+        incomingTransactionId: string;
+        /** Format: uuid */
+        recurringRuleId?: string;
+        /** Format: uuid */
+        recurringTransactionId?: string;
+        candidateRecurringTransactionIds: string[];
+        /** @enum {string} */
+        status: "auto_matched" | "ambiguous" | "amount_mismatch";
+        /** @enum {string} */
+        resolution?: "confirmed_duplicate" | "confirmed_distinct";
+        /** Format: date-time */
+        resolvedAt?: string | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+        incomingTransaction: {
+          /** Format: uuid */
+          accountId: string;
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          type: "expense" | "income";
+          amountMinor: number;
+          /** Format: date-time */
+          occurredAt: string | null;
+          description: string;
+          /** @default [] */
+          tags: string[];
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** @enum {string} */
+          currency: "INR";
+          /** @enum {string} */
+          source: "manual" | "csv_import" | "recurring" | "api";
+          /** @enum {string} */
+          status: "posted" | "reversed" | "reversal";
+          /** Format: uuid */
+          idempotencyKey?: string;
+          /** Format: uuid */
+          reversalOf?: string;
+          /** Format: uuid */
+          reversedBy?: string;
+          /** Format: uuid */
+          transferGroupId?: string;
+          /** Format: uuid */
+          billId?: string;
+          /** Format: uuid */
+          recurringRuleId?: string;
+          /** @enum {string} */
+          paymentRail: "upi" | "neft" | "rtgs" | "imps" | "nach" | "card" | "unknown";
+          counterpartyHandle: string | null;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+          assetFunding?: {
+            /** Format: uuid */
+            fundingId: string;
+            /** Format: uuid */
+            assetId: string;
+            assetName: string;
+            /** @enum {string} */
+            assetKind: "investment" | "fixed_deposit";
+            amountMinor: number;
+          };
+        };
+        candidateTransactions: {
+          /** Format: uuid */
+          accountId: string;
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          type: "expense" | "income";
+          amountMinor: number;
+          /** Format: date-time */
+          occurredAt: string | null;
+          description: string;
+          /** @default [] */
+          tags: string[];
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** @enum {string} */
+          currency: "INR";
+          /** @enum {string} */
+          source: "manual" | "csv_import" | "recurring" | "api";
+          /** @enum {string} */
+          status: "posted" | "reversed" | "reversal";
+          /** Format: uuid */
+          idempotencyKey?: string;
+          /** Format: uuid */
+          reversalOf?: string;
+          /** Format: uuid */
+          reversedBy?: string;
+          /** Format: uuid */
+          transferGroupId?: string;
+          /** Format: uuid */
+          billId?: string;
+          /** Format: uuid */
+          recurringRuleId?: string;
+          /** @enum {string} */
+          paymentRail: "upi" | "neft" | "rtgs" | "imps" | "nach" | "card" | "unknown";
+          counterpartyHandle: string | null;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+          assetFunding?: {
+            /** Format: uuid */
+            fundingId: string;
+            /** Format: uuid */
+            assetId: string;
+            assetName: string;
+            /** @enum {string} */
+            assetKind: "investment" | "fixed_deposit";
+            amountMinor: number;
+          };
+        }[];
+      }[];
+      detectedStreams: {
+        items: {
+          stream: {
+            /** Format: uuid */
+            id: string;
+            userId: string;
+            logicalKey: string;
+            fingerprint: string;
+            detectorVersion: number;
+            /** @enum {string} */
+            transactionType: "expense" | "income";
+            counterpartyKey: string | null;
+            /** @enum {string} */
+            cadence: "weekly" | "biweekly" | "semimonthly" | "monthly" | "quarterly" | "annual";
+            /** @enum {string} */
+            state: "candidate" | "mature" | "stale";
+            /** @enum {string} */
+            amountBehavior: "fixed" | "variable" | "unknown";
+            confidenceBps: number;
+            sufficiency:
+              | {
+                  /** @enum {string} */
+                  status: "sufficient";
+                  observationCount: number;
+                  minimumRequired: number;
+                }
+              | {
+                  /** @enum {string} */
+                  status: "insufficient";
+                  /** @enum {string} */
+                  reason:
+                    | "insufficient_history"
+                    | "ambiguous"
+                    | "resource_limit"
+                    | "timeout"
+                    | "unsupported_series";
+                  observationCount: number;
+                  minimumRequired: number;
+                };
+            evidence: {
+              cadenceScore: {
+                coverageBps: number;
+                dateStabilityBps: number;
+                amountStabilityBps: number;
+                textStabilityBps: number;
+                missPenaltyBps: number;
+                cadenceMarginBps: number;
+                expectedSlotCount: number;
+                matchedSlotCount: number;
+                recentMissCount: number;
+              };
+              confidenceBps: number;
+              medianAmountMinor: number;
+              madAmountMinor: number;
+              intervalMedianDays: number;
+              intervalMadDays: number;
+              memberCount: number;
+              observationSpanDays: number;
+              normalizerVersion: number;
+              scoringPolicyVersion: number;
+            };
+            medianAmountMinor: number;
+            madAmountMinor: number;
+            nextExpectedDate: string | null;
+            inputWatermark: {
+              /** Format: date-time */
+              asOf: string | null;
+              /** Format: date-time */
+              latestOccurredAt: string | null;
+              /** Format: date-time */
+              latestUpdatedAt: string | null;
+              /** Format: uuid */
+              lastTransactionId: string | null;
+              rowCount: number;
+              digest: string;
+            };
+            /** Format: uuid */
+            supersedesStreamId: string | null;
+            /** Format: date-time */
+            computedAt: string | null;
+          };
+          review: {
+            /** Format: uuid */
+            streamId: string;
+            detectorVersion: number;
+            /** @enum {string} */
+            decision: "accepted" | "rejected";
+            /** Format: uuid */
+            recurringRuleId: string | null;
+            /** Format: date-time */
+            decidedAt: string | null;
+          } | null;
+          /** @enum {string|null} */
+          latestRunStatus: "running" | "completed" | "degraded" | "abstained" | "failed" | null;
+        }[];
+        /** Format: uuid */
+        nextCursor: string | null;
+      };
+      accounts: {
+        name: string;
+        /** @enum {string} */
+        type: "bank" | "credit_card" | "cash" | "wallet" | "investment";
+        openingBalanceMinor: number;
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** @enum {string} */
+        currency: "INR";
+        balanceMinor: number;
+        creditCardConfig?: {
+          statementDay: number;
+          dueDay: number;
+          /** Format: date-time */
+          nextStatementAt: string | null;
+        };
+        isArchived: boolean;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+      categories: {
+        name: string;
+        /** @enum {string} */
+        kind: "expense" | "income";
+        /** Format: uuid */
+        parentId?: string;
+        icon?: string;
+        color?: string;
+        /** @enum {string} */
+        group?: "essential" | "lifestyle";
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        isArchived: boolean;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+      upcoming: {
+        /** Format: uuid */
+        recurringRuleId: string;
+        description: string;
+        /** @enum {string} */
+        type: "expense" | "income";
+        amountMinor: number;
+        /** Format: date-time */
+        dueAt: string | null;
+        daysUntil: number;
+        /** Format: uuid */
+        accountId: string;
+        accountName: string | null;
+        /** Format: uuid */
+        categoryId?: string;
+        categoryName: string | null;
+        categoryColor?: string;
+        autoPost: boolean;
+      }[];
+      cadenceMix: {
+        /** @enum {string} */
+        cadence: "daily" | "weekly" | "monthly" | "yearly" | "custom";
+        label: string;
+        rulesCount: number;
+        annualExpenseMinor: number;
+        monthlyEquivalentMinor: number;
+        sharePct: number;
+      }[];
+      categoryMix: {
+        /** Format: uuid */
+        categoryId?: string;
+        name: string;
+        color?: string;
+        icon?: string;
+        rulesCount: number;
+        annualExpenseMinor: number;
+        monthlyEquivalentMinor: number;
+        sharePct: number;
+      }[];
+    };
     RecurringOccurrence: {
       /** Format: uuid */
       id: string;
@@ -12003,6 +13374,125 @@ export interface components {
       /** Format: date-time */
       updatedAt: string | null;
     };
+    SpendingWarningsOverview: {
+      summary: {
+        activeCount: number;
+        highSeverityCount: number;
+        attentionSeverityCount: number;
+        dismissedCount: number;
+        estimatedMonthlySavingsMinor: number;
+        topAffectedCategoryName: string | null;
+        /** Format: date-time */
+        lastAnalyzedAt: string | null;
+        /** @enum {string} */
+        status: "learning" | "ready" | "stale" | "unavailable";
+      };
+      byKind: {
+        overall_spend_spike: number;
+        category_spend_spike: number;
+        unusually_large_expense: number;
+      };
+      categorySpikes: {
+        categoryName: string;
+        currentMinor: number;
+        baselineMedianMinor: number;
+        deltaMinor: number;
+        ratioBasisPoints: number;
+      }[];
+      analysis: {
+        /** @enum {string} */
+        status: "learning" | "ready" | "stale" | "unavailable";
+        /** Format: date-time */
+        computedAt?: string | null;
+        /** Format: date-time */
+        sourceThrough?: string | null;
+        /** Format: date-time */
+        historyStart?: string | null;
+        eligibleKinds: (
+          "overall_spend_spike" | "category_spend_spike" | "unusually_large_expense"
+        )[];
+        baselineExpenseCount: number;
+      };
+      items: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        fingerprint: string;
+        /** @enum {string} */
+        kind: "overall_spend_spike" | "category_spend_spike" | "unusually_large_expense";
+        /** @enum {string} */
+        severity: "attention" | "high";
+        /** @enum {string} */
+        status: "active" | "dismissed" | "resolved";
+        /** Format: uuid */
+        categoryId?: string;
+        /** Format: uuid */
+        transactionId?: string;
+        /** Format: date-time */
+        windowStart: string | null;
+        /** Format: date-time */
+        windowEnd: string | null;
+        evidence:
+          | {
+              /** @enum {string} */
+              kind: "overall_spend_spike";
+              currentMinor: number;
+              baselineMedianMinor: number;
+              deltaMinor: number;
+              ratioBasisPoints: number;
+              /** Format: date-time */
+              windowStart: string | null;
+              /** Format: date-time */
+              windowEnd: string | null;
+              baselineWindowCount: number;
+              baselineExpenseCount: number;
+            }
+          | {
+              /** @enum {string} */
+              kind: "category_spend_spike";
+              /** Format: uuid */
+              categoryId?: string;
+              categoryName?: string;
+              currentMinor: number;
+              baselineMedianMinor: number;
+              deltaMinor: number;
+              ratioBasisPoints: number;
+              /** Format: date-time */
+              windowStart: string | null;
+              /** Format: date-time */
+              windowEnd: string | null;
+              baselineWindowCount: number;
+              baselineExpenseCount: number;
+              currentExpenseCount: number;
+            }
+          | {
+              /** @enum {string} */
+              kind: "unusually_large_expense";
+              /** Format: uuid */
+              transactionId: string;
+              /** Format: uuid */
+              categoryId?: string;
+              categoryName?: string;
+              amountMinor: number;
+              thresholdMinor: number;
+              baselineMedianMinor: number;
+              baselineQ1Minor: number;
+              baselineQ3Minor: number;
+              baselineExpenseCount: number;
+              /** Format: date-time */
+              occurredAt: string | null;
+            };
+        detectorVersion: number;
+        /** Format: date-time */
+        firstDetectedAt: string | null;
+        /** Format: date-time */
+        lastDetectedAt: string | null;
+        /** Format: date-time */
+        dismissedAt?: string | null;
+        /** Format: date-time */
+        resolvedAt?: string | null;
+      }[];
+    };
     SpendingWarningPage: {
       items: {
         /** Format: uuid */
@@ -12110,6 +13600,202 @@ export interface components {
       status: "dismissed";
       /** Format: date-time */
       dismissedAt: string | null;
+    };
+    GoalsOverview: {
+      /** Format: date-time */
+      asOf: string | null;
+      active: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        name: string;
+        targetMinor: number;
+        /** Format: date-time */
+        targetDate?: string | null;
+        /** @enum {string} */
+        fundingMode: "linked_account" | "tagged" | "manual_envelope";
+        /** Format: uuid */
+        linkedAccountId?: string;
+        tag?: string;
+        priority: number;
+        /** @enum {string} */
+        status: "active" | "achieved" | "abandoned";
+        startedMinor: number;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+        progressMinor: number;
+      }[];
+      achieved: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        name: string;
+        targetMinor: number;
+        /** Format: date-time */
+        targetDate?: string | null;
+        /** @enum {string} */
+        fundingMode: "linked_account" | "tagged" | "manual_envelope";
+        /** Format: uuid */
+        linkedAccountId?: string;
+        tag?: string;
+        priority: number;
+        /** @enum {string} */
+        status: "active" | "achieved" | "abandoned";
+        startedMinor: number;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+        progressMinor: number;
+      }[];
+      plans: {
+        /** Format: uuid */
+        goalId: string;
+        /** @enum {string} */
+        mode: "target_date" | "at_current_rate";
+        requiredMonthlyMinor: number | null;
+        /** Format: date-time */
+        projectedCompletionDate: string | null;
+      }[];
+      accounts: {
+        name: string;
+        /** @enum {string} */
+        type: "bank" | "credit_card" | "cash" | "wallet" | "investment";
+        openingBalanceMinor: number;
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** @enum {string} */
+        currency: "INR";
+        balanceMinor: number;
+        creditCardConfig?: {
+          statementDay: number;
+          dueDay: number;
+          /** Format: date-time */
+          nextStatementAt: string | null;
+        };
+        isArchived: boolean;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+      feasibility: {
+        /** Format: date-time */
+        asOf: string | null;
+        /** Format: uuid */
+        forecastSnapshotId: string | null;
+        /** @enum {string|null} */
+        forecastModel:
+          | "known_cashflow_only"
+          | "seasonal_naive"
+          | "trailing_median"
+          | "ses"
+          | "croston"
+          | "sba"
+          | "tsb"
+          | null;
+        /** Format: date-time */
+        forecastComputedAt: string | null;
+        isForecastStale: boolean;
+        isForecastSufficient: boolean;
+        safetyBufferVersion: number | null;
+        /** @enum {string} */
+        safetyBufferMode: "fixed_amount" | "essential_months" | "emergency_fund_goal";
+        safetyBufferTargetMinor: number;
+        liquidBalanceMinor: number;
+        liquidBufferGapMinor: number;
+        conservativeAvailableMonthlyMinor: number;
+        totalRequiredMonthlyMinor: number;
+        monthlySurplusMinor: number;
+        scenarios: {
+          /** @enum {string} */
+          scenarioType: "priority_order" | "target_date_order" | "proportional";
+          name: string;
+          description: string;
+          allocations: {
+            /** Format: uuid */
+            goalId: string;
+            goalName: string;
+            priority: number;
+            /** Format: date-time */
+            targetDate: string | null;
+            targetMinor: number;
+            progressMinor: number;
+            remainingMinor: number;
+            requiredMonthlyMinor: number | null;
+            allocatedMonthlyMinor: number;
+            monthlyFundingGapMinor: number;
+            monthlyFundingSurplusMinor: number;
+            /** @enum {string} */
+            status: "feasible" | "delayed" | "at_risk" | "overdue" | "achieved" | "indeterminate";
+            projectedRange: {
+              /** Format: date-time */
+              optimisticDate: string | null;
+              /** Format: date-time */
+              baselineDate: string | null;
+              /** Format: date-time */
+              pessimisticDate: string | null;
+            };
+            explainability: string;
+          }[];
+          totalAllocatedMonthlyMinor: number;
+          unallocatedSurplusMinor: number;
+        }[];
+        assumptions: {
+          [key: string]: unknown;
+        };
+      } | null;
+      safetyBuffer: {
+        preference: {
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          version: number;
+          /** @enum {string} */
+          mode: "fixed_amount" | "essential_months" | "emergency_fund_goal";
+          amountMinor: number | null;
+          months: number | null;
+          /** Format: uuid */
+          emergencyFundGoalId: string | null;
+          /** Format: date-time */
+          effectiveFrom: string | null;
+          /** Format: date-time */
+          createdAt: string | null;
+        } | null;
+        isFallback: boolean;
+        fallbackPolicy: string | null;
+        targetMinor: number;
+        liquidBalanceMinor: number;
+        bufferGapMinor: number;
+        bufferSurplusMinor: number;
+        monthlyEssentialOutflowMinor: number;
+      } | null;
+      summary: {
+        activeCount: number;
+        achievedCount: number;
+        totalTargetMinor: number;
+        totalSavedMinor: number;
+        totalRemainingMinor: number;
+        overallProgressPct: number;
+        monthlyAllocationMinor: number;
+        freeSurplusMinor: number;
+        onTrackCount: number;
+        atRiskCount: number;
+      };
+      timeline: {
+        /** Format: uuid */
+        goalId: string;
+        name: string;
+        progressMinor: number;
+        targetMinor: number;
+        pct: number;
+        requiredMonthlyMinor: number | null;
+        allocatedMonthlyMinor: number;
+        statusLabel: string;
+      }[];
     };
     GoalFeasibilityReport: {
       /** Format: date-time */
@@ -12223,6 +13909,108 @@ export interface components {
       occurredAt: string | null;
       /** Format: date-time */
       createdAt: string | null;
+    };
+    BudgetsOverviewResponse: {
+      period: string;
+      currentMonth: string;
+      isCurrentMonth: boolean;
+      /** Format: date-time */
+      computedAt: string | null;
+      alertPolicy: {
+        thresholdsBps: number[];
+      };
+      overview: {
+        plannedMinor: number;
+        spentInBudgetedCategoriesMinor: number;
+        remainingMinor: number;
+        unbudgetedSpentMinor: number;
+        activeBudgetCount: number;
+      };
+      summary: {
+        plannedMinor: number;
+        spentInBudgetedCategoriesMinor: number;
+        remainingMinor: number;
+        unbudgetedSpentMinor: number;
+        activeBudgetCount: number;
+        overallUtilizationBps: number;
+        expectedUtilizationBps: number;
+        daysElapsed: number;
+        daysInMonth: number;
+        onTrackCount: number;
+        approachingCount: number;
+        reachedCount: number;
+      };
+      chartItems: {
+        /** Format: uuid */
+        categoryId: string;
+        categoryName: string;
+        color: string | null;
+        limitMinor: number;
+        spentMinor: number;
+        projectedMinor: number | null;
+        utilizationBps: number;
+        /** @enum {string} */
+        state: "under" | "approaching" | "reached";
+      }[];
+      trend: {
+        month: string;
+        label: string;
+        plannedMinor: number;
+        spentMinor: number;
+        unbudgetedMinor: number;
+      }[];
+      items: {
+        budget: {
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** Format: uuid */
+          categoryId: string;
+          limitMinor: number;
+          isArchived: boolean;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+        };
+        category: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+          icon: string | null;
+          color: string | null;
+          isArchived: boolean;
+        };
+        spentMinor: number;
+        remainingMinor: number;
+        utilizationBps: number;
+        pace: {
+          /** @enum {string} */
+          method: "historical_curve" | "linear_calendar" | "abstain";
+          /** @enum {number} */
+          version: 1;
+          /** Format: date-time */
+          asOf: string | null;
+          /** Format: date-time */
+          inputWatermark: string | null;
+          historyMonths: number;
+          isSufficient: boolean;
+          evidence: (
+            "eligible_history" | "insufficient_history" | "ineffective_budget" | "resource_limit"
+          )[];
+          confidenceBps: number;
+          expectedSpentMinor: number | null;
+          paceDeltaMinor: number | null;
+          paceRatioBps: number | null;
+          projectedMonthEndMinor: number | null;
+          projectedRangeLowMinor: number | null;
+          projectedRangeHighMinor: number | null;
+          projectedUtilizationBps: number | null;
+        };
+        /** @enum {string} */
+        state: "under" | "approaching" | "reached";
+        isEffective: boolean;
+      }[];
     };
     BudgetPage: {
       month: string;
@@ -12361,6 +14149,42 @@ export interface components {
         label: string;
         incomeMinor: number;
         expenseMinor: number;
+      }[];
+    };
+    InsightsOverview: {
+      /** Format: date-time */
+      asOf: string | null;
+      month: string;
+      prevMonth: string;
+      summary: {
+        currentSpendMinor: number;
+        prevSpendMinor: number;
+        momDeltaMinor: number;
+        momDeltaPct: number | null;
+        weekdayDailyAvgMinor: number;
+        weekendDailyAvgMinor: number;
+        activeRecurringMonthlyMinor: number;
+        activeSubscriptionCount: number;
+      };
+      weekdayVsWeekend: {
+        label: string;
+        avgDailyMinor: number;
+        totalMinor: number;
+      }[];
+      topMerchants: {
+        description: string;
+        currentMinor: number;
+        prevMinor: number;
+        deltaMinor: number;
+        txnCount: number;
+      }[];
+      callouts: {
+        id: string;
+        /** @enum {string} */
+        tone: "positive" | "warning" | "neutral";
+        title: string;
+        detail: string;
+        href: string;
       }[];
     };
     CashflowForecastSnapshot: {
@@ -12837,6 +14661,79 @@ export interface components {
         hasMore: boolean;
         limit: number;
       };
+    };
+    BillsOverview: {
+      summary: {
+        totalDueMinor: number;
+        totalBilledMinor: number;
+        paidThisMonthMinor: number;
+        paidThisMonthCount: number;
+        upcomingStatementBalanceMinor: number;
+        totalCardDebtMinor: number;
+        activeCardCount: number;
+        totalBillsCount: number;
+        unpaidBillsCount: number;
+        reconciledCount: number;
+        unreconciledCount: number;
+        reconciliationRatePct: number;
+        overdueCount: number;
+        overdueMinor: number;
+        /** Format: date-time */
+        nextDueDate: string | null;
+        nextDueAccountName: string | null;
+      };
+      cards: {
+        /** Format: uuid */
+        accountId: string;
+        accountName: string;
+        cardBalanceMinor: number;
+        debtMinor: number;
+        unpaidBillsMinor: number;
+        unbilledMinor: number;
+        shareOfDuePct: number;
+        shareOfDebtPct: number;
+        billsCount: number;
+        unpaidBillsCount: number;
+        unreconciledCount: number;
+        statementDay: number | null;
+        dueDay: number | null;
+        /** Format: date-time */
+        nextStatementAt: string | null;
+        latestBill: {
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** Format: uuid */
+          accountId: string;
+          /** Format: date-time */
+          cycleStart: string | null;
+          /** Format: date-time */
+          cycleEnd: string | null;
+          /** Format: date-time */
+          dueDate: string | null;
+          amountDueMinor: number;
+          /** @enum {string} */
+          reconciliationStatus: "awaiting_statement" | "reconciled";
+          paidMinor: number;
+          remainingMinor: number;
+          /** @enum {string} */
+          paymentStatus: "unpaid" | "partial" | "paid";
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+        } | null;
+      }[];
+      monthlyTrend: {
+        month: string;
+        label: string;
+        billedMinor: number;
+        paidMinor: number;
+        remainingMinor: number;
+        billsCount: number;
+        reconciledCount: number;
+        reconciliationRatePct: number;
+      }[];
     };
     BillDetail: {
       bill: {
@@ -14156,6 +16053,92 @@ export interface components {
       /** Format: date-time */
       updatedAt: string | null;
     };
+    EmiOverview: {
+      summary: {
+        totalActivePlans: number;
+        totalCompletedPlans: number;
+        totalCancelledPlans: number;
+        totalObservedInstallments: number;
+        totalOriginalPrincipalMinor: number;
+        totalBilledPrincipalMinor: number;
+        totalBilledInterestMinor: number;
+        totalRemainingPrincipalMinor: number;
+        upcomingInstallmentsCount: number;
+        nextExpectedTotalMinor: number;
+        totalProjectedInterestMinor: number;
+        principalPaidPct: number;
+        avgInterestRateBps: number | null;
+      };
+      byAccount: {
+        /** Format: uuid */
+        accountId: string;
+        accountName: string;
+        cardBalanceMinor: number;
+        activePlansCount: number;
+        completedPlansCount: number;
+        remainingPrincipalMinor: number;
+        nextExpectedInstallment: {
+          installmentNumber: number;
+          /** Format: date-time */
+          expectedDate: string | null;
+          expectedPrincipalMinor: number;
+          expectedInterestMinor: number | null;
+          expectedTotalMinor: number;
+        } | null;
+      }[];
+      monthlySchedule: {
+        month: string;
+        label: string;
+        principalMinor: number;
+        interestMinor: number;
+        totalMinor: number;
+        installmentsCount: number;
+      }[];
+      plans: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: uuid */
+        accountId: string;
+        accountName?: string;
+        name: string;
+        merchantName: string | null;
+        originalPrincipalMinor: number;
+        totalInstallments: number;
+        interestRateBps: number | null;
+        expectedMonthlyPrincipalMinor: number | null;
+        expectedMonthlyInterestMinor: number | null;
+        /** Format: date-time */
+        startDate: string | null;
+        /** Format: date-time */
+        firstInstallmentDate: string | null;
+        billingDay: number | null;
+        /** @enum {string} */
+        status: "active" | "completed" | "cancelled";
+        /** Format: uuid */
+        purchaseTransactionId: string | null;
+        /** Format: uuid */
+        conversionCreditTransactionId: string | null;
+        notes: string | null;
+        observedInstallmentsCount: number;
+        remainingInstallmentsCount: number;
+        billedPrincipalMinor: number;
+        billedInterestMinor: number;
+        remainingPrincipalMinor: number;
+        nextExpectedInstallment: {
+          installmentNumber: number;
+          /** Format: date-time */
+          expectedDate: string | null;
+          expectedPrincipalMinor: number;
+          expectedInterestMinor: number | null;
+          expectedTotalMinor: number;
+        } | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+    };
     EmiSummary: {
       totalActivePlans: number;
       totalCompletedPlans: number;
@@ -14673,6 +16656,53 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getImportsOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Import batches summary & list */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImportsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   listTransactions: {
     parameters: {
       query?: {
@@ -14886,6 +16916,102 @@ export interface operations {
       };
     };
   };
+  getCategoriesOverview: {
+    parameters: {
+      query?: {
+        period?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Categories with monthly spend, rule coverage, and budget metrics */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoriesOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getCategoryRulesOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Category rules with 90d auto-match rate and unmatched merchants */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoryRulesOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   queryCategoryRecommendations: {
     parameters: {
       query?: never;
@@ -14960,6 +17086,102 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TransactionInsights"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getTransactionQuickPresets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Frequent recent transaction presets for quick entry */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuickPresetsResponse"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getTransactionsOverview: {
+    parameters: {
+      query?: {
+        range?: "30d" | "90d" | "1y";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Windowed transaction overview with KPIs, inflow/outflow series, and category mix */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransactionOverview"];
         };
       };
       /** @description Unauthenticated */
@@ -15486,6 +17708,55 @@ export interface operations {
       };
     };
   };
+  getTransfersOverview: {
+    parameters: {
+      query?: {
+        range?: "30d" | "90d" | "1y";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Transfers overview with moved volume, category split, account corridors, and time-series flow */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransfersOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   createTransfer: {
     parameters: {
       query?: never;
@@ -15591,6 +17862,55 @@ export interface operations {
       };
       /** @description Not found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getAssetsOverview: {
+    parameters: {
+      query?: {
+        range?: "30d" | "90d" | "1y" | "all";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Consolidated assets & net worth overview, history curve, and stale alerts */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssetsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
         headers: {
           [name: string]: unknown;
         };
@@ -16293,6 +18613,53 @@ export interface operations {
       };
     };
   };
+  getReceivablesOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Receivables overview with aging buckets, recovery rate, counterparty breakdown, and 30-day repayment velocity */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReceivablesOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   getReceivable: {
     parameters: {
       query?: never;
@@ -16651,6 +19018,308 @@ export interface operations {
       };
       /** @description Correction would underflow outstanding balance, or idempotency intent conflict */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getReportsOverview: {
+    parameters: {
+      query?: {
+        month?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Monthly report with MoM deltas, rolling averages, and variance */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReportsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getExportPreview: {
+    parameters: {
+      query?: {
+        accountId?: string;
+        categoryId?: string;
+        uncategorized?: "true" | "false";
+        includeSubcategories?: "true" | "false";
+        from?: string | null;
+        to?: string | null;
+        amountMinor?: number;
+        minAmountMinor?: number;
+        maxAmountMinor?: number;
+        sort?: "date_desc" | "date_asc" | "amount_desc" | "amount_asc";
+        q?: string;
+        tag?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description CSV export preview metrics (row count, date span, totals) */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExportPreview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getSpendingWarningsOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Active spending warnings summary metrics, category spikes, and coverage */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SpendingWarningsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getGoalsOverview: {
+    parameters: {
+      query?: {
+        asOf?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Consolidated goals overview: active/achieved goals, all plans, feasibility report, safety buffer, and timeline */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GoalsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getBudgetsOverview: {
+    parameters: {
+      query?: {
+        period?: string;
+        includeArchived?: "true" | "false";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Monthly budget overview, calendar pace summary, category bars, and 6-month adherence trend */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BudgetsOverviewResponse"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getInsightsOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Behavioral spending insights digest: MoM delta, weekday vs weekend burn, and merchant creep */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InsightsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
         headers: {
           [name: string]: unknown;
         };
@@ -17807,7 +20476,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T08:25:56.795Z
+           * @default 2026-12-13T17:28:47.907Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;
@@ -18846,6 +21515,53 @@ export interface operations {
       };
       /** @description Idempotency key was already used for different request intent */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getEmiOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Complete EMI workspace overview with summary metrics, 12-month runoff schedule, per-card breakdown, and all plans */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
         headers: {
           [name: string]: unknown;
         };

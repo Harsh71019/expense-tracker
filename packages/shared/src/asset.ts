@@ -120,6 +120,66 @@ export const MarketRatesSchema = z.object({
   silver: MetalRateSchema
 });
 
+export const AssetsOverviewRangeSchema = z.enum(["30d", "90d", "1y", "all"]);
+
+export const AssetsOverviewQuerySchema = z.object({
+  range: AssetsOverviewRangeSchema.default("90d")
+});
+
+export const AssetOverviewKindBreakdownSchema = z.object({
+  kind: AssetKindSchema,
+  count: z.number().int().nonnegative(),
+  investedCostMinor: SignedMinorSchema,
+  currentValueMinor: SignedMinorSchema,
+  unrealizedGainMinor: SignedMinorSchema,
+  unrealizedGainPct: z.number().nullable(),
+  staleCount: z.number().int().nonnegative()
+});
+
+export const AssetOverviewHistoryPointSchema = z.object({
+  date: z.string(),
+  label: z.string(),
+  assetsMinor: SignedMinorSchema,
+  investedCostMinor: SignedMinorSchema,
+  netWorthMinor: SignedMinorSchema
+});
+
+export const AssetOverviewItemSchema = z.object({
+  asset: AssetSchema,
+  currentValueMinor: SignedMinorSchema,
+  investedCostMinor: SignedMinorSchema,
+  unrealizedGainMinor: SignedMinorSchema,
+  unrealizedGainPct: z.number().nullable(),
+  valuedAt: z.coerce.date().nullable(),
+  latestSource: ValuationSourceSchema.nullable(),
+  isStale: z.boolean(),
+  sparklineMinor: z.array(SignedMinorSchema)
+});
+
+export const AssetsOverviewSummarySchema = z.object({
+  netWorthMinor: SignedMinorSchema,
+  accountsMinor: SignedMinorSchema,
+  receivablesMinor: SignedMinorSchema,
+  grossAssetsMinor: SignedMinorSchema,
+  liabilitiesMinor: SignedMinorSchema,
+  netAssetsMinor: SignedMinorSchema,
+  investedCostMinor: SignedMinorSchema,
+  unrealizedGainMinor: SignedMinorSchema,
+  unrealizedGainPct: z.number().nullable(),
+  activeCount: z.number().int().nonnegative(),
+  staleCount: z.number().int().nonnegative()
+});
+
+export const AssetsOverviewSchema = z.object({
+  range: AssetsOverviewRangeSchema,
+  asOf: z.coerce.date(),
+  netWorth: NetWorthSchema,
+  summary: AssetsOverviewSummarySchema,
+  byKind: z.array(AssetOverviewKindBreakdownSchema),
+  history: z.array(AssetOverviewHistoryPointSchema),
+  assets: z.array(AssetOverviewItemSchema)
+});
+
 export type AssetKind = z.infer<typeof AssetKindSchema>;
 export type AssetId = z.infer<typeof AssetIdSchema>;
 export type CreateAsset = z.infer<typeof CreateAssetSchema>;
@@ -133,3 +193,10 @@ export type NetWorthAsset = z.infer<typeof NetWorthAssetSchema>;
 export type NetWorth = z.infer<typeof NetWorthSchema>;
 export type MetalRate = z.infer<typeof MetalRateSchema>;
 export type MarketRates = z.infer<typeof MarketRatesSchema>;
+export type AssetsOverviewRange = z.infer<typeof AssetsOverviewRangeSchema>;
+export type AssetsOverviewQuery = z.infer<typeof AssetsOverviewQuerySchema>;
+export type AssetOverviewKindBreakdown = z.infer<typeof AssetOverviewKindBreakdownSchema>;
+export type AssetOverviewHistoryPoint = z.infer<typeof AssetOverviewHistoryPointSchema>;
+export type AssetOverviewItem = z.infer<typeof AssetOverviewItemSchema>;
+export type AssetsOverviewSummary = z.infer<typeof AssetsOverviewSummarySchema>;
+export type AssetsOverview = z.infer<typeof AssetsOverviewSchema>;

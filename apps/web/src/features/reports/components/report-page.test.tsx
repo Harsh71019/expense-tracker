@@ -18,6 +18,12 @@ vi.mock("../hooks/use-monthly-rollup", () => ({
     isLoading: mocks.isLoading
   })
 }));
+vi.mock("../hooks/use-reports-overview", () => ({
+  useReportsOverview: () => ({
+    data: undefined,
+    isLoading: mocks.isLoading
+  })
+}));
 vi.mock("@/features/accounts", (): { useAccounts: () => { data: Account[] } } => ({
   useAccounts: () => ({ data: [] })
 }));

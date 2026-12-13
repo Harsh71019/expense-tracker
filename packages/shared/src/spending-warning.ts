@@ -134,6 +134,37 @@ export const DismissSpendingWarningResponseSchema = z.object({
   dismissedAt: z.coerce.date()
 });
 
+export const SpendingWarningsOverviewCategorySpikeSchema = z.object({
+  categoryName: z.string(),
+  currentMinor: NonNegativeMinorSchema,
+  baselineMedianMinor: NonNegativeMinorSchema,
+  deltaMinor: NonNegativeMinorSchema,
+  ratioBasisPoints: BasisPointsSchema
+});
+
+export const SpendingWarningsOverviewSummarySchema = z.object({
+  activeCount: CountSchema,
+  highSeverityCount: CountSchema,
+  attentionSeverityCount: CountSchema,
+  dismissedCount: CountSchema,
+  estimatedMonthlySavingsMinor: NonNegativeMinorSchema,
+  topAffectedCategoryName: z.string().nullable(),
+  lastAnalyzedAt: z.coerce.date().nullable(),
+  status: SpendingWarningAnalysisStatusSchema
+});
+
+export const SpendingWarningsOverviewSchema = z.object({
+  summary: SpendingWarningsOverviewSummarySchema,
+  byKind: z.object({
+    overall_spend_spike: CountSchema,
+    category_spend_spike: CountSchema,
+    unusually_large_expense: CountSchema
+  }),
+  categorySpikes: z.array(SpendingWarningsOverviewCategorySpikeSchema),
+  analysis: SpendingWarningAnalysisSchema,
+  items: z.array(SpendingWarningSchema)
+});
+
 export type SpendingWarningKind = z.infer<typeof SpendingWarningKindSchema>;
 export type SpendingWarningSeverity = z.infer<typeof SpendingWarningSeveritySchema>;
 export type SpendingWarningStatus = z.infer<typeof SpendingWarningStatusSchema>;
@@ -148,3 +179,8 @@ export type SpendingWarningAnalysis = z.infer<typeof SpendingWarningAnalysisSche
 export type ListSpendingWarningsQuery = z.infer<typeof ListSpendingWarningsQuerySchema>;
 export type SpendingWarningPage = z.infer<typeof SpendingWarningPageSchema>;
 export type DismissSpendingWarningResponse = z.infer<typeof DismissSpendingWarningResponseSchema>;
+export type SpendingWarningsOverviewCategorySpike = z.infer<
+  typeof SpendingWarningsOverviewCategorySpikeSchema
+>;
+export type SpendingWarningsOverviewSummary = z.infer<typeof SpendingWarningsOverviewSummarySchema>;
+export type SpendingWarningsOverview = z.infer<typeof SpendingWarningsOverviewSchema>;

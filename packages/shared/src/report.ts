@@ -47,8 +47,54 @@ export const MonthlyReportSchema = MonthlyRollupSchema.extend({
   consumptionTree: z.array(CategoryRollupNodeSchema)
 });
 
+export const ReportsOverviewQuerySchema = z.object({
+  month: MonthSchema.optional()
+});
+
+export const ReportTrendPointSchema = z.object({
+  month: MonthSchema,
+  label: z.string(),
+  incomeMinor: z.number().int().min(0),
+  consumptionMinor: z.number().int().min(0),
+  assetFundingMinor: z.number().int().min(0),
+  savingsMinor: z.number().int()
+});
+
+export const ReportCategoryVarianceItemSchema = z.object({
+  name: z.string(),
+  currentMinor: z.number().int().min(0),
+  previousMinor: z.number().int().min(0),
+  deltaMinor: z.number().int()
+});
+
+export const ReportDeltasSchema = z.object({
+  incomeDeltaMinor: z.number().int(),
+  consumptionDeltaMinor: z.number().int(),
+  assetFundingDeltaMinor: z.number().int(),
+  savingsDeltaMinor: z.number().int(),
+  savingsRateBps: z.number().int().nullable(),
+  prevSavingsRateBps: z.number().int().nullable(),
+  rollingAvgConsumptionMinor: z.number().int().min(0),
+  rollingAvgIncomeMinor: z.number().int().min(0)
+});
+
+export const ReportsOverviewSchema = z.object({
+  month: MonthSchema,
+  prevMonth: MonthSchema,
+  report: MonthlyReportSchema.nullable(),
+  prevReport: MonthlyReportSchema.nullable(),
+  deltas: ReportDeltasSchema,
+  trend: z.array(ReportTrendPointSchema),
+  categoryVariance: z.array(ReportCategoryVarianceItemSchema)
+});
+
 export type Month = z.infer<typeof MonthSchema>;
 export type CategoryRollup = z.infer<typeof CategoryRollupSchema>;
 export type AccountRollup = z.infer<typeof AccountRollupSchema>;
 export type MonthlyRollup = z.infer<typeof MonthlyRollupSchema>;
 export type MonthlyReport = z.infer<typeof MonthlyReportSchema>;
+export type ReportsOverviewQuery = z.infer<typeof ReportsOverviewQuerySchema>;
+export type ReportTrendPoint = z.infer<typeof ReportTrendPointSchema>;
+export type ReportCategoryVarianceItem = z.infer<typeof ReportCategoryVarianceItemSchema>;
+export type ReportDeltas = z.infer<typeof ReportDeltasSchema>;
+export type ReportsOverview = z.infer<typeof ReportsOverviewSchema>;

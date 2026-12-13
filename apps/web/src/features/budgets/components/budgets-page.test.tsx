@@ -1,18 +1,22 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { BudgetPage, Category } from "@treasury-ops/shared";
+import type { BudgetPage, BudgetsOverviewResponse, Category } from "@treasury-ops/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BudgetsPage } from "./budgets-page";
 
 const mocks = vi.hoisted(() => ({
   useBudgets: vi.fn(),
+  useBudgetsOverview: vi.fn(),
   mutateAsync: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn()
 }));
 
 vi.mock("../hooks/use-budgets", () => ({ useBudgets: mocks.useBudgets }));
+vi.mock("../hooks/use-budgets-overview", () => ({
+  useBudgetsOverview: mocks.useBudgetsOverview
+}));
 vi.mock("../hooks/use-budget-mutations", () => ({
   useArchiveBudget: () => ({
     mutateAsync: mocks.mutateAsync,
@@ -110,6 +114,12 @@ function queryResult(data: BudgetPage): object {
 describe("BudgetsPage", () => {
   beforeEach(() => {
     mocks.useBudgets.mockReturnValue(queryResult(page));
+    mocks.useBudgetsOverview.mockReturnValue({
+      data: undefined,
+      isPending: false,
+      isError: false,
+      refetch: vi.fn()
+    });
     mocks.mutateAsync.mockReset();
     mocks.toastSuccess.mockReset();
     mocks.toastError.mockReset();
@@ -160,5 +170,65 @@ describe("BudgetsPage", () => {
       "href",
       "/reports"
     );
+  });
+
+  it("renders KPI strip, pace gauge, chart toggle, and status filters when overview is provided", async () => {
+    const user = userEvent.setup();
+    const overview: BudgetsOverviewResponse = {
+      period: "2026-07",
+      currentMonth: "2026-07",
+      isCurrentMonth: true,
+      computedAt: new Date("2026-07-15T10:00:00.000Z"),
+      alertPolicy: { thresholdsBps: [8000, 10_000] },
+      overview: page.overview,
+      summary: {
+        ...page.overview,
+        overallUtilizationBps: 12_600,
+        expectedUtilizationBps: 4839,
+        daysElapsed: 15,
+        daysInMonth: 31,
+        onTrackCount: 0,
+        approachingCount: 0,
+        reachedCount: 1
+      },
+      chartItems: [
+        {
+          categoryId: category.id,
+          categoryName: category.name,
+          color: "#f97316",
+          limitMinor: 500_000,
+          spentMinor: 630_000,
+          projectedMinor: 700_000,
+          utilizationBps: 12_600,
+          state: "reached"
+        }
+      ],
+      trend: [
+        {
+          month: "2026-07",
+          label: "Jul 26",
+          plannedMinor: 500_000,
+          spentMinor: 630_000,
+          unbudgetedMinor: 50_000
+        }
+      ],
+      items: page.items
+    };
+
+    mocks.useBudgetsOverview.mockReturnValue({
+      data: overview,
+      isPending: false,
+      isError: false,
+      refetch: vi.fn()
+    });
+
+    render(<BudgetsPage initialPage={null} initialOverview={overview} categories={[category]} />);
+
+    expect(screen.getByText("Monthly pace gauge")).toBeVisible();
+    expect(screen.getByText("Category limits vs spending")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "6M Trend" }));
+    expect(screen.getByText("6-month adherence trend")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "On track" }));
+    expect(screen.getByText("No matching budgets")).toBeVisible();
   });
 });

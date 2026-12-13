@@ -1,16 +1,22 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
   ReceivableSchema,
+  ReceivablesOverviewSchema,
+  sumMinorAmounts,
   type CreateReceivable,
   type CreateReceivableCorrection,
   type ListReceivableEventsQuery,
   type ListReceivablesQuery,
   type Receivable,
+  type ReceivableAgingBucket,
+  type ReceivableAgingBucketKey,
+  type ReceivableCounterpartyBreakdown,
   type ReceivableEventPage,
   type ReceivableId,
   type ReceivableMutationResult,
   type ReceivablePage,
   type ReceivableSummary,
+  type ReceivablesOverview,
   type RecordReceivableRepayment,
   type StoredReceivable,
   type UpdateReceivableMetadata
@@ -100,6 +106,156 @@ export class ReceivableService {
 
   getSummary(userId: string): Promise<ReceivableSummary> {
     return this.receivables.getSummary(userId);
+  }
+
+  async getOverview(userId: string, now = new Date()): Promise<ReceivablesOverview> {
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const [rows, repaidLast30d] = await Promise.all([
+      this.receivables.listAllWithBalance(userId),
+      this.receivables.repaidInPeriod(userId, thirtyDaysAgo, now)
+    ]);
+
+    const items = rows.map((row) => toReceivable(row, row));
+    const nonCancelled = items.filter((item) => item.status !== "cancelled");
+    const active = items.filter((item) => item.status === "active");
+    const settled = items.filter((item) => item.status === "settled");
+    const cancelled = items.filter((item) => item.status === "cancelled");
+    const overdue = active.filter(
+      (item) => item.dueAt !== undefined && item.dueAt.getTime() < now.getTime()
+    );
+
+    const totalOutstandingMinor = sumMinorAmounts(
+      nonCancelled.map((item) => item.outstandingMinor)
+    );
+    const totalConfirmedRepaidMinor = sumMinorAmounts(
+      nonCancelled.map((item) => item.confirmedRepaidMinor)
+    );
+    const totalOriginalPrincipalMinor = totalOutstandingMinor + totalConfirmedRepaidMinor;
+    const recoveryRatePct =
+      totalOriginalPrincipalMinor > 0
+        ? Math.round((totalConfirmedRepaidMinor / totalOriginalPrincipalMinor) * 100)
+        : 0;
+    const overdueMinor = sumMinorAmounts(overdue.map((item) => item.outstandingMinor));
+
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    const agingSpecs: ReadonlyArray<{ bucket: ReceivableAgingBucketKey; label: string }> = [
+      { bucket: "lt_30d", label: "< 30 days" },
+      { bucket: "d30_90", label: "30–90 days" },
+      { bucket: "gt_90d", label: "90+ days" }
+    ];
+    const agingMap = new Map<ReceivableAgingBucketKey, { count: number; amounts: number[] }>(
+      agingSpecs.map((spec) => [spec.bucket, { count: 0, amounts: [] }])
+    );
+
+    for (const item of active) {
+      const ageDays = Math.max(
+        0,
+        Math.floor((now.getTime() - item.openedAt.getTime()) / ONE_DAY_MS)
+      );
+      const key: ReceivableAgingBucketKey =
+        ageDays < 30 ? "lt_30d" : ageDays <= 90 ? "d30_90" : "gt_90d";
+      const bucket = agingMap.get(key);
+      if (bucket !== undefined) {
+        bucket.count += 1;
+        bucket.amounts.push(item.outstandingMinor);
+      }
+    }
+
+    const agingBuckets: ReceivableAgingBucket[] = agingSpecs.map(({ bucket, label }) => {
+      const entry = agingMap.get(bucket);
+      const outstandingMinor = sumMinorAmounts(entry?.amounts ?? []);
+      return {
+        bucket,
+        label,
+        count: entry?.count ?? 0,
+        outstandingMinor,
+        sharePct:
+          totalOutstandingMinor > 0
+            ? Math.round((outstandingMinor / totalOutstandingMinor) * 1000) / 10
+            : 0
+      };
+    });
+
+    const counterpartyMap = new Map<
+      string,
+      {
+        counterpartyName: string;
+        activeCount: number;
+        settledCount: number;
+        outstandingAmounts: number[];
+        repaidAmounts: number[];
+        overdueCount: number;
+      }
+    >();
+
+    for (const item of nonCancelled) {
+      const name = item.counterpartyName.trim();
+      const key = name.toLowerCase();
+      const entry = counterpartyMap.get(key) ?? {
+        counterpartyName: name,
+        activeCount: 0,
+        settledCount: 0,
+        outstandingAmounts: [],
+        repaidAmounts: [],
+        overdueCount: 0
+      };
+      if (item.status === "active") {
+        entry.activeCount += 1;
+        if (item.dueAt !== undefined && item.dueAt.getTime() < now.getTime()) {
+          entry.overdueCount += 1;
+        }
+      } else if (item.status === "settled") {
+        entry.settledCount += 1;
+      }
+      entry.outstandingAmounts.push(item.outstandingMinor);
+      entry.repaidAmounts.push(item.confirmedRepaidMinor);
+      counterpartyMap.set(key, entry);
+    }
+
+    const byCounterparty: ReceivableCounterpartyBreakdown[] = [...counterpartyMap.values()]
+      .map((entry) => {
+        const outstandingMinor = sumMinorAmounts(entry.outstandingAmounts);
+        const confirmedRepaidMinor = sumMinorAmounts(entry.repaidAmounts);
+        const basis = outstandingMinor + confirmedRepaidMinor;
+        return {
+          counterpartyName: entry.counterpartyName,
+          activeCount: entry.activeCount,
+          settledCount: entry.settledCount,
+          outstandingMinor,
+          confirmedRepaidMinor,
+          recoveryRatePct: basis > 0 ? Math.round((confirmedRepaidMinor / basis) * 100) : 0,
+          overdueCount: entry.overdueCount,
+          shareOfOutstandingPct:
+            totalOutstandingMinor > 0
+              ? Math.round((outstandingMinor / totalOutstandingMinor) * 1000) / 10
+              : 0
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.outstandingMinor - a.outstandingMinor ||
+          b.confirmedRepaidMinor - a.confirmedRepaidMinor ||
+          a.counterpartyName.localeCompare(b.counterpartyName)
+      );
+
+    return ReceivablesOverviewSchema.parse({
+      summary: {
+        totalOutstandingMinor,
+        totalConfirmedRepaidMinor,
+        totalOriginalPrincipalMinor,
+        recoveryRatePct,
+        activeCount: active.length,
+        settledCount: settled.length,
+        cancelledCount: cancelled.length,
+        overdueCount: overdue.length,
+        overdueMinor,
+        repaidLast30dMinor: repaidLast30d.totalMinor,
+        repaidLast30dCount: repaidLast30d.count,
+        counterpartyCount: byCounterparty.length
+      },
+      agingBuckets,
+      byCounterparty
+    });
   }
 
   async list(userId: string, query: ListReceivablesQuery): Promise<ReceivablePage> {

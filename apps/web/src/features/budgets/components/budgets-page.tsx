@@ -1,54 +1,102 @@
 "use client";
 
-import type { BudgetPage, BudgetProgress, Category } from "@treasury-ops/shared";
+import type {
+  BudgetPage,
+  BudgetProgress,
+  BudgetsOverviewResponse,
+  Category
+} from "@treasury-ops/shared";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
-import { AnimatedList, AnimatedListItem } from "@/components/bits";
+import { AnimatedList, AnimatedListItem, BorderGlow, RubberSegment } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 import { toast } from "@/lib/toast";
 
 import { useArchiveBudget } from "../hooks/use-budget-mutations";
 import { useBudgets } from "../hooks/use-budgets";
+import { useBudgetsOverview } from "../hooks/use-budgets-overview";
 import { monthLabel } from "../model/presentation";
 import { ArchiveBudgetDialog } from "./archive-budget-dialog";
 import { BudgetCard } from "./budget-card";
 import { BudgetForm } from "./budget-form";
 import { BudgetOverview } from "./budget-overview";
+import { BudgetsAnalyticsPanel } from "./budgets-analytics-panel";
+import { BudgetsKpiStrip } from "./budgets-kpi-strip";
 
 const PAGE_SIZE = 50;
+
+type StatusFilter = "all" | "attention" | "under" | "inactive";
+
+function shiftMonth(month: string, delta: number): string {
+  const [yStr, mStr] = month.split("-");
+  const date = new Date(Date.UTC(Number(yStr), Number(mStr) - 1 + delta, 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
 
 type BudgetsPageProps = Readonly<{
   initialPage: BudgetPage | null;
   categories: readonly Category[];
+  initialOverview?: BudgetsOverviewResponse | null;
 }>;
 
-export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): ReactNode {
+export function BudgetsPage({
+  initialPage,
+  categories,
+  initialOverview
+}: BudgetsPageProps): ReactNode {
+  const defaultPeriod = initialOverview?.period ?? initialPage?.month;
+  const [period, setPeriod] = useState<string | undefined>(defaultPeriod);
   const [includeArchived, setIncludeArchived] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [editorOpen, setEditorOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<BudgetProgress>();
   const [archiveTarget, setArchiveTarget] = useState<BudgetProgress>();
   const [searchQuery, setSearchQuery] = useState("");
   const [status, setStatus] = useState("");
+
+  const overviewQuery = useBudgetsOverview(period, includeArchived, initialOverview, defaultPeriod);
   const query = useBudgets({
     includeArchived,
     limit: PAGE_SIZE,
     ...(includeArchived || initialPage === null ? {} : { initialPage })
   });
   const archive = useArchiveBudget();
+
+  const overviewData =
+    overviewQuery.data ?? (includeArchived ? undefined : (initialOverview ?? undefined));
   const pages = query.data?.pages ?? [];
   const firstPage = pages[0] ?? (includeArchived ? undefined : (initialPage ?? undefined));
-  const items = pages.flatMap((page) => {
-    const pageItems = page.items;
+
+  const activeMonth = overviewData?.period ?? period ?? firstPage?.month;
+  const currentMonth = overviewData?.currentMonth ?? initialOverview?.currentMonth;
+  const isCurrentMonth =
+    overviewData?.isCurrentMonth ?? (activeMonth === undefined || activeMonth === currentMonth);
+
+  const rawItems: readonly BudgetProgress[] =
+    overviewData !== undefined ? overviewData.items : pages.flatMap((page) => page.items);
+
+  const items = rawItems.filter((progress) => {
     if (searchQuery.trim() !== "") {
       const q = searchQuery.toLowerCase().trim();
-      return pageItems.filter((progress) => progress.category.name.toLowerCase().includes(q));
+      if (!progress.category.name.toLowerCase().includes(q)) return false;
     }
-    return pageItems;
+    if (statusFilter === "attention") {
+      return (
+        progress.isEffective && (progress.state === "approaching" || progress.state === "reached")
+      );
+    }
+    if (statusFilter === "under") {
+      return progress.isEffective && progress.state === "under";
+    }
+    if (statusFilter === "inactive") {
+      return !progress.isEffective;
+    }
+    return true;
   });
+
   const expenseCategories = categories.filter(
     (category) => category.kind === "expense" && !category.isArchived
   );
@@ -88,7 +136,7 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
   }
 
   function renderGroup(title: string, group: readonly BudgetProgress[]): ReactNode {
-    if (group.length === 0 || firstPage === undefined) {
+    if (group.length === 0 || activeMonth === undefined) {
       return null;
     }
     return (
@@ -109,7 +157,7 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
             <AnimatedListItem key={progress.budget.id} index={index}>
               <BudgetCard
                 progress={progress}
-                month={firstPage.month}
+                month={activeMonth}
                 onEdit={openEditor}
                 onArchive={setArchiveTarget}
               />
@@ -120,50 +168,115 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
     );
   }
 
+  const isLoading =
+    overviewData === undefined &&
+    firstPage === undefined &&
+    (overviewQuery.isPending || query.isPending);
+  const isError =
+    overviewData === undefined &&
+    firstPage === undefined &&
+    (overviewQuery.isError || query.isError);
+
   return (
-    <section className="space-y-6">
-      <PageHeader
-        eyebrow={
-          firstPage === undefined
-            ? "Planning · Monthly"
-            : `Planning · ${monthLabel(firstPage.month)}`
-        }
-        title="Monthly budgets"
-        description="Category spending limits and live utilization, including subcategories."
-        action={
+    <section className="space-y-5">
+      <BorderGlow className="w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div>
+              <p className="font-mono text-2xs font-semibold tracking-[1.4px] text-foreground-muted uppercase">
+                {activeMonth === undefined
+                  ? "Planning · Monthly"
+                  : `Planning · ${monthLabel(activeMonth)}`}
+              </p>
+              <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+                Monthly budgets
+              </h1>
+            </div>
+
+            {activeMonth !== undefined ? (
+              <div className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted/60 p-1">
+                <button
+                  type="button"
+                  aria-label="Previous month"
+                  onClick={() => setPeriod(shiftMonth(activeMonth, -1))}
+                  className="grid h-7 w-7 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <span className="tnum px-2 font-mono text-xs font-semibold text-foreground">
+                  {monthLabel(activeMonth)}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Next month"
+                  disabled={isCurrentMonth}
+                  onClick={() => setPeriod(shiftMonth(activeMonth, 1))}
+                  className="grid h-7 w-7 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-elevated hover:text-foreground disabled:opacity-35"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+                {!isCurrentMonth && currentMonth !== undefined ? (
+                  <button
+                    type="button"
+                    onClick={() => setPeriod(currentMonth)}
+                    className="rounded-full bg-accent-glow px-2.5 py-0.5 font-mono text-2xs font-semibold text-accent hover:bg-accent/20"
+                  >
+                    Today
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
           <Button
             type="button"
-            className="w-full sm:w-auto"
+            className="rounded-full"
             disabled={expenseCategories.length === 0}
             onClick={() => openEditor()}
           >
-            <span className="mr-1 text-base leading-none">+</span> Add budget
+            <Plus className="mr-1 h-4 w-4" /> Add budget
           </Button>
-        }
-      />
+        </div>
+      </BorderGlow>
 
-      {firstPage === undefined && query.isPending ? (
+      {isLoading ? (
         <p className="py-16 text-center text-sm text-foreground-muted">Loading budgets…</p>
-      ) : query.isError && firstPage === undefined ? (
+      ) : isError ? (
         <EmptyState
           title="Budgets are unavailable"
           description="The live monthly totals could not be loaded. Try again in a moment."
           action={
-            <Button type="button" variant="secondary" onClick={() => void query.refetch()}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                void overviewQuery.refetch();
+                void query.refetch();
+              }}
+            >
               Try again
             </Button>
           }
         />
-      ) : firstPage === undefined ? null : (
+      ) : overviewData === undefined && firstPage === undefined ? null : (
         <>
-          <BudgetOverview overview={firstPage.overview} />
+          {overviewData !== undefined ? (
+            <>
+              <BudgetsKpiStrip summary={overviewData.summary} />
+              <BudgetsAnalyticsPanel data={overviewData} />
+            </>
+          ) : firstPage !== undefined ? (
+            <BudgetOverview overview={firstPage.overview} />
+          ) : null}
 
           <div
-            className={`glass-card flex flex-wrap items-center gap-3.5 rounded-2xl p-3 transition-all duration-200 ${
-              searchQuery.trim() !== "" ? "border-accent/45" : "border-line"
+            className={`glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3 transition-all duration-200 ${
+              searchQuery.trim() !== "" || statusFilter !== "all"
+                ? "border-accent/45"
+                : "border-line"
             }`}
           >
-            <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-surface-muted/45 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted/80 focus-within:ring-2 focus-within:ring-accent/20">
+            <div className="flex min-w-52 flex-1 items-center gap-2.5 rounded-xl border border-line bg-surface-muted/45 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted/80 focus-within:ring-2 focus-within:ring-accent/20">
               <span className="text-sm font-semibold text-foreground-muted/70" aria-hidden="true">
                 ⌕
               </span>
@@ -187,9 +300,21 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
                 </button>
               )}
             </div>
+
+            <RubberSegment<StatusFilter>
+              ariaLabel="Filter budgets by status"
+              value={statusFilter}
+              onChange={setStatusFilter}
+              options={[
+                { value: "all", label: "All" },
+                { value: "attention", label: "Attention" },
+                { value: "under", label: "On track" },
+                { value: "inactive", label: "Inactive" }
+              ]}
+            />
           </div>
 
-          {items.length === 0 ? (
+          {rawItems.length === 0 ? (
             <EmptyState
               title={
                 expenseCategories.length === 0
@@ -223,6 +348,23 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
                 )
               }
             />
+          ) : items.length === 0 ? (
+            <EmptyState
+              title="No matching budgets"
+              description="Try clearing the search query or status filter."
+              action={
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setStatusFilter("all");
+                  }}
+                >
+                  Clear filters
+                </Button>
+              }
+            />
           ) : (
             <div className="space-y-7">
               {renderGroup("Needs attention", attention)}
@@ -231,7 +373,7 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
             </div>
           )}
 
-          {query.hasNextPage ? (
+          {overviewData === undefined && query.hasNextPage ? (
             <div className="flex justify-center">
               <Button
                 type="button"
@@ -269,7 +411,7 @@ export function BudgetsPage({ initialPage, categories }: BudgetsPageProps): Reac
         <BudgetForm
           key={editTarget?.budget.id ?? "new-budget"}
           categories={expenseCategories}
-          budgets={items}
+          budgets={[...rawItems]}
           {...(editTarget === undefined ? {} : { initialProgress: editTarget })}
           onClose={closeEditor}
           onSaved={announce}

@@ -1,12 +1,25 @@
 "use client";
 
-import type { Category, CategoryRule, TransactionType } from "@treasury-ops/shared";
-import { useMemo, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
-import { AnimatedList, AnimatedListItem, RubberSegment, SpotlightCard } from "@/components/bits";
+import {
+  formatSignedCompactMinor,
+  type Category,
+  type CategoryRule,
+  type CategoryRulesOverview,
+  type TransactionType
+} from "@treasury-ops/shared";
+import { Sparkles } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  AnimatedList,
+  AnimatedListItem,
+  BorderGlow,
+  CountUp,
+  RubberSegment,
+  SpotlightCard
+} from "@/components/bits";
 import { Select, type SelectOption } from "@/components/ui";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
 import { glyphFor, IconGlyph, lighten, useCategories } from "@/features/categories";
 import { userErrorMessage } from "@/lib/errors";
@@ -17,6 +30,7 @@ import {
   useCreateCategoryRule,
   useDeleteCategoryRule
 } from "../hooks/use-category-rules";
+import { useCategoryRulesOverview } from "../hooks/use-category-rules-overview";
 import { parseCreateCategoryRuleInput } from "../model/rule-form";
 import { CreateRuleRow } from "./create-rule-row";
 import { DeleteRuleDialog } from "./delete-rule-dialog";
@@ -37,9 +51,15 @@ function dotStyle(color: string | undefined): CSSProperties | undefined {
 }
 
 export function CategoryRuleManager({
-  initialRules
-}: Readonly<{ initialRules: CategoryRule[] }>): ReactNode {
-  const rules = useCategoryRules(initialRules);
+  initialRules,
+  initialOverview
+}: Readonly<{
+  initialRules: CategoryRule[];
+  initialOverview?: CategoryRulesOverview | null | undefined;
+}>): ReactNode {
+  const overviewQuery = useCategoryRulesOverview(initialOverview);
+  const overview = overviewQuery.data ?? initialOverview ?? undefined;
+  const rules = useCategoryRules(overview?.rules ?? initialRules);
   const categories = useCategories();
   const createRule = useCreateCategoryRule();
   const deleteRule = useDeleteCategoryRule();
@@ -188,70 +208,120 @@ export function CategoryRuleManager({
   ];
 
   return (
-    <section className="w-full space-y-6">
-      {/* Header */}
-      <PageHeader
-        eyebrow="Tools / Automation"
-        title="Category rules"
-        description="Auto-categorize transactions on import by keyword and merchant pattern."
-      />
+    <section className="w-full space-y-5">
+      <BorderGlow className="w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <p className="font-mono text-2xs font-semibold tracking-[1.4px] text-foreground-muted uppercase">
+              Tools / Automation
+            </p>
+            <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              Category rules
+            </h1>
+          </div>
+
+          <Link
+            href="/categories"
+            className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface-muted/45 px-3.5 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+          >
+            Manage categories →
+          </Link>
+        </div>
+      </BorderGlow>
 
       {/* KPI Summary Analytics Cards */}
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
         <StatCard padding="sm" spotlightColor="var(--color-accent)">
           <StatCardLabel>Active Rules</StatCardLabel>
           <p className="tnum mt-2 font-mono text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {totalRules}
+            <CountUp value={totalRules} />
           </p>
-          <p className="mt-1 text-xs text-foreground-muted">Automation patterns</p>
+          <p className="mt-1 text-xs text-foreground-muted">
+            {expenseRulesCount} expense · {incomeRulesCount} income
+          </p>
         </StatCard>
 
         <StatCard padding="sm" spotlightColor="var(--color-chart-2)">
           <StatCardLabel>Category Coverage</StatCardLabel>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="tnum font-mono text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              {coveragePercent}%
+              <CountUp
+                value={overview?.coveragePercent ?? coveragePercent}
+                format={(v: number) => `${Math.round(v)}%`}
+              />
             </span>
             <span className="tnum font-mono text-xs text-foreground-muted">
-              ({coveredCount}/{totalActiveCount})
+              ({overview?.coveredCategoryCount ?? coveredCount}/
+              {overview?.activeCategoryCount ?? totalActiveCount})
             </span>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
             <div
-              style={{ width: `${coveragePercent}%` }}
+              style={{ width: `${overview?.coveragePercent ?? coveragePercent}%` }}
               className="h-full rounded-full bg-accent transition-all duration-300"
             />
           </div>
         </StatCard>
 
-        <StatCard padding="sm" spotlightColor="var(--color-chart-4)">
-          <StatCardLabel>Rule Split</StatCardLabel>
-          <div className="mt-2 flex items-center gap-3">
-            <div>
-              <span className="tnum font-mono text-xl font-bold text-expense">
-                {expenseRulesCount}
-              </span>
-              <span className="ml-1 text-2xs text-foreground-muted">Expense</span>
-            </div>
-            <div className="h-4 w-px bg-line-strong" />
-            <div>
-              <span className="tnum font-mono text-xl font-bold text-income">
-                {incomeRulesCount}
-              </span>
-              <span className="ml-1 text-2xs text-foreground-muted">Income</span>
-            </div>
-          </div>
-          <p className="mt-1 text-xs text-foreground-muted">By category pool</p>
+        <StatCard padding="sm" spotlightColor="var(--color-income)">
+          <StatCardLabel>Auto-Match Rate (90d)</StatCardLabel>
+          <p className="tnum mt-2 font-mono text-2xl font-bold tracking-tight text-income sm:text-3xl">
+            {overview !== undefined ? (
+              <CountUp
+                value={overview.autoMatchRatePct}
+                format={(v: number) => `${Math.round(v)}%`}
+              />
+            ) : (
+              `${expenseRulesCount}`
+            )}
+          </p>
+          <p className="tnum mt-1 text-xs text-foreground-muted">
+            {overview !== undefined
+              ? `${overview.autoMatchedCount}/${overview.recentExpenseCount} recent expenses`
+              : "Expense rule patterns"}
+          </p>
         </StatCard>
 
         <StatCard padding="sm" spotlightColor="var(--color-warning)">
           <StatCardLabel>Needs Rules</StatCardLabel>
           <p className="tnum mt-2 font-mono text-2xl font-bold tracking-tight text-warning sm:text-3xl">
-            {uncoveredCategories.length}
+            <CountUp value={uncoveredCategories.length} />
           </p>
-          <p className="mt-1 text-xs text-foreground-muted">Categories unassigned</p>
+          <p className="mt-1 text-xs text-foreground-muted">
+            {overview !== undefined && overview.topUnmatchedMerchants.length > 0
+              ? `${overview.topUnmatchedMerchants.length} top unmatched merchants`
+              : "Categories unassigned"}
+          </p>
         </StatCard>
       </div>
+
+      {overview !== undefined && overview.topUnmatchedMerchants.length > 0 ? (
+        <SpotlightCard spotlightColor="var(--color-warning)" className="p-4">
+          <p className="mb-2.5 flex items-center gap-1.5 font-mono text-2xs font-semibold tracking-wider text-warning uppercase">
+            <Sparkles className="h-3.5 w-3.5" /> Unmatched Merchants — click to create a rule
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {overview.topUnmatchedMerchants.map((merchant) => (
+              <button
+                key={merchant.description}
+                type="button"
+                onClick={() => {
+                  setPattern(merchant.description);
+                  setSandboxSeed(merchant.description);
+                  const element = document.getElementById("new-rule-pattern");
+                  element?.focus();
+                }}
+                className="inline-flex min-h-8 items-center gap-2 rounded-full border border-warning/30 bg-warning/10 px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:bg-accent-glow/40"
+              >
+                <span className="max-w-44 truncate font-semibold">{merchant.description}</span>
+                <span className="tnum font-mono text-2xs text-foreground-muted">
+                  {merchant.count}× · {formatSignedCompactMinor(merchant.totalMinor)}
+                </span>
+              </button>
+            ))}
+          </div>
+        </SpotlightCard>
+      ) : null}
 
       {/* Uncovered Categories Assistant */}
       {uncoveredCategories.length > 0 ? (

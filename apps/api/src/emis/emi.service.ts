@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import {
   EmiInstallmentSchema,
+  EmiOverviewSchema,
   EmiPlanDetailSchema,
   EmiPlanPageSchema,
   EmiPlanSchema,
@@ -13,6 +14,8 @@ import {
   type EmiInstallment,
   type EmiInstallmentId,
   type EmiInstallmentMutationResult,
+  type EmiMonthlySchedulePoint,
+  type EmiOverview,
   type EmiPlan,
   type EmiPlanDetail,
   type EmiPlanId,
@@ -37,8 +40,9 @@ import {
   InvalidEmiAccountError
 } from "../common/errors/emi.error.js";
 import { EntityNotFoundError } from "../common/errors/entity-not-found.error.js";
+import { addMonthsInIST, toISTMonth } from "../common/time/ist.js";
 import { TransactionRepository } from "../transactions/transaction.repository.js";
-import { computeEmiPlanMetrics } from "./emi-schedule.js";
+import { computeEmiPlanMetrics, projectRemainingEmiSchedule } from "./emi-schedule.js";
 import {
   EmiRepository,
   type EmiInstallmentRow,
@@ -118,6 +122,148 @@ export class EmiService {
   }
 
   async getSummary(userId: string): Promise<EmiSummary> {
+    const { summaryTotals, byAccount } = await this.buildAggregateState(userId);
+    return EmiSummarySchema.parse({
+      ...summaryTotals,
+      byAccount
+    });
+  }
+
+  async getOverview(userId: string): Promise<EmiOverview> {
+    const { planRows, accountById, byPlan, plans, summaryTotals, byAccount } =
+      await this.buildAggregateState(userId);
+
+    // Build 12-month IST payoff runoff across all active plans
+    const now = new Date();
+    const monthBuckets = new Map<
+      string,
+      {
+        label: string;
+        principals: number[];
+        interests: number[];
+        installmentsCount: number;
+      }
+    >();
+    const monthLabelFormatter = new Intl.DateTimeFormat("en-IN", {
+      month: "short",
+      year: "2-digit",
+      timeZone: "Asia/Kolkata"
+    });
+    for (let offset = 0; offset < 12; offset += 1) {
+      const targetDate = offset === 0 ? now : addMonthsInIST(now, offset);
+      const monthKey = toISTMonth(targetDate);
+      if (!monthBuckets.has(monthKey)) {
+        monthBuckets.set(monthKey, {
+          label: monthLabelFormatter.format(targetDate),
+          principals: [],
+          interests: [],
+          installmentsCount: 0
+        });
+      }
+    }
+
+    const projectedInterests: number[] = [];
+    for (const row of planRows) {
+      if (row.status !== "active") continue;
+      const projected = projectRemainingEmiSchedule(
+        row,
+        byPlan.get(row.id) ?? [],
+        accountById.get(row.accountId)
+      );
+      for (const item of projected) {
+        projectedInterests.push(item.interestMinor);
+        const monthKey = toISTMonth(item.expectedDate);
+        const bucket = monthBuckets.get(monthKey);
+        if (bucket !== undefined) {
+          bucket.principals.push(item.principalMinor);
+          bucket.interests.push(item.interestMinor);
+          bucket.installmentsCount += 1;
+        }
+      }
+    }
+
+    const monthlySchedule: EmiMonthlySchedulePoint[] = [...monthBuckets.entries()].map(
+      ([month, bucket]) => {
+        const principalMinor = sumMinorAmounts(bucket.principals);
+        const interestMinor = sumMinorAmounts(bucket.interests);
+        return {
+          month,
+          label: bucket.label,
+          principalMinor,
+          interestMinor,
+          totalMinor: principalMinor + interestMinor,
+          installmentsCount: bucket.installmentsCount
+        };
+      }
+    );
+
+    const activeRatedPlans = plans.filter(
+      (plan) =>
+        plan.status === "active" &&
+        plan.interestRateBps !== null &&
+        plan.remainingPrincipalMinor > 0
+    );
+    const totalRatedPrincipal = sumMinorAmounts(
+      activeRatedPlans.map((plan) => plan.remainingPrincipalMinor)
+    );
+    const avgInterestRateBps =
+      totalRatedPrincipal > 0
+        ? Math.round(
+            activeRatedPlans.reduce(
+              (acc, plan) => acc + (plan.interestRateBps ?? 0) * plan.remainingPrincipalMinor,
+              0
+            ) / totalRatedPrincipal
+          )
+        : null;
+
+    const principalPaidPct =
+      summaryTotals.totalOriginalPrincipalMinor > 0
+        ? Math.min(
+            100,
+            Math.round(
+              (summaryTotals.totalBilledPrincipalMinor /
+                summaryTotals.totalOriginalPrincipalMinor) *
+                100
+            )
+          )
+        : 0;
+
+    const statusOrder: Record<EmiPlanStatus, number> = {
+      active: 0,
+      completed: 1,
+      cancelled: 2
+    };
+    const sortedPlans = [...plans].sort((a, b) => {
+      if (statusOrder[a.status] !== statusOrder[b.status]) {
+        return statusOrder[a.status] - statusOrder[b.status];
+      }
+      if (b.remainingPrincipalMinor !== a.remainingPrincipalMinor) {
+        return b.remainingPrincipalMinor - a.remainingPrincipalMinor;
+      }
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
+
+    return EmiOverviewSchema.parse({
+      summary: {
+        ...summaryTotals,
+        totalProjectedInterestMinor: sumMinorAmounts(projectedInterests),
+        principalPaidPct,
+        avgInterestRateBps
+      },
+      byAccount,
+      monthlySchedule,
+      plans: sortedPlans
+    });
+  }
+
+  private async buildAggregateState(userId: string): Promise<{
+    planRows: readonly EmiPlanRow[];
+    accountById: Map<string, Account>;
+    byPlan: Map<string, EmiInstallmentRow[]>;
+    plans: EmiPlan[];
+    byAccount: EmiAccountSummary[];
+    summaryTotals: Omit<EmiSummary, "byAccount">;
+  }> {
     const [planRows, allAccounts] = await Promise.all([
       this.emis.listAllPlans(userId),
       this.accounts.listAll(userId)
@@ -206,21 +352,27 @@ export class EmiService {
       }))
       .sort((a, b) => b.remainingPrincipalMinor - a.remainingPrincipalMinor);
 
-    return EmiSummarySchema.parse({
-      totalActivePlans,
-      totalCompletedPlans,
-      totalCancelledPlans,
-      totalObservedInstallments: installments.length,
-      totalOriginalPrincipalMinor: sumMinorAmounts(plans.map((p) => p.originalPrincipalMinor)),
-      totalBilledPrincipalMinor: sumMinorAmounts(plans.map((p) => p.billedPrincipalMinor)),
-      totalBilledInterestMinor: sumMinorAmounts(plans.map((p) => p.billedInterestMinor)),
-      totalRemainingPrincipalMinor: sumMinorAmounts(plans.map((p) => p.remainingPrincipalMinor)),
-      upcomingInstallmentsCount,
-      nextExpectedTotalMinor: sumMinorAmounts(
-        plans.map((p) => p.nextExpectedInstallment?.expectedTotalMinor ?? 0)
-      ),
-      byAccount
-    });
+    return {
+      planRows,
+      accountById,
+      byPlan,
+      plans,
+      byAccount,
+      summaryTotals: {
+        totalActivePlans,
+        totalCompletedPlans,
+        totalCancelledPlans,
+        totalObservedInstallments: installments.length,
+        totalOriginalPrincipalMinor: sumMinorAmounts(plans.map((p) => p.originalPrincipalMinor)),
+        totalBilledPrincipalMinor: sumMinorAmounts(plans.map((p) => p.billedPrincipalMinor)),
+        totalBilledInterestMinor: sumMinorAmounts(plans.map((p) => p.billedInterestMinor)),
+        totalRemainingPrincipalMinor: sumMinorAmounts(plans.map((p) => p.remainingPrincipalMinor)),
+        upcomingInstallmentsCount,
+        nextExpectedTotalMinor: sumMinorAmounts(
+          plans.map((p) => p.nextExpectedInstallment?.expectedTotalMinor ?? 0)
+        )
+      }
+    };
   }
 
   async createInTx(userId: string, input: CreateEmiPlan, tx: DbTx): Promise<EmiPlan> {

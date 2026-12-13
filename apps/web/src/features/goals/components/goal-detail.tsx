@@ -2,6 +2,7 @@
 
 import {
   formatMinor,
+  formatSignedCompactMinor,
   type Account,
   type Goal,
   type GoalContribution,
@@ -10,13 +11,22 @@ import {
   type ListTransactionsQuery,
   type TransactionPage
 } from "@treasury-ops/shared";
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from "recharts";
 
-import { BlurText, SpotlightCard } from "@/components/bits";
+import { BlurText, CountUp, SpotlightCard } from "@/components/bits";
+import { ChartCard, ChartTooltip } from "@/components/charts";
 import { Button } from "@/components/ui/button";
 import { Money, SignedMoney } from "@/components/ui/money";
-import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 import { toast } from "@/lib/toast";
 
 import { useGoalPlan } from "../hooks/use-goal-plan";
@@ -36,6 +46,18 @@ const dateFormatter = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata"
 });
 
+const shortDateFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  timeZone: "Asia/Kolkata"
+});
+
+function formatYAxisTick(value: number, privacyMode: boolean): string {
+  if (privacyMode) return "•••";
+  if (value === 0) return "₹0";
+  return formatSignedCompactMinor(Math.round(value));
+}
+
 type GoalDetailProps = Readonly<{
   initialGoal: Goal;
   initialPlan: GoalPlan | null;
@@ -53,6 +75,8 @@ export function GoalDetail({
   initialContributions,
   initialManualContributions
 }: GoalDetailProps): ReactNode {
+  const { privacyMode } = usePrivacy();
+  const gradientId = useId();
   const goalQuery = useGoal(initialGoal.id, initialGoal);
   const planQuery = useGoalPlan(initialGoal.id, initialPlan ?? undefined);
   const abandon = useAbandonGoal();
@@ -70,6 +94,41 @@ export function GoalDetail({
       ? undefined
       : accounts.find((account) => account.id === goal.linkedAccountId)?.name;
   const verdict = goalVerdict(goal, plan, new Date());
+  const remainingMinor = Math.max(0, goal.targetMinor - Math.max(0, goal.progressMinor));
+
+  const trendPoints = (() => {
+    if (goal.fundingMode === "manual_envelope" && initialManualContributions !== undefined) {
+      const sorted = initialManualContributions
+        .slice()
+        .sort((a, b) => new Date(a.occurredAt).getTime() - new Date(b.occurredAt).getTime());
+      let running = 0;
+      return sorted.map((c) => {
+        running += c.type === "deposit" ? c.amountMinor : -c.amountMinor;
+        const d = new Date(c.occurredAt);
+        return {
+          label: shortDateFormatter.format(d),
+          fullDate: dateFormatter.format(d),
+          cumulativeMinor: running
+        };
+      });
+    }
+    if (initialContributions !== undefined) {
+      const sorted = initialContributions.items
+        .slice()
+        .sort((a, b) => new Date(a.occurredAt).getTime() - new Date(b.occurredAt).getTime());
+      let running = 0;
+      return sorted.map((txn) => {
+        running += txn.type === "income" ? txn.amountMinor : -txn.amountMinor;
+        const d = new Date(txn.occurredAt);
+        return {
+          label: shortDateFormatter.format(d),
+          fullDate: dateFormatter.format(d),
+          cumulativeMinor: running
+        };
+      });
+    }
+    return [];
+  })();
 
   async function confirmAbandon(): Promise<void> {
     try {
@@ -157,23 +216,136 @@ export function GoalDetail({
         </div>
       </SpotlightCard>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <Fact label="Plan" value={verdict.label} />
-        <Fact
-          label="Target date"
-          value={
-            goal.targetDate === undefined ? "No deadline" : dateFormatter.format(goal.targetDate)
-          }
-        />
-        <Fact
-          label="Monthly pace"
-          value={
-            plan?.requiredMonthlyMinor === null || plan?.requiredMonthlyMinor === undefined
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <SpotlightCard spotlightColor="var(--color-income)" className="p-5">
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Saved So Far
+          </p>
+          <p className="tnum mt-2 font-mono text-xl font-bold text-income">
+            {privacyMode ? (
+              "₹ ••••••"
+            ) : (
+              <CountUp
+                value={Math.max(0, goal.progressMinor) / 100}
+                format={(v: number) => formatSignedCompactMinor(Math.round(v * 100))}
+              />
+            )}
+          </p>
+          <p className="mt-1 text-xs text-foreground-muted">
+            of {privacyMode ? "••••" : formatMinor(goal.targetMinor)} target
+          </p>
+        </SpotlightCard>
+
+        <SpotlightCard spotlightColor="var(--color-chart-1)" className="p-5">
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Remaining Gap
+          </p>
+          <p className="tnum mt-2 font-mono text-xl font-bold text-foreground">
+            {privacyMode ? (
+              "₹ ••••••"
+            ) : (
+              <CountUp
+                value={remainingMinor / 100}
+                format={(v: number) => formatSignedCompactMinor(Math.round(v * 100))}
+              />
+            )}
+          </p>
+          <p className="mt-1 text-xs text-foreground-muted">{verdict.label}</p>
+        </SpotlightCard>
+
+        <SpotlightCard spotlightColor="var(--color-accent)" className="p-5">
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Monthly pace
+          </p>
+          <p className="tnum mt-2 font-mono text-xl font-bold text-foreground">
+            {plan?.requiredMonthlyMinor === null || plan?.requiredMonthlyMinor === undefined
               ? "Not enough history"
-              : formatMinor(plan.requiredMonthlyMinor)
-          }
-        />
+              : privacyMode
+                ? "₹ ••••••"
+                : formatMinor(plan.requiredMonthlyMinor)}
+          </p>
+          <p className="mt-1 text-xs text-foreground-muted">
+            {plan?.mode === "target_date" ? "Required per month" : "Observed rate"}
+          </p>
+        </SpotlightCard>
+
+        <SpotlightCard spotlightColor="var(--color-chart-4)" className="p-5">
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Target &amp; Projection
+          </p>
+          <p className="tnum mt-2 font-mono text-base font-bold text-foreground">
+            {goal.targetDate === undefined ? "No deadline" : dateFormatter.format(goal.targetDate)}
+          </p>
+          <p className="mt-1 text-xs text-foreground-muted">
+            {plan?.projectedCompletionDate
+              ? `Est. ${dateFormatter.format(plan.projectedCompletionDate)}`
+              : "Add entries to project date"}
+          </p>
+        </SpotlightCard>
       </div>
+
+      {trendPoints.length > 1 ? (
+        <ChartCard
+          eyebrow="Progress curve"
+          title="Contribution accumulation trend"
+          subtitle={`Cumulative build-up across ${trendPoints.length} entries`}
+          spotlightColor="var(--color-income)"
+        >
+          <div
+            role="img"
+            aria-label={`Cumulative contribution chart for ${goal.name}`}
+            className="h-[220px] w-full min-w-0"
+          >
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              initialDimension={{ width: 640, height: 220 }}
+            >
+              <AreaChart data={trendPoints} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--color-income)" stopOpacity={0.32} />
+                    <stop offset="100%" stopColor="var(--color-income)" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--color-grid)" />
+                <XAxis
+                  dataKey="label"
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={8}
+                  tick={{
+                    fill: "var(--color-foreground-muted)",
+                    fontSize: 11,
+                    fontFamily: "var(--font-mono)"
+                  }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  width={56}
+                  tickFormatter={(v: number) => formatYAxisTick(v, privacyMode)}
+                  tick={{
+                    fill: "var(--color-foreground-muted)",
+                    fontSize: 11,
+                    fontFamily: "var(--font-mono)"
+                  }}
+                />
+                <Tooltip content={<ChartTooltip />} />
+                <Area
+                  type="monotone"
+                  dataKey="cumulativeMinor"
+                  name="Saved"
+                  stroke="var(--color-income)"
+                  strokeWidth={2.5}
+                  fill={`url(#${gradientId})`}
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </ChartCard>
+      ) : null}
 
       {goal.fundingMode === "manual_envelope" ? (
         <ManualGoalContributions
@@ -205,14 +377,5 @@ export function GoalDetail({
         />
       ) : null}
     </section>
-  );
-}
-
-function Fact({ label, value }: Readonly<{ label: string; value: string }>): ReactNode {
-  return (
-    <StatCard as="div" padding="sm">
-      <StatCardLabel>{label}</StatCardLabel>
-      <p className="tnum mt-2 text-sm font-semibold text-foreground">{value}</p>
-    </StatCard>
   );
 }

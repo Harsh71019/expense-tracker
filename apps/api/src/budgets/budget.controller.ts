@@ -1,11 +1,13 @@
 import { Body, Controller, Get, Headers, Param, Patch, Put, Query, Res } from "@nestjs/common";
 import {
   BudgetIdSchema,
+  BudgetsOverviewQuerySchema,
   CategoryIdSchema,
   ListBudgetsQuerySchema,
   UpsertBudgetSchema,
   type Budget,
-  type BudgetPage
+  type BudgetPage,
+  type BudgetsOverviewResponse
 } from "@treasury-ops/shared";
 import type { Response } from "express";
 import { z } from "zod";
@@ -27,6 +29,14 @@ export class BudgetController {
     private readonly budgets: BudgetService,
     private readonly mutations: BudgetMutationService
   ) {}
+
+  @Get("overview")
+  overview(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<BudgetsOverviewResponse> {
+    return this.budgets.getOverview(user.id, BudgetsOverviewQuerySchema.parse(query));
+  }
 
   @Get()
   list(@CurrentUser() user: AuthenticatedUser, @Query() query: unknown): Promise<BudgetPage> {

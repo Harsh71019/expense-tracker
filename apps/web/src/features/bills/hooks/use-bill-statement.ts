@@ -60,6 +60,7 @@ export function useUploadBillStatement(
     onSettled: async () => {
       await Promise.all([
         client.invalidateQueries({ queryKey: qk.billDetail(billId) }),
+        client.invalidateQueries({ queryKey: qk.billsOverview() }),
         client.invalidateQueries({
           queryKey: [...qk.billDetail(billId), "statement-rows"]
         })

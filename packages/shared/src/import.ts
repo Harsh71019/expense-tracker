@@ -229,6 +229,20 @@ export const UpdateStagedRowSchema = z
     { message: "At least one field must be provided." }
   );
 
+export const ImportsOverviewSummarySchema = z.object({
+  totalBatches: z.number().int().min(0),
+  committedBatches: z.number().int().min(0),
+  revertedBatches: z.number().int().min(0),
+  failedBatches: z.number().int().min(0),
+  totalRowsImported: z.number().int().min(0),
+  totalRowsSkipped: z.number().int().min(0)
+});
+
+export const ImportsOverviewSchema = z.object({
+  summary: ImportsOverviewSummarySchema,
+  batches: z.array(ImportBatchSchema)
+});
+
 export type DateFormat = z.infer<typeof DateFormatSchema>;
 export type AmountConvention = z.infer<typeof AmountConventionSchema>;
 export type ColumnMapping = z.infer<typeof ColumnMappingSchema>;
@@ -248,3 +262,5 @@ export type PreviewStagedRowsQuery = z.infer<typeof PreviewStagedRowsQuerySchema
 export type StagedRowPage = z.infer<typeof StagedRowPageSchema>;
 export type UpdateStagedRow = z.infer<typeof UpdateStagedRowSchema>;
 export type AccountImportMapping = z.infer<typeof AccountImportMappingSchema>;
+export type ImportsOverviewSummary = z.infer<typeof ImportsOverviewSummarySchema>;
+export type ImportsOverview = z.infer<typeof ImportsOverviewSchema>;

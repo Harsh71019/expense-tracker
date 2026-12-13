@@ -245,6 +245,38 @@ export const EmiSummarySchema = z.object({
   byAccount: z.array(EmiAccountSummarySchema)
 });
 
+export const EmiMonthlySchedulePointSchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  label: z.string().min(1),
+  principalMinor: NonNegativeMinorSchema,
+  interestMinor: NonNegativeMinorSchema,
+  totalMinor: NonNegativeMinorSchema,
+  installmentsCount: z.number().int().min(0)
+});
+
+export const EmiOverviewSummarySchema = z.object({
+  totalActivePlans: z.number().int().min(0),
+  totalCompletedPlans: z.number().int().min(0),
+  totalCancelledPlans: z.number().int().min(0),
+  totalObservedInstallments: z.number().int().min(0),
+  totalOriginalPrincipalMinor: NonNegativeMinorSchema,
+  totalBilledPrincipalMinor: NonNegativeMinorSchema,
+  totalBilledInterestMinor: NonNegativeMinorSchema,
+  totalRemainingPrincipalMinor: NonNegativeMinorSchema,
+  upcomingInstallmentsCount: z.number().int().min(0),
+  nextExpectedTotalMinor: NonNegativeMinorSchema,
+  totalProjectedInterestMinor: NonNegativeMinorSchema,
+  principalPaidPct: z.number().int().min(0).max(100),
+  avgInterestRateBps: z.number().int().min(0).max(100_000).nullable()
+});
+
+export const EmiOverviewSchema = z.object({
+  summary: EmiOverviewSummarySchema,
+  byAccount: z.array(EmiAccountSummarySchema),
+  monthlySchedule: z.array(EmiMonthlySchedulePointSchema),
+  plans: z.array(EmiPlanSchema)
+});
+
 export const EmiInstallmentMutationResultSchema = z.object({
   plan: EmiPlanSchema,
   installment: EmiInstallmentSchema
@@ -265,4 +297,7 @@ export type CreateEmiInstallment = z.infer<typeof CreateEmiInstallmentSchema>;
 export type UpdateEmiInstallment = z.infer<typeof UpdateEmiInstallmentSchema>;
 export type EmiAccountSummary = z.infer<typeof EmiAccountSummarySchema>;
 export type EmiSummary = z.infer<typeof EmiSummarySchema>;
+export type EmiMonthlySchedulePoint = z.infer<typeof EmiMonthlySchedulePointSchema>;
+export type EmiOverviewSummary = z.infer<typeof EmiOverviewSummarySchema>;
+export type EmiOverview = z.infer<typeof EmiOverviewSchema>;
 export type EmiInstallmentMutationResult = z.infer<typeof EmiInstallmentMutationResultSchema>;

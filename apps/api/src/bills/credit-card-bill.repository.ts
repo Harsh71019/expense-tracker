@@ -6,7 +6,7 @@ import {
   type CreditCardBillId,
   type ListBillsQuery
 } from "@treasury-ops/shared";
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { DATABASE_CONNECTION } from "../common/db/db.module.js";
@@ -118,6 +118,46 @@ export class CreditCardBillRepository {
         hasMore,
         limit: query.limit
       }
+    };
+  }
+
+  async listAll(userId: string): Promise<CreditCardBill[]> {
+    const rows = await this.db
+      .select()
+      .from(creditCardBills)
+      .where(eq(creditCardBills.userId, userId))
+      .orderBy(desc(creditCardBills.dueDate), desc(creditCardBills.id));
+    const paid = await this.paidByBillIds(
+      userId,
+      rows.map((row) => row.id)
+    );
+    return rows.map((row) => toBill(row, paid.get(row.id) ?? 0));
+  }
+
+  async paidInPeriod(
+    userId: string,
+    start: Date,
+    end: Date
+  ): Promise<{ totalMinor: number; count: number }> {
+    const [row] = await this.db
+      .select({
+        total: sql<number>`COALESCE(SUM(${transactions.amountMinor}), 0)`.mapWith(Number),
+        count: sql<number>`COUNT(*)`.mapWith(Number)
+      })
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          isNotNull(transactions.billId),
+          eq(transactions.type, "income"),
+          eq(transactions.status, "posted"),
+          gte(transactions.occurredAt, start),
+          lt(transactions.occurredAt, end)
+        )
+      );
+    return {
+      totalMinor: row?.total ?? 0,
+      count: row?.count ?? 0
     };
   }
 

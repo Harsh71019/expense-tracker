@@ -34,6 +34,7 @@ import {
   BillDetailSchema,
   BillPageSchema,
   BillPaymentResultSchema,
+  BillsOverviewSchema,
   BillStatementRowIdSchema,
   BillStatementRowPageSchema,
   BillStatementRowSchema,
@@ -44,8 +45,11 @@ import {
   CashflowForecastSnapshotSchema,
   CategoryIdSchema,
   CategorySchema,
+  CategoriesOverviewQuerySchema,
+  CategoriesOverviewSchema,
   CategoryRuleIdSchema,
   CategoryRuleSchema,
+  CategoryRulesOverviewSchema,
   CategoryRecommendationQuerySchema,
   CategoryRecommendationResponseSchema,
   CreateAccountSchema,
@@ -69,6 +73,7 @@ import {
   DashboardSummarySchema,
   EmiInstallmentIdSchema,
   EmiInstallmentMutationResultSchema,
+  EmiOverviewSchema,
   EmiPlanDetailSchema,
   EmiPlanIdSchema,
   EmiPlanPageSchema,
@@ -83,6 +88,7 @@ import {
   MonthlySpendingSchema,
   SalaryPulseSchema,
   ExportCsvQuerySchema,
+  ExportPreviewSchema,
   ListTransactionsQuerySchema,
   ListCategoriesQuerySchema,
   ProblemDetailsSchema,
@@ -96,6 +102,9 @@ import {
   TopSpendingQuerySchema,
   TransactionIdSchema,
   TransactionInsightsSchema,
+  TransactionOverviewQuerySchema,
+  TransactionOverviewSchema,
+  QuickPresetsResponseSchema,
   TransactionPageSchema,
   TransactionSchema,
   UpdateCategoryGroupSchema,
@@ -104,12 +113,18 @@ import {
   CreateTransferSchema,
   TransferSchema,
   TransferReversalSchema,
+  TransfersOverviewQuerySchema,
+  TransfersOverviewSchema,
   TransferGroupIdSchema,
   CreateAssetSchema,
   AssetSchema,
+  AssetsOverviewQuerySchema,
+  AssetsOverviewSchema,
   AssetIdSchema,
   BudgetIdSchema,
   BudgetPageSchema,
+  BudgetsOverviewQuerySchema,
+  BudgetsOverviewResponseSchema,
   BudgetSchema,
   CreateValuationSchema,
   MarketRatesSchema,
@@ -117,6 +132,7 @@ import {
   ValuationPageSchema,
   NetWorthSchema,
   ImportBatchSchema,
+  ImportsOverviewSchema,
   ImportReconciliationSummarySchema,
   AccountImportMappingSchema,
   ImportBatchIdSchema,
@@ -147,6 +163,9 @@ import {
   UpsertProtectionSchema,
   MonthSchema,
   MonthlyReportSchema,
+  ReportsOverviewQuerySchema,
+  ReportsOverviewSchema,
+  InsightsOverviewSchema,
   CreateRecurringRuleSchema,
   CreateGoalSchema,
   CreateGoalContributionSchema,
@@ -154,6 +173,7 @@ import {
   GoalIdSchema,
   GoalPlanSchema,
   GoalSchema,
+  GoalsOverviewSchema,
   ListGoalsQuerySchema,
   ListBillsQuerySchema,
   ListBillStatementRowsQuerySchema,
@@ -163,6 +183,7 @@ import {
   RecurringOccurrenceIdSchema,
   RecurringOccurrencePageSchema,
   RecurringOccurrenceSchema,
+  RecurringOverviewSchema,
   RecurringReconciliationReviewItemSchema,
   ReorderGoalsSchema,
   RecurringReconciliationIdSchema,
@@ -185,6 +206,7 @@ import {
   ListSpendingWarningsQuerySchema,
   SpendingWarningIdSchema,
   SpendingWarningPageSchema,
+  SpendingWarningsOverviewSchema,
   UpdateGoalSchema,
   ListBudgetsQuerySchema,
   UpsertBudgetSchema,
@@ -232,6 +254,7 @@ import {
   ReceivablePageSchema,
   ReceivableSchema,
   ReceivableSummarySchema,
+  ReceivablesOverviewSchema,
   RecordReceivableRepaymentSchema,
   UpdateReceivableMetadataSchema,
   AssetFundingIdSchema,
@@ -274,7 +297,9 @@ const Account = AccountSchema.meta({ id: "Account" });
 const AccountInsights = AccountInsightsSchema.meta({ id: "AccountInsights" });
 const AccountsOverview = AccountsOverviewSchema.meta({ id: "AccountsOverview" });
 const Category = CategorySchema.meta({ id: "Category" });
+const CategoriesOverview = CategoriesOverviewSchema.meta({ id: "CategoriesOverview" });
 const CategoryRule = CategoryRuleSchema.meta({ id: "CategoryRule" });
+const CategoryRulesOverview = CategoryRulesOverviewSchema.meta({ id: "CategoryRulesOverview" });
 const CategoryRecommendationResponse = CategoryRecommendationResponseSchema.meta({
   id: "CategoryRecommendationResponse"
 });
@@ -287,12 +312,17 @@ const BatchCategorizeTransactionsResult = BatchCategorizeTransactionsResultSchem
 const ProblemDetails = ProblemDetailsSchema.meta({ id: "ProblemDetails" });
 const Transfer = TransferSchema.meta({ id: "Transfer" });
 const TransferReversal = TransferReversalSchema.meta({ id: "TransferReversal" });
+const TransfersOverview = TransfersOverviewSchema.meta({ id: "TransfersOverview" });
 const Asset = AssetSchema.meta({ id: "Asset" });
+const AssetsOverview = AssetsOverviewSchema.meta({ id: "AssetsOverview" });
 const MarketRates = MarketRatesSchema.meta({ id: "MarketRates" });
 const Valuation = ValuationSchema.meta({ id: "Valuation" });
 const ValuationPage = ValuationPageSchema.meta({ id: "ValuationPage" });
 const NetWorth = NetWorthSchema.meta({ id: "NetWorth" });
 const ImportBatch = ImportBatchSchema.meta({ id: "ImportBatch" });
+const ImportsOverview = ImportsOverviewSchema.meta({ id: "ImportsOverview" });
+const ExportPreview = ExportPreviewSchema.meta({ id: "ExportPreview" });
+const QuickPresetsResponse = QuickPresetsResponseSchema.meta({ id: "QuickPresetsResponse" });
 const ImportReconciliationSummary = ImportReconciliationSummarySchema.meta({
   id: "ImportReconciliationSummary"
 });
@@ -310,10 +340,16 @@ const ProtectionSnapshot = ProtectionSnapshotSchema.meta({ id: "ProtectionSnapsh
 const DeclaredDebt = DeclaredDebtSchema.meta({ id: "DeclaredDebt" });
 const DeclaredDebtPage = DeclaredDebtPageSchema.meta({ id: "DeclaredDebtPage" });
 const MonthlyReport = MonthlyReportSchema.meta({ id: "MonthlyReport" });
+const ReportsOverview = ReportsOverviewSchema.meta({ id: "ReportsOverview" });
+const InsightsOverview = InsightsOverviewSchema.meta({ id: "InsightsOverview" });
+const SpendingWarningsOverview = SpendingWarningsOverviewSchema.meta({
+  id: "SpendingWarningsOverview"
+});
 const RecurringRule = RecurringRuleSchema.meta({ id: "RecurringRule" });
 const DetectedStreamPage = DetectedStreamPageSchema.meta({ id: "DetectedStreamPage" });
 const DetectedStreamReview = DetectedStreamReviewSchema.meta({ id: "DetectedStreamReview" });
 const RecurringStats = RecurringStatsSchema.meta({ id: "RecurringStats" });
+const RecurringOverview = RecurringOverviewSchema.meta({ id: "RecurringOverview" });
 const RecurringReconciliation = RecurringReconciliationSchema.meta({
   id: "RecurringReconciliation"
 });
@@ -330,9 +366,13 @@ const DismissSpendingWarningResponse = DismissSpendingWarningResponseSchema.meta
 });
 const Budget = BudgetSchema.meta({ id: "Budget" });
 const BudgetPage = BudgetPageSchema.meta({ id: "BudgetPage" });
+const BudgetsOverviewResponse = BudgetsOverviewResponseSchema.meta({
+  id: "BudgetsOverviewResponse"
+});
 const Goal = GoalSchema.meta({ id: "Goal" });
 const GoalContribution = GoalContributionSchema.meta({ id: "GoalContribution" });
 const GoalPlan = GoalPlanSchema.meta({ id: "GoalPlan" });
+const GoalsOverview = GoalsOverviewSchema.meta({ id: "GoalsOverview" });
 const Receivable = ReceivableSchema.meta({ id: "Receivable" });
 const ReceivablePage = ReceivablePageSchema.meta({ id: "ReceivablePage" });
 const ReceivableEventPage = ReceivableEventPageSchema.meta({ id: "ReceivableEventPage" });
@@ -340,6 +380,7 @@ const ReceivableMutationResult = ReceivableMutationResultSchema.meta({
   id: "ReceivableMutationResult"
 });
 const ReceivableSummary = ReceivableSummarySchema.meta({ id: "ReceivableSummary" });
+const ReceivablesOverview = ReceivablesOverviewSchema.meta({ id: "ReceivablesOverview" });
 const PendingTransaction = PendingTransactionSchema.meta({ id: "PendingTransaction" });
 const DashboardSummary = DashboardSummarySchema.meta({ id: "DashboardSummary" });
 const RecentActivityItem = RecentActivityItemSchema.meta({ id: "RecentActivityItem" });
@@ -360,6 +401,7 @@ const InvestmentPulse = InvestmentPulseSchema.meta({ id: "InvestmentPulse" });
 const LifetimeStats = LifetimeStatsSchema.meta({ id: "LifetimeStats" });
 const CreditCardBill = CreditCardBillSchema.meta({ id: "CreditCardBill" });
 const BillPage = BillPageSchema.meta({ id: "BillPage" });
+const BillsOverview = BillsOverviewSchema.meta({ id: "BillsOverview" });
 const BillDetail = BillDetailSchema.meta({ id: "BillDetail" });
 const BillStatementUpload = BillStatementUploadSchema.meta({ id: "BillStatementUpload" });
 const BillStatementRow = BillStatementRowSchema.meta({ id: "BillStatementRow" });
@@ -567,6 +609,17 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/imports/overview",
+  operationId: "getImportsOverview",
+  security: secured,
+  responses: {
+    200: { description: "Import batches summary & list", ...json(ImportsOverview) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/imports",
   security: secured,
   responses: {
@@ -700,6 +753,21 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/categories/overview",
+  operationId: "getCategoriesOverview",
+  security: secured,
+  request: { query: CategoriesOverviewQuerySchema },
+  responses: {
+    200: {
+      description: "Categories with monthly spend, rule coverage, and budget metrics",
+      ...json(CategoriesOverview)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/categories",
   security: securedByKeyOrCookie,
   request: { query: ListCategoriesQuerySchema },
@@ -810,6 +878,20 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/category-rules/overview",
+  operationId: "getCategoryRulesOverview",
+  security: secured,
+  responses: {
+    200: {
+      description: "Category rules with 90d auto-match rate and unmatched merchants",
+      ...json(CategoryRulesOverview)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/category-rules",
   security: secured,
   responses: {
@@ -885,6 +967,35 @@ registry.registerPath({
   security: secured,
   responses: {
     200: { description: "Current IST-month transaction insights", ...json(TransactionInsights) },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/transactions/quick-presets",
+  operationId: "getTransactionQuickPresets",
+  security: secured,
+  responses: {
+    200: {
+      description: "Frequent recent transaction presets for quick entry",
+      ...json(QuickPresetsResponse)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/transactions/overview",
+  operationId: "getTransactionsOverview",
+  security: secured,
+  request: { query: TransactionOverviewQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Windowed transaction overview with KPIs, inflow/outflow series, and category mix",
+      ...json(TransactionOverviewSchema.meta({ id: "TransactionOverview" }))
+    },
     ...problemResponses
   }
 });
@@ -1017,6 +1128,22 @@ registry.registerPath({
 });
 
 registry.registerPath({
+  method: "get",
+  path: "/v1/transfers/overview",
+  operationId: "getTransfersOverview",
+  security: secured,
+  request: { query: TransfersOverviewQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Transfers overview with moved volume, category split, account corridors, and time-series flow",
+      ...json(TransfersOverview)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
   method: "post",
   path: "/v1/transfers",
   operationId: "createTransfer",
@@ -1076,6 +1203,21 @@ registry.registerPath({
   security: secured,
   responses: {
     200: { description: "Asset list", ...json(z.array(Asset)) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/assets/overview",
+  operationId: "getAssetsOverview",
+  security: secured,
+  request: { query: AssetsOverviewQuerySchema },
+  responses: {
+    200: {
+      description: "Consolidated assets & net worth overview, history curve, and stale alerts",
+      ...json(AssetsOverview)
+    },
     ...problemResponses
   }
 });
@@ -1324,6 +1466,20 @@ registry.registerPath({
 });
 registry.registerPath({
   method: "get",
+  path: "/v1/receivables/overview",
+  operationId: "getReceivablesOverview",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Receivables overview with aging buckets, recovery rate, counterparty breakdown, and 30-day repayment velocity",
+      ...json(ReceivablesOverview)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
   path: "/v1/receivables/{receivableId}",
   operationId: "getReceivable",
   security: secured,
@@ -1423,12 +1579,42 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/reports/overview",
+  operationId: "getReportsOverview",
+  security: secured,
+  request: { query: ReportsOverviewQuerySchema },
+  responses: {
+    200: {
+      description: "Monthly report with MoM deltas, rolling averages, and variance",
+      ...json(ReportsOverview)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/reports/monthly/{month}",
   security: secured,
   request: { params: month },
   responses: {
     200: { description: "Monthly report", ...json(MonthlyReport) },
     404: { description: "Not found", ...json(ProblemDetails) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/export/preview",
+  operationId: "getExportPreview",
+  security: secured,
+  request: { query: ExportCsvQuerySchema },
+  responses: {
+    200: {
+      description: "CSV export preview metrics (row count, date span, totals)",
+      ...json(ExportPreview)
+    },
     ...problemResponses
   }
 });
@@ -1740,6 +1926,19 @@ registry.registerPath({
   }
 });
 registry.registerPath({
+  method: "get",
+  path: "/v1/recurring/overview",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Consolidated recurring workspace overview with rules, stats, detected streams, reconciliations, cadence/category mix, and upcoming 30-day schedule",
+      ...json(RecurringOverview)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
   method: "post",
   path: "/v1/recurring",
   security: secured,
@@ -1869,6 +2068,20 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/spending-warnings/overview",
+  operationId: "getSpendingWarningsOverview",
+  security: secured,
+  responses: {
+    200: {
+      description: "Active spending warnings summary metrics, category spikes, and coverage",
+      ...json(SpendingWarningsOverview)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/spending-warnings",
   security: secured,
   request: { query: ListSpendingWarningsQuerySchema },
@@ -1920,6 +2133,22 @@ registry.registerPath({
   },
   responses: {
     202: { description: "Import parse workflow accepted", ...json(ImportBatch) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/goals/overview",
+  operationId: "getGoalsOverview",
+  security: secured,
+  request: { query: GoalFeasibilityQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Consolidated goals overview: active/achieved goals, all plans, feasibility report, safety buffer, and timeline",
+      ...json(GoalsOverview)
+    },
     ...problemResponses
   }
 });
@@ -2078,6 +2307,22 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/budgets/overview",
+  operationId: "getBudgetsOverview",
+  security: secured,
+  request: { query: BudgetsOverviewQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Monthly budget overview, calendar pace summary, category bars, and 6-month adherence trend",
+      ...json(BudgetsOverviewResponse)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/budgets",
   security: secured,
   request: { query: ListBudgetsQuerySchema },
@@ -2211,6 +2456,21 @@ registry.registerPath({
     ...problemResponses
   }
 });
+registry.registerPath({
+  method: "get",
+  path: "/v1/insights/overview",
+  operationId: "getInsightsOverview",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Behavioral spending insights digest: MoM delta, weekday vs weekend burn, and merchant creep",
+      ...json(InsightsOverview)
+    },
+    ...problemResponses
+  }
+});
+
 registry.registerPath({
   method: "get",
   path: "/v1/insights/cash-flow-forecast",
@@ -2391,6 +2651,19 @@ registry.registerPath({
   request: { query: ListBillsQuerySchema },
   responses: {
     200: { description: "Credit-card bill page", ...json(BillPage) },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/bills/overview",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Credit-card bills overview with cycle dues, card utilization, 6-month trend, and reconciliation rate",
+      ...json(BillsOverview)
+    },
     ...problemResponses
   }
 });
@@ -3163,6 +3436,7 @@ const EmiPlanComponent = EmiPlanSchema.meta({ id: "EmiPlan" });
 const EmiPlanPageComponent = EmiPlanPageSchema.meta({ id: "EmiPlanPage" });
 const EmiPlanDetailComponent = EmiPlanDetailSchema.meta({ id: "EmiPlanDetail" });
 const EmiSummaryComponent = EmiSummarySchema.meta({ id: "EmiSummary" });
+const EmiOverviewComponent = EmiOverviewSchema.meta({ id: "EmiOverview" });
 const EmiInstallmentMutationResultComponent = EmiInstallmentMutationResultSchema.meta({
   id: "EmiInstallmentMutationResult"
 });
@@ -3197,6 +3471,21 @@ registry.registerPath({
     },
     404: { description: "Account or linked transaction not found", ...json(ProblemDetails) },
     ...idempotencyConflictResponse,
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/emis/overview",
+  operationId: "getEmiOverview",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Complete EMI workspace overview with summary metrics, 12-month runoff schedule, per-card breakdown, and all plans",
+      ...json(EmiOverviewComponent)
+    },
     ...problemResponses
   }
 });

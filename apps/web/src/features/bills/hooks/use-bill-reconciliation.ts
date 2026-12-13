@@ -42,6 +42,7 @@ async function invalidateBill(
   await Promise.all([
     client.invalidateQueries({ queryKey: qk.billDetail(billId) }),
     client.invalidateQueries({ queryKey: qk.billLists() }),
+    client.invalidateQueries({ queryKey: qk.billsOverview() }),
     client.invalidateQueries({ queryKey: [...qk.billDetail(billId), "statement-rows"] })
   ]);
 }

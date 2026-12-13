@@ -91,6 +91,7 @@ export function useResolveRecurringReconciliation(): ReturnType<
     onSuccess: () => {
       setIdempotencyKey(generateRequestId());
       void queryClient.invalidateQueries({ queryKey: qk.recurringReconciliations() });
+      void queryClient.invalidateQueries({ queryKey: qk.recurringOverview() });
     }
   });
 }

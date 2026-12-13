@@ -12,8 +12,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { AnimatedList, AnimatedListItem, RubberSegment } from "@/components/bits";
-import { Button, PageHeader, StatCard } from "@/components/ui";
+import {
+  AnimatedList,
+  AnimatedListItem,
+  BorderGlow,
+  CountUp,
+  RubberSegment,
+  SpotlightCard
+} from "@/components/bits";
+import { Button } from "@/components/ui";
+import Link from "next/link";
 import { apiClient } from "@/lib/api/client";
 import { toAppError } from "@/lib/api/problem";
 import { generateRequestId } from "@/lib/request-id";
@@ -177,64 +185,83 @@ export function ReviewInboxPage({
   }
 
   return (
-    <div className="space-y-6 pb-12">
-      <PageHeader
-        eyebrow="Review"
-        title="Personal Review Inbox"
-        description="Impact-and-uncertainty prioritized advisory reviews for categories, recurring changes, and spending shifts."
-        action={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleSync}
-            disabled={isSyncing}
-            className="h-9 gap-1.5 rounded-full border-line bg-surface-muted/60 px-4 text-xs font-medium hover:border-line-strong"
-          >
-            {isSyncing ? "Syncing..." : "Sync review items ↻"}
-          </Button>
-        }
-      />
+    <div className="space-y-5 pb-12">
+      <BorderGlow className="w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <p className="font-mono text-2xs font-semibold tracking-[1.4px] text-foreground-muted uppercase">
+              Review &amp; triage
+            </p>
+            <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              Personal Review Inbox
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/category-rules"
+              className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface-muted/45 px-3.5 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+            >
+              Auto-Match Rules
+            </Link>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleSync}
+              disabled={isSyncing}
+              className="h-9 gap-1.5 rounded-full border-line bg-surface-muted/60 px-4 text-xs font-medium hover:border-line-strong"
+            >
+              {isSyncing ? "Syncing..." : "Sync review items ↻"}
+            </Button>
+          </div>
+        </div>
+      </BorderGlow>
 
       {summary ? (
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-          <StatCard padding="sm" spotlightColor="var(--color-accent)">
+          <SpotlightCard spotlightColor="var(--color-accent)" className="p-5">
             <p className="font-mono text-2xs uppercase tracking-wider text-foreground-muted">
               Active Items
             </p>
             <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
-              {summary.activeCount}
+              <CountUp value={summary.activeCount} />
             </p>
             <p className="mt-0.5 text-2xs text-foreground-muted">Unreviewed advisory prompts</p>
-          </StatCard>
-          <StatCard padding="sm" spotlightColor="var(--color-chart-3)">
+          </SpotlightCard>
+          <SpotlightCard spotlightColor="var(--color-chart-3)" className="p-5">
             <p className="font-mono text-2xs uppercase tracking-wider text-foreground-muted">
               Highest Urgency
             </p>
             <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
-              {summary.highestPriorityScore !== null
-                ? `${summary.highestPriorityScore} bps`
-                : "None"}
+              {summary.highestPriorityScore !== null ? (
+                <CountUp
+                  value={summary.highestPriorityScore}
+                  format={(v: number) => `${Math.round(v)} bps`}
+                />
+              ) : (
+                "None"
+              )}
             </p>
             <p className="mt-0.5 text-2xs text-foreground-muted">Priority factor score</p>
-          </StatCard>
-          <StatCard padding="sm" spotlightColor="var(--color-chart-2)">
+          </SpotlightCard>
+          <SpotlightCard spotlightColor="var(--color-chart-2)" className="p-5">
             <p className="font-mono text-2xs uppercase tracking-wider text-foreground-muted">
               Categories to Review
             </p>
             <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
-              {summary.categorySuggestionCount}
+              <CountUp value={summary.categorySuggestionCount} />
             </p>
             <p className="mt-0.5 text-2xs text-foreground-muted">Uncertain category predictions</p>
-          </StatCard>
-          <StatCard padding="sm" spotlightColor="var(--color-chart-4)">
+          </SpotlightCard>
+          <SpotlightCard spotlightColor="var(--color-chart-4)" className="p-5">
             <p className="font-mono text-2xs uppercase tracking-wider text-foreground-muted">
-              Recurring & Changes
+              Recurring &amp; Changes
             </p>
             <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
-              {summary.recurringStreamCount + summary.recurringChangeCount}
+              <CountUp value={summary.recurringStreamCount + summary.recurringChangeCount} />
             </p>
-            <p className="mt-0.5 text-2xs text-foreground-muted">Stream shifts & candidates</p>
-          </StatCard>
+            <p className="mt-0.5 text-2xs text-foreground-muted">Stream shifts &amp; candidates</p>
+          </SpotlightCard>
         </div>
       ) : null}
 

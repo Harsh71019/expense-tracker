@@ -7,25 +7,29 @@ import type {
   GoalPlan,
   GoalScenarioAllocation,
   GoalScenarioType,
+  GoalsOverview,
   SafetyBufferState
 } from "@treasury-ops/shared";
-import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import { Plus } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 
-import { AnimatedList, AnimatedListItem, CountUp } from "@/components/bits";
+import { AnimatedList, AnimatedListItem, BorderGlow, CountUp } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Money } from "@/components/ui/money";
-import { PageHeader } from "@/components/ui/page-header";
 import { StatCard, StatCardLabel, StatCardValue } from "@/components/ui/stat-card";
 import { toast } from "@/lib/toast";
 
 import { useGoalPlan } from "../hooks/use-goal-plan";
 import { useAbandonGoal, useGoals, useReorderGoals } from "../hooks/use-goals";
+import { useGoalsOverview } from "../hooks/use-goals-overview";
 import { AbandonGoalDialog } from "./abandon-goal-dialog";
 import { GoalCard } from "./goal-card";
+import { GoalContributionDrawer } from "./goal-contribution-drawer";
 import { GoalEditorDrawer } from "./goal-editor-drawer";
 import { GoalFeasibilityStudio } from "./goal-feasibility-studio";
+import { GoalsKpiStrip } from "./goals-kpi-strip";
+import { GoalsTimelinePanel } from "./goals-timeline-panel";
 
 type GoalManagerProps = Readonly<{
   initialActive: Goal[];
@@ -34,11 +38,12 @@ type GoalManagerProps = Readonly<{
   accounts: Account[];
   feasibility?: GoalFeasibilityReport | null | undefined;
   safetyBuffer?: SafetyBufferState | null | undefined;
+  initialOverview?: GoalsOverview | null | undefined;
 }>;
 
 type ActiveGoalCardProps = Readonly<{
   goal: Goal;
-  initialPlan: GoalPlan | undefined;
+  hydratedPlan: GoalPlan | undefined;
   accountName: string | undefined;
   allocation?: GoalScenarioAllocation | undefined;
   canMoveUp: boolean;
@@ -46,24 +51,26 @@ type ActiveGoalCardProps = Readonly<{
   onMoveUp: () => void;
   onMoveDown: () => void;
   onAbandon: (goal: Goal) => void;
+  onContribute: (goal: Goal) => void;
 }>;
 
 function ActiveGoalCard({
   goal,
-  initialPlan,
+  hydratedPlan,
   accountName,
   allocation,
   canMoveUp,
   canMoveDown,
   onMoveUp,
   onMoveDown,
-  onAbandon
+  onAbandon,
+  onContribute
 }: ActiveGoalCardProps): ReactNode {
-  const plan = useGoalPlan(goal.id, initialPlan);
+  const plan = useGoalPlan(goal.id, hydratedPlan);
   return (
     <GoalCard
       goal={goal}
-      plan={plan.data}
+      plan={hydratedPlan ?? plan.data}
       accountName={accountName}
       allocation={allocation}
       canMoveUp={canMoveUp}
@@ -71,6 +78,7 @@ function ActiveGoalCard({
       onMoveUp={onMoveUp}
       onMoveDown={onMoveDown}
       onAbandon={onAbandon}
+      onContribute={onContribute}
     />
   );
 }
@@ -81,26 +89,37 @@ export function GoalManager({
   initialPlans,
   accounts,
   feasibility = null,
-  safetyBuffer = null
+  safetyBuffer = null,
+  initialOverview
 }: GoalManagerProps): ReactNode {
-  const activeQuery = useGoals("active", initialActive);
-  const achievedQuery = useGoals("achieved", initialAchieved);
+  const overviewQuery = useGoalsOverview(initialOverview);
+  const overview = overviewQuery.data ?? initialOverview ?? undefined;
+
+  const activeQuery = useGoals("active", overview?.active ?? initialActive);
+  const achievedQuery = useGoals("achieved", overview?.achieved ?? initialAchieved);
   const reorder = useReorderGoals();
   const abandon = useAbandonGoal();
   const [createOpen, setCreateOpen] = useState(false);
   const [achievedOpen, setAchievedOpen] = useState(false);
   const [abandonTarget, setAbandonTarget] = useState<Goal>();
+  const [contributeTarget, setContributeTarget] = useState<Goal>();
   const [searchQuery, setSearchQuery] = useState("");
-  const [order, setOrder] = useState(() => initialActive.map((goal) => goal.id));
+  const [order, setOrder] = useState(() =>
+    (overview?.active ?? initialActive).map((goal) => goal.id)
+  );
   const [selectedScenarioType, setSelectedScenarioType] =
     useState<GoalScenarioType>("priority_order");
 
-  const active = activeQuery.data ?? initialActive;
-  const achieved = achievedQuery.data ?? initialAchieved;
+  const active = overview?.active ?? activeQuery.data ?? initialActive;
+  const achieved = overview?.achieved ?? achievedQuery.data ?? initialAchieved;
+  const plans = overview?.plans ?? initialPlans;
+  const effectiveAccounts = overview?.accounts ?? accounts;
+  const effectiveFeasibility = overview?.feasibility ?? feasibility;
+  const effectiveSafetyBuffer = overview?.safetyBuffer ?? safetyBuffer;
 
   const currentScenario =
-    feasibility?.scenarios.find((s) => s.scenarioType === selectedScenarioType) ??
-    feasibility?.scenarios[0];
+    effectiveFeasibility?.scenarios.find((s) => s.scenarioType === selectedScenarioType) ??
+    effectiveFeasibility?.scenarios[0];
   const scenarioAllocationsMap = new Map(
     currentScenario?.allocations.map((a) => [a.goalId, a]) ?? []
   );
@@ -132,7 +151,7 @@ export function GoalManager({
     orderedActive = orderedActive.filter((goal) => goal.name.toLowerCase().includes(q));
   }
 
-  const accountById = new Map(accounts.map((account) => [account.id, account.name]));
+  const accountById = new Map(effectiveAccounts.map((account) => [account.id, account.name]));
 
   async function move(index: number, delta: -1 | 1): Promise<void> {
     const nextIndex = index + delta;
@@ -164,19 +183,30 @@ export function GoalManager({
   }
 
   return (
-    <section className="space-y-6">
-      <PageHeader
-        eyebrow="Planning · Savings"
-        title="Goals"
-        description="Target savings, funded progress, and milestones."
-        action={
-          <Button type="button" className="w-full sm:w-auto" onClick={() => setCreateOpen(true)}>
-            <span className="mr-1 text-base leading-none">+</span> New goal
-          </Button>
-        }
-      />
+    <section className="space-y-5">
+      <BorderGlow className="w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <p className="font-mono text-2xs font-semibold tracking-[1.4px] text-foreground-muted uppercase">
+              Planning · Savings
+            </p>
+            <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              Goals &amp; milestones
+            </h1>
+          </div>
 
-      {active.length > 0 ? (
+          <Button type="button" className="rounded-full" onClick={() => setCreateOpen(true)}>
+            <Plus className="mr-1 h-4 w-4" /> New goal
+          </Button>
+        </div>
+      </BorderGlow>
+
+      {overview !== undefined ? (
+        <>
+          <GoalsKpiStrip summary={overview.summary} />
+          <GoalsTimelinePanel timeline={overview.timeline} />
+        </>
+      ) : active.length > 0 ? (
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
           <StatCard as="div" padding="sm" spotlightColor="var(--color-chart-1)">
             <StatCardLabel>Total Target</StatCardLabel>
@@ -206,8 +236,8 @@ export function GoalManager({
       ) : null}
 
       <GoalFeasibilityStudio
-        feasibility={feasibility}
-        safetyBuffer={safetyBuffer}
+        feasibility={effectiveFeasibility}
+        safetyBuffer={effectiveSafetyBuffer}
         activeGoals={active}
         selectedScenarioType={selectedScenarioType}
         onSelectScenarioType={setSelectedScenarioType}
@@ -262,7 +292,7 @@ export function GoalManager({
             <AnimatedListItem key={goal.id} index={index}>
               <ActiveGoalCard
                 goal={goal}
-                initialPlan={initialPlans.find((plan) => plan.goalId === goal.id)}
+                hydratedPlan={plans.find((plan) => plan.goalId === goal.id)}
                 allocation={scenarioAllocationsMap.get(goal.id)}
                 accountName={
                   goal.linkedAccountId === undefined
@@ -274,6 +304,7 @@ export function GoalManager({
                 onMoveUp={() => void move(index, -1)}
                 onMoveDown={() => void move(index, 1)}
                 onAbandon={setAbandonTarget}
+                onContribute={setContributeTarget}
               />
             </AnimatedListItem>
           ))}
@@ -317,8 +348,15 @@ export function GoalManager({
       )}
 
       {createOpen ? (
-        <GoalEditorDrawer accounts={accounts} onClose={() => setCreateOpen(false)} />
+        <GoalEditorDrawer accounts={effectiveAccounts} onClose={() => setCreateOpen(false)} />
       ) : null}
+      {contributeTarget === undefined ? null : (
+        <GoalContributionDrawer
+          goal={contributeTarget}
+          defaultType="deposit"
+          onClose={() => setContributeTarget(undefined)}
+        />
+      )}
       {abandonTarget === undefined ? null : (
         <AbandonGoalDialog
           goal={abandonTarget}

@@ -36,11 +36,15 @@ describe("OpenApiController", () => {
       expect(paths).toContain("/v1/goals/{goalId}/plan");
       expect(paths).toContain("/v1/imports/accounts/{accountId}/mapping");
       expect(paths).toContain("/v1/bills");
+      expect(paths).toContain("/v1/bills/overview");
       expect(paths).toContain("/v1/bills/{billId}");
       expect(paths).toContain("/v1/bills/{billId}/statement");
       expect(paths).toContain("/v1/bills/{billId}/statement/rows");
       expect(paths).toContain("/v1/bills/{billId}/pay");
       expect(paths).toContain("/v1/credit-card-payments");
+      expect(paths).toContain("/v1/recurring/overview");
+      expect(paths).toContain("/v1/transfers/overview");
+      expect(paths).toContain("/v1/receivables/overview");
       expect(paths).toContain("/v1/spending-warnings");
       expect(paths).toContain("/v1/spending-warnings/{warningId}/dismiss");
       expect(paths).toContain("/v1/assets/{assetId}/market-link");

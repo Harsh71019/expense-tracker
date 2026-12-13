@@ -3,7 +3,8 @@ import {
   ListSpendingWarningsQuerySchema,
   SpendingWarningIdSchema,
   type DismissSpendingWarningResponse,
-  type SpendingWarningPage
+  type SpendingWarningPage,
+  type SpendingWarningsOverview
 } from "@treasury-ops/shared";
 import type { Response } from "express";
 import { z } from "zod";
@@ -27,6 +28,11 @@ export class SpendingWarningsController {
     private readonly warnings: SpendingWarningsService,
     private readonly mutations: SpendingWarningsMutationService
   ) {}
+
+  @Get("overview")
+  overview(@CurrentUser() user: AuthenticatedUser): Promise<SpendingWarningsOverview> {
+    return this.warnings.getOverview(user.id);
+  }
 
   @Get()
   list(

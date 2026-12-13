@@ -1,6 +1,11 @@
 "use client";
 
-import type { Asset, NetWorthAsset } from "@treasury-ops/shared";
+import {
+  formatSignedCompactMinor,
+  type Asset,
+  type AssetOverviewItem,
+  type NetWorthAsset
+} from "@treasury-ops/shared";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
@@ -40,24 +45,41 @@ function subMeta(asset: Asset): string {
 type AssetCardProps = Readonly<{
   asset: Asset;
   netWorthEntry: NetWorthAsset | undefined;
+  overviewItem?: AssetOverviewItem | undefined;
   onAddValuation: (asset: Asset) => void;
   onHistory?: (asset: Asset) => void;
   onClose?: (asset: Asset) => void;
 }>;
 
-export function AssetCard({ asset, netWorthEntry, onAddValuation }: AssetCardProps): ReactNode {
-  const valuations = useValuations(asset.id);
+export function AssetCard({
+  asset,
+  netWorthEntry,
+  overviewItem,
+  onAddValuation
+}: AssetCardProps): ReactNode {
+  const valuations = useValuations(asset.id, undefined, overviewItem === undefined);
   const items = valuations.data?.items ?? [];
   const latest = items[0];
   const color = ASSET_KIND_COLOR[asset.kind];
 
-  const valueMinor = latest?.valueMinor ?? netWorthEntry?.valueMinor;
-  const valuedAt = latest?.valuedAt ?? netWorthEntry?.valuedAt ?? undefined;
-  const isProjected = latest?.source === "maturity_projection";
-  const sparklineValues = items
-    .slice()
-    .reverse()
-    .map((valuation) => valuation.valueMinor);
+  const valueMinor =
+    overviewItem?.currentValueMinor ?? latest?.valueMinor ?? netWorthEntry?.valueMinor;
+  const valuedAt =
+    overviewItem?.valuedAt ?? latest?.valuedAt ?? netWorthEntry?.valuedAt ?? undefined;
+  const isProjected =
+    overviewItem !== undefined
+      ? overviewItem.latestSource === "maturity_projection"
+      : latest?.source === "maturity_projection";
+  const isStale = overviewItem?.isStale ?? false;
+  const sparklineValues =
+    overviewItem !== undefined
+      ? overviewItem.sparklineMinor
+      : items
+          .slice()
+          .reverse()
+          .map((valuation) => valuation.valueMinor);
+  const valuationCount =
+    overviewItem !== undefined ? overviewItem.sparklineMinor.length : items.length;
 
   const medallionStyle: CSSProperties = {
     background: tint(color, 0.14),
@@ -117,14 +139,34 @@ export function AssetCard({ asset, netWorthEntry, onAddValuation }: AssetCardPro
             ) : (
               <SignedMoney minor={valueMinor} size="lg" />
             )}
-            <div className="tnum mt-1.5 flex items-center gap-1.5 font-mono text-2xs text-foreground-muted">
+            <div className="tnum mt-1.5 flex flex-wrap items-center gap-1.5 font-mono text-2xs text-foreground-muted">
               {isProjected ? (
                 <span className="rounded-[4px] border border-warning/30 bg-warning/10 px-1 py-0.5 font-mono text-2xs font-semibold text-warning">
                   ✦ PROJECTED
                 </span>
               ) : null}
-              {valuedAt === undefined ? null : dateFormatter.format(valuedAt)}
+              {isStale ? (
+                <span className="rounded-[4px] border border-expense/30 bg-expense/10 px-1 py-0.5 font-mono text-2xs font-semibold text-expense">
+                  STALE &gt;30D
+                </span>
+              ) : null}
+              {valuedAt == null ? null : dateFormatter.format(valuedAt)}
             </div>
+            {overviewItem !== undefined &&
+            asset.kind !== "loan_liability" &&
+            overviewItem.investedCostMinor > 0 ? (
+              <p
+                className={`tnum mt-1 font-mono text-2xs font-semibold ${
+                  overviewItem.unrealizedGainMinor >= 0 ? "text-income" : "text-expense"
+                }`}
+              >
+                {overviewItem.unrealizedGainMinor >= 0 ? "+" : ""}
+                {formatSignedCompactMinor(overviewItem.unrealizedGainMinor)}
+                {overviewItem.unrealizedGainPct !== null
+                  ? ` (${overviewItem.unrealizedGainPct >= 0 ? "+" : ""}${overviewItem.unrealizedGainPct.toFixed(1)}%)`
+                  : ""}
+              </p>
+            ) : null}
           </div>
           <div className="shrink-0">
             <Sparkline values={sparklineValues} color={color} width={88} height={42} />
@@ -147,7 +189,7 @@ export function AssetCard({ asset, netWorthEntry, onAddValuation }: AssetCardPro
           href={`/assets/${asset.id}`}
           className="tnum flex min-h-10 items-center justify-center rounded-xl px-2.5 py-2 text-xs font-medium text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto"
         >
-          {items.length} valuation{items.length === 1 ? "" : "s"} →
+          {valuationCount} checkpoint{valuationCount === 1 ? "" : "s"} →
         </Link>
       </div>
     </SpotlightCard>

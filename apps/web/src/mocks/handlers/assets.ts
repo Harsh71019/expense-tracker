@@ -7,6 +7,99 @@ import type { MockHttp, MockStore } from "./types";
 
 export function assetHandlers(http: MockHttp, store: MockStore): HttpHandler[] {
   return [
+    http.get("/v1/assets/overview", ({ request, response }) => {
+      const rangeParam = new URL(request.url).searchParams.get("range");
+      const range =
+        rangeParam === "30d" || rangeParam === "90d" || rangeParam === "1y" || rangeParam === "all"
+          ? rangeParam
+          : "90d";
+      const asOf = new Date();
+      const accountsMinor = store.accounts.reduce((sum, a) => sum + a.balanceMinor, 0);
+      const activeAssets = store.assets.filter((a) => !a.isClosed);
+      const items = activeAssets.map((asset) => {
+        const vals = store.valuations
+          .filter((v) => v.assetId === asset.id)
+          .sort((a, b) => (a.valuedAt ?? "").localeCompare(b.valuedAt ?? ""));
+        const latest = vals.at(-1);
+        const first = vals.at(0);
+        const currentValueMinor = latest?.valueMinor ?? 0;
+        const investedCostMinor = asset.kind === "loan_liability" ? 0 : (first?.valueMinor ?? 0);
+        const unrealizedGainMinor =
+          asset.kind === "loan_liability" ? 0 : currentValueMinor - investedCostMinor;
+        return {
+          asset,
+          currentValueMinor,
+          investedCostMinor,
+          unrealizedGainMinor,
+          unrealizedGainPct:
+            investedCostMinor > 0
+              ? Math.round((unrealizedGainMinor / investedCostMinor) * 10000) / 100
+              : null,
+          valuedAt: latest?.valuedAt ?? null,
+          latestSource: latest?.source ?? null,
+          isStale: false,
+          sparklineMinor: vals.map((v) => v.valueMinor)
+        };
+      });
+      const grossAssetsMinor = items
+        .filter((i) => i.currentValueMinor >= 0)
+        .reduce((s, i) => s + i.currentValueMinor, 0);
+      const liabilitiesMinor = items
+        .filter((i) => i.currentValueMinor < 0)
+        .reduce((s, i) => s + i.currentValueMinor, 0);
+      const investedCostMinor = items.reduce((s, i) => s + i.investedCostMinor, 0);
+      const unrealizedGainMinor = grossAssetsMinor - investedCostMinor;
+      const netAssetsMinor = grossAssetsMinor + liabilitiesMinor;
+      return response(200).json({
+        range,
+        asOf: asOf.toISOString(),
+        netWorth: {
+          asOf: asOf.toISOString(),
+          netWorthMinor: accountsMinor + netAssetsMinor,
+          accounts: store.accounts.map((a) => ({
+            accountId: a.id,
+            name: a.name,
+            balanceMinor: a.balanceMinor
+          })),
+          assets: items.map((i) => ({
+            assetId: i.asset.id,
+            name: i.asset.name,
+            kind: i.asset.kind,
+            valueMinor: i.currentValueMinor,
+            valuedAt: i.valuedAt
+          })),
+          receivables: []
+        },
+        summary: {
+          netWorthMinor: accountsMinor + netAssetsMinor,
+          accountsMinor,
+          receivablesMinor: 0,
+          grossAssetsMinor,
+          liabilitiesMinor,
+          netAssetsMinor,
+          investedCostMinor,
+          unrealizedGainMinor,
+          unrealizedGainPct:
+            investedCostMinor > 0
+              ? Math.round((unrealizedGainMinor / investedCostMinor) * 10000) / 100
+              : null,
+          activeCount: items.length,
+          staleCount: 0
+        },
+        byKind: [],
+        history: [
+          {
+            date: asOf.toISOString().slice(0, 10),
+            label: "Today",
+            assetsMinor: netAssetsMinor,
+            investedCostMinor,
+            netWorthMinor: accountsMinor + netAssetsMinor
+          }
+        ],
+        assets: items
+      });
+    }),
+
     http.get("/v1/assets", ({ response }) => {
       return response(200).json(store.assets);
     }),

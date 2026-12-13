@@ -79,6 +79,9 @@ vi.mock("@/features/quick-add", () => ({
   getAccounts: async () => mocks.accounts,
   useCreateTxn: () => ({ mutateAsync: async () => ({}), isPending: false })
 }));
+vi.mock("@/features/quick-add/server/get-quick-presets", () => ({
+  getQuickPresets: async () => null
+}));
 vi.mock("@/features/accounts", () => ({
   useAccounts: () => ({ data: mocks.accounts }),
   useCreateAccount: () => ({ mutateAsync: async () => ({}), isPending: false })
@@ -91,6 +94,9 @@ vi.mock("@/features/insights/hooks/use-recent-activity", () => ({
 }));
 vi.mock("@/features/insights/server/get-recent-activity", () => ({
   getRecentActivity: async () => mocks.recentActivity
+}));
+vi.mock("@/features/insights/server/get-insights-overview", () => ({
+  getInsightsOverview: async () => null
 }));
 vi.mock("@/features/dashboard/server/get-stats", () => ({ getStats: async () => mocks.stats }));
 vi.mock("@/features/dashboard/server/get-monthly-spending", () => ({
@@ -163,7 +169,13 @@ vi.mock("@/features/dashboard/hooks/use-investments", () => ({
   useInvestments: () => ({ data: mocks.investments })
 }));
 vi.mock("@/features/categories/server/get-categories", () => ({ getCategories: async () => [] }));
+vi.mock("@/features/categories/server/get-categories-overview", () => ({
+  getCategoriesOverview: async () => null
+}));
 vi.mock("@/features/assets/server/get-assets", () => ({ getAssets: async () => [] }));
+vi.mock("@/features/assets/server/get-assets-overview", () => ({
+  getAssetsOverview: async () => null
+}));
 vi.mock("@/features/financial-profile/server/get-protection-profile", () => ({
   DEBT_PAGE_SIZE: 50,
   getProtectionState: async () => ({
@@ -202,7 +214,11 @@ vi.mock("@/features/budgets", () => ({
 vi.mock("@/features/budgets/server/get-budgets", () => ({
   getBudgetPage: async () => null
 }));
+vi.mock("@/features/budgets/server/get-budgets-overview", () => ({
+  getBudgetsOverview: async () => null
+}));
 vi.mock("@/features/recurring", () => ({
+  getRecurringOverview: async () => null,
   getRecurringRules: async () => [],
   getRecurringReconciliations: async () => [],
   getRecurringStats: async () => null,
@@ -215,6 +231,9 @@ vi.mock("@/features/goals", () => ({
 vi.mock("@/features/goals/server/get-goals", () => ({
   getGoals: async () => [],
   getGoalPlan: async () => null
+}));
+vi.mock("@/features/goals/server/get-goals-overview", () => ({
+  getGoalsOverview: async () => null
 }));
 vi.mock("@/features/profile", () => ({
   ProfileSummary: ({ email, action }: { email: string; action?: ReactNode }) => (
@@ -267,6 +286,9 @@ vi.mock("@/features/reports", () => ({
 vi.mock("@/features/reports/server/get-monthly-rollup", () => ({
   getMonthlyRollup: async () => null
 }));
+vi.mock("@/features/reports/server/get-reports-overview", () => ({
+  getReportsOverview: async () => null
+}));
 vi.mock("@/features/reports/components/pie-chart", () => ({
   PieChart: () => <svg role="img" aria-label="Spend mix pie chart" />
 }));
@@ -289,6 +311,7 @@ vi.mock("@/features/pending-transactions/server/get-pending-transactions", () =>
 vi.mock("@/features/spending-warnings", () => ({
   SpendingWarningsPage: () => <h1>Spending patterns</h1>,
   getSpendingWarnings: async () => null,
+  getSpendingWarningsOverview: async () => null,
   parseSpendingWarningFilters: () => ({ filter: "all" })
 }));
 
@@ -551,7 +574,7 @@ describe("route shells", () => {
   });
 
   it("renders each planned ledger route with its appropriate placeholder", async () => {
-    render(<AddTransactionPage />);
+    render(await AddTransactionPage());
     expect(screen.getByRole("heading", { name: "Quick add" })).toBeVisible();
 
     render(await TransactionsPage({ searchParams: Promise.resolve({}) }));

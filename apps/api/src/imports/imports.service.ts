@@ -7,6 +7,7 @@ import {
   MAX_IMPORT_FILE_SIZE_BYTES,
   MAX_IMPORT_ROWS,
   ImportReconciliationSummarySchema,
+  ImportsOverviewSchema,
   parseMinor,
   sumMinorAmounts
 } from "@treasury-ops/shared";
@@ -19,6 +20,7 @@ import type {
   ImportBatchStats,
   ImportReconciliation,
   ImportReconciliationSummary,
+  ImportsOverview,
   ParsedRow,
   StagedRow,
   StagedRowId,
@@ -494,6 +496,33 @@ export class ImportsService {
         }
       }
     }
+  }
+
+  async getOverview(userId: string): Promise<ImportsOverview> {
+    const batches = await this.list(userId);
+    let committedBatches = 0;
+    let revertedBatches = 0;
+    let failedBatches = 0;
+    let totalRowsImported = 0;
+    let totalRowsSkipped = 0;
+    for (const batch of batches) {
+      if (batch.status === "committed") committedBatches += 1;
+      if (batch.status === "reverted") revertedBatches += 1;
+      if (batch.status === "failed") failedBatches += 1;
+      totalRowsImported += batch.stats.committed;
+      totalRowsSkipped += batch.stats.duplicates;
+    }
+    return ImportsOverviewSchema.parse({
+      summary: {
+        totalBatches: batches.length,
+        committedBatches,
+        revertedBatches,
+        failedBatches,
+        totalRowsImported,
+        totalRowsSkipped
+      },
+      batches
+    });
   }
 
   list(userId: string): Promise<ImportBatch[]> {

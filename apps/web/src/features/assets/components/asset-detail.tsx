@@ -6,6 +6,7 @@ import {
   formatPricePerUnit,
   formatSignedCompactMinor,
   type Asset,
+  type AssetsOverviewRange,
   type MarketRates,
   type MetalRate,
   type ValuationPage
@@ -34,7 +35,7 @@ import {
   YAxis
 } from "recharts";
 
-import { BlurText, SpotlightCard } from "@/components/bits";
+import { BlurText, CountUp, RubberSegment, SpotlightCard } from "@/components/bits";
 import { ChartCard, ChartTooltip } from "@/components/charts";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -117,6 +118,7 @@ export function AssetDetail({
   const [addValuationOpen, setAddValuationOpen] = useState(false);
   const [closeAssetOpen, setCloseAssetOpen] = useState(false);
   const [disposalOpen, setDisposalOpen] = useState(false);
+  const [trajectoryRange, setTrajectoryRange] = useState<AssetsOverviewRange>("all");
 
   const marketValuationQuery = useAssetMarketValuation(asset.id);
   const marketValuation = marketValuationQuery.data;
@@ -188,9 +190,20 @@ export function AssetDetail({
     border: `1px solid ${tint(color, 0.28)}`
   };
 
+  const anchorMs =
+    latest !== undefined
+      ? new Date(latest.valuedAt).getTime()
+      : new Date(asset.updatedAt).getTime();
+
   const chronologicalValues = valuationItems
     .slice()
     .reverse()
+    .filter((v) => {
+      if (trajectoryRange === "all") return true;
+      const days = trajectoryRange === "30d" ? 30 : trajectoryRange === "90d" ? 90 : 365;
+      const cutoff = anchorMs - days * 86_400_000;
+      return new Date(v.valuedAt).getTime() >= cutoff;
+    })
     .map((v) => ({
       dateLabel: shortDateFormatter.format(new Date(v.valuedAt)),
       fullDate: dateFormatter.format(new Date(v.valuedAt)),
@@ -417,7 +430,7 @@ export function AssetDetail({
           </p>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="tnum text-xl font-bold tracking-tight text-foreground">
-              {valuationItems.length}
+              <CountUp value={valuationItems.length} />
             </span>
             <span className="font-mono text-2xs text-foreground-muted">
               record{valuationItems.length === 1 ? "" : "s"}
@@ -627,12 +640,26 @@ export function AssetDetail({
         )}
 
       {/* Trajectory Growth Chart Card */}
-      {chronologicalValues.length > 1 ? (
+      {valuationItems.length > 1 ? (
         <ChartCard
           eyebrow="Performance"
           title="Valuation Trajectory"
-          subtitle={`Wealth trajectory recorded over ${valuationItems.length} valuation checkpoints`}
+          subtitle={`Wealth trajectory recorded over ${chronologicalValues.length} valuation checkpoints`}
           spotlightColor={color}
+          controls={
+            <RubberSegment<AssetsOverviewRange>
+              ariaLabel="Trajectory range"
+              size="sm"
+              value={trajectoryRange}
+              onChange={setTrajectoryRange}
+              options={[
+                { value: "30d", label: "30D" },
+                { value: "90d", label: "90D" },
+                { value: "1y", label: "1Y" },
+                { value: "all", label: "ALL" }
+              ]}
+            />
+          }
           table={trajectoryTable}
         >
           <div

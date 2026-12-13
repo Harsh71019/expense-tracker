@@ -4,21 +4,19 @@ import type {
   Account,
   AccountInsights,
   AccountInsightsRange,
-  AccountType,
   Category,
   TransactionPage
 } from "@treasury-ops/shared";
-import { ArrowDownLeft, ArrowUpRight, Hash, Plus } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Copy, Hash, Plus, Scale } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { CountUp, SpotlightCard } from "@/components/bits";
+import { BorderGlow, CountUp, RubberSegment, SpotlightCard } from "@/components/bits";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Money, SignedMoney } from "@/components/ui/money";
-import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
 import { CreateTxnSheet } from "@/features/transactions";
 import { toast } from "@/lib/toast";
 
@@ -26,20 +24,13 @@ import { AccountBalanceChart } from "./account-balance-chart";
 import { AccountCashflowChart } from "./account-cashflow-chart";
 import { AccountSpendingBreakdown } from "./account-spending-breakdown";
 import { AccountTransactionLedger } from "./account-transaction-ledger";
+import { getAccountTypeMeta } from "./account-type-meta";
 
-const typeMeta: Record<AccountType, Readonly<{ label: string; icon: string }>> = {
-  bank: { label: "Bank account", icon: "🏦" },
-  credit_card: { label: "Credit card", icon: "💳" },
-  cash: { label: "Cash", icon: "💵" },
-  wallet: { label: "Wallet", icon: "👛" },
-  investment: { label: "Investment account", icon: "📈" }
-};
-
-const ranges: readonly Readonly<{ value: AccountInsightsRange; label: string }>[] = [
-  { value: "30d", label: "30 days" },
-  { value: "90d", label: "90 days" },
-  { value: "1y", label: "1 year" },
-  { value: "all", label: "All time" }
+const RANGE_OPTIONS: readonly Readonly<{ value: AccountInsightsRange; label: string }>[] = [
+  { value: "30d", label: "30D" },
+  { value: "90d", label: "90D" },
+  { value: "1y", label: "1Y" },
+  { value: "all", label: "All" }
 ];
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", {
@@ -66,7 +57,8 @@ export function AccountDetail({
 }: AccountDetailProps): ReactNode {
   const router = useRouter();
   const [createOpen, setCreateOpen] = useState(false);
-  const meta = typeMeta[account.type];
+  const meta = getAccountTypeMeta(account.type);
+  const TypeIcon = meta.icon;
 
   async function copyAccountId(): Promise<void> {
     try {
@@ -94,49 +86,59 @@ export function AccountDetail({
         </Link>
       </div>
 
-      <SpotlightCard as="header" spotlightColor="var(--color-accent)" spotlightSize={480}>
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/70 to-transparent" />
-        <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_auto] lg:items-start">
+      <BorderGlow glowColor={meta.color}>
+        <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="flex min-w-0 items-start gap-4">
             <span
-              className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-accent/20 bg-accent-glow text-2xl shadow-xs"
+              className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border shadow-xs ${meta.iconBoxClass}`}
               aria-hidden="true"
             >
-              {meta.icon}
+              <TypeIcon className="h-5 w-5" />
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   {account.name}
                 </h1>
-                <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 font-mono text-2xs font-bold tracking-wider uppercase ${meta.badgeClass}`}
+                >
                   {meta.label}
                 </span>
                 {account.isArchived ? (
                   <span className="rounded-full border border-warning/30 bg-warning/10 px-2.5 py-0.5 font-mono text-2xs font-bold tracking-wider text-warning uppercase">
                     Archived
                   </span>
-                ) : null}
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 font-mono text-2xs text-foreground-muted">
+                    <span className="live-dot text-income" aria-hidden="true" />
+                    Active
+                  </span>
+                )}
               </div>
-              <p className="mt-1 text-sm text-foreground-muted">
+              <p className="mt-1 text-xs text-foreground-muted">
                 Opened {dateFormatter.format(account.createdAt)} · {account.currency}
               </p>
             </div>
           </div>
 
           {account.isArchived ? null : (
-            <Button type="button" onClick={() => setCreateOpen(true)} className="w-full lg:w-auto">
+            <Button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              className="w-full rounded-full lg:w-auto"
+            >
               <Plus size={16} className="mr-1.5 inline" /> Add transaction
             </Button>
           )}
         </div>
 
-        <div className="grid gap-5 border-t border-line bg-surface-muted/45 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-7">
+        <div className="grid gap-5 border-t border-line bg-surface-muted/40 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-6">
           <div>
-            <p className="font-mono text-2xs font-bold tracking-[0.2em] text-foreground-muted uppercase">
+            <p className="font-mono text-2xs font-bold tracking-[0.16em] text-accent uppercase">
               Current balance
             </p>
-            <div className="mt-2">
+            <div className="mt-1.5">
               <SignedMoney minor={account.balanceMinor} size="hero" />
             </div>
           </div>
@@ -179,7 +181,7 @@ export function AccountDetail({
             )}
           </dl>
         </div>
-      </SpotlightCard>
+      </BorderGlow>
 
       <section aria-labelledby="account-range-heading" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -191,69 +193,87 @@ export function AccountDetail({
               Statement analysis
             </h2>
           </div>
-          <nav
-            aria-label="Account insight range"
-            className="grid grid-cols-4 rounded-full border border-line bg-surface-muted/45 p-1"
-          >
-            {ranges.map((range) => {
-              const active = insights.range === range.value;
-              return (
-                <Link
-                  key={range.value}
-                  href={`/accounts/${account.id}?range=${range.value}`}
-                  aria-current={active ? "page" : undefined}
-                  className={`grid min-h-10 place-items-center rounded-full px-3 text-center text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    active
-                      ? "bg-surface-elevated text-accent shadow-xs"
-                      : "text-foreground-muted hover:text-foreground"
-                  }`}
-                >
-                  {range.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <RubberSegment<AccountInsightsRange>
+            ariaLabel="Account insight range"
+            size="md"
+            value={insights.range}
+            options={RANGE_OPTIONS}
+            onChange={(next) => {
+              router.push(`/accounts/${account.id}?range=${next}`, { scroll: false });
+            }}
+          />
         </div>
 
-        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-          <StatCard
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+          <SpotlightCard
             spotlightColor="var(--color-income)"
-            padding="sm"
-            className="border-income/20 bg-income/5"
+            spotlightSize={280}
+            className="flex flex-col justify-between gap-3 p-4"
           >
-            <p className="flex items-center gap-1.5 font-mono text-2xs font-bold tracking-wider text-income uppercase">
-              <ArrowDownLeft size={14} /> Money in
-            </p>
-            <div className="mt-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-2xs font-semibold tracking-[0.14em] text-income uppercase">
+                Money in
+              </span>
+              <ArrowDownLeft className="h-4 w-4 text-income" aria-hidden="true" />
+            </div>
+            <div>
               <Money minor={insights.summary.incomeMinor} variant="income" signed size="lg" />
+              <p className="mt-1 text-2xs text-foreground-muted">Credits recorded in window</p>
             </div>
-          </StatCard>
-          <StatCard
+          </SpotlightCard>
+
+          <SpotlightCard
             spotlightColor="var(--color-expense)"
-            padding="sm"
-            className="border-expense/20 bg-expense/5"
+            spotlightSize={280}
+            className="flex flex-col justify-between gap-3 p-4"
           >
-            <p className="flex items-center gap-1.5 font-mono text-2xs font-bold tracking-wider text-expense uppercase">
-              <ArrowUpRight size={14} /> Money out
-            </p>
-            <div className="mt-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-2xs font-semibold tracking-[0.14em] text-expense uppercase">
+                Money out
+              </span>
+              <ArrowUpRight className="h-4 w-4 text-expense" aria-hidden="true" />
+            </div>
+            <div>
               <Money minor={insights.summary.expenseMinor} variant="expense" signed size="lg" />
+              <p className="mt-1 text-2xs text-foreground-muted">Debits recorded in window</p>
             </div>
-          </StatCard>
-          <StatCard spotlightColor="var(--color-chart-1)" padding="sm">
-            <StatCardLabel>Net movement</StatCardLabel>
-            <div className="mt-2">
+          </SpotlightCard>
+
+          <SpotlightCard
+            spotlightColor="var(--color-chart-1)"
+            spotlightSize={280}
+            className="flex flex-col justify-between gap-3 p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-2xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">
+                Net movement
+              </span>
+              <Scale className="h-4 w-4 text-accent" aria-hidden="true" />
+            </div>
+            <div>
               <SignedMoney minor={insights.summary.netMinor} size="lg" />
+              <p className="mt-1 text-2xs text-foreground-muted">Net balance delta in window</p>
             </div>
-          </StatCard>
-          <StatCard spotlightColor="var(--color-accent)" padding="sm">
-            <p className="flex items-center gap-1.5 font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-              <Hash size={13} /> Ledger entries
-            </p>
-            <p className="tnum mt-2 font-mono text-2xl font-semibold text-foreground">
-              <CountUp value={insights.summary.transactionCount} />
-            </p>
-          </StatCard>
+          </SpotlightCard>
+
+          <SpotlightCard
+            spotlightColor="var(--color-accent)"
+            spotlightSize={280}
+            className="flex flex-col justify-between gap-3 p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-2xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">
+                Ledger entries
+              </span>
+              <Hash className="h-4 w-4 text-accent" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="tnum text-2xl font-bold tracking-tight text-foreground">
+                <CountUp value={insights.summary.transactionCount} />
+              </p>
+              <p className="mt-1 text-2xs text-foreground-muted">Posted rows matching range</p>
+            </div>
+          </SpotlightCard>
         </div>
       </section>
 
@@ -330,7 +350,7 @@ export function AccountDetail({
             </code>
           </div>
           <Button type="button" variant="secondary" size="sm" onClick={() => void copyAccountId()}>
-            Copy ID
+            <Copy size={13} className="mr-1.5 inline" /> Copy ID
           </Button>
         </div>
       </SpotlightCard>

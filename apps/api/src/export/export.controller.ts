@@ -1,5 +1,5 @@
 import { Controller, Get, Query, Res } from "@nestjs/common";
-import { ExportCsvQuerySchema } from "@treasury-ops/shared";
+import { ExportCsvQuerySchema, type ExportPreview } from "@treasury-ops/shared";
 import type { Response } from "express";
 
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
@@ -9,6 +9,11 @@ import { ExportService } from "./export.service.js";
 @Controller("v1/export")
 export class ExportController {
   constructor(private readonly exportService: ExportService) {}
+
+  @Get("preview")
+  preview(@CurrentUser() user: AuthenticatedUser, @Query() query: unknown): Promise<ExportPreview> {
+    return this.exportService.preview(user.id, ExportCsvQuerySchema.parse(query));
+  }
 
   @Get("csv")
   async csv(

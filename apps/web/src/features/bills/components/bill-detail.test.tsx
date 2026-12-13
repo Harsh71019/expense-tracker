@@ -84,6 +84,8 @@ describe("BillDetail", () => {
   it("starts with the statement upload hard gate", () => {
     const detail = BillDetailSchema.parse(base);
     render(<BillDetail initialDetail={detail} accounts={[card, bank]} />);
+    expect(screen.getByText("Statement Total")).toBeVisible();
+    expect(screen.getByText("Statement Match")).toBeVisible();
     expect(screen.getByRole("heading", { name: "Upload issuer statement" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Pay remaining bill" })).toBeNull();
   });

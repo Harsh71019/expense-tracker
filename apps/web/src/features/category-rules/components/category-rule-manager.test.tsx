@@ -31,6 +31,9 @@ vi.mock("../hooks/use-category-rules", () => ({
     isPending: mocks.deletePending
   })
 }));
+vi.mock("../hooks/use-category-rules-overview", () => ({
+  useCategoryRulesOverview: () => ({ data: undefined })
+}));
 
 vi.mock("@/features/categories", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/features/categories")>();

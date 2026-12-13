@@ -11,6 +11,10 @@ export function recurringHandlers(http: MockHttp, store: MockStore): HttpHandler
 
     http.get("/v1/recurring/stats", ({ response }) => response(200).json(recurringStats(store))),
 
+    http.get("/v1/recurring/overview", ({ response }) =>
+      response(200).json(recurringOverview(store))
+    ),
+
     http.post("/v1/recurring", async ({ request, response }) => {
       const key = request.headers.get("Idempotency-Key") ?? "";
       const replay = store.idempotency.recurringRules.get(key);
@@ -213,4 +217,181 @@ function compareRuleProjections(
 function compareMoneyDescending(left: number, right: number): number {
   if (left === right) return 0;
   return left > right ? -1 : 1;
+}
+
+type CadenceBucket = "daily" | "weekly" | "monthly" | "yearly" | "custom";
+
+const CADENCE_LABEL: Readonly<Record<CadenceBucket, string>> = {
+  daily: "Daily",
+  weekly: "Weekly",
+  monthly: "Monthly",
+  yearly: "Yearly",
+  custom: "Custom"
+};
+
+function detectCadenceBucket(rrule: string): CadenceBucket {
+  if (/FREQ=DAILY/i.test(rrule)) return "daily";
+  if (/FREQ=WEEKLY/i.test(rrule)) return "weekly";
+  if (/FREQ=MONTHLY/i.test(rrule)) return "monthly";
+  if (/FREQ=YEARLY/i.test(rrule)) return "yearly";
+  return "custom";
+}
+
+function recurringOverview(store: MockStore) {
+  const now = new Date();
+  const oneDayMs = 24 * 60 * 60 * 1000;
+  const thirtyDayEnd = new Date(now.getTime() + 30 * oneDayMs);
+  const sevenDayEnd = new Date(now.getTime() + 7 * oneDayMs);
+  const stats = recurringStats(store);
+  const activeAccounts = store.accounts.filter((a) => !a.isArchived);
+  const activeCategories = store.categories.filter((c) => !c.isArchived);
+  const ruleById = new Map(store.recurringRules.map((r) => [r.id, r]));
+
+  const upcoming = [];
+  const due7dExpenses: number[] = [];
+  const due7dIncomes: number[] = [];
+  let dueNext7dCount = 0;
+
+  for (const rule of store.recurringRules) {
+    if (rule.isPaused || rule.nextRunAt === null || rule.startAt === null) continue;
+    const startAt = new Date(rule.startAt);
+    const storedNext = new Date(rule.nextRunAt);
+    let occurrence: Date | null =
+      storedNext.getTime() >= now.getTime()
+        ? storedNext
+        : computeNextOccurrence(rule.rrule, startAt, new Date(now.getTime() - 1));
+    while (occurrence !== null && occurrence.getTime() <= thirtyDayEnd.getTime()) {
+      if (occurrence.getTime() >= now.getTime()) {
+        const account = findAccount(store, rule.template.accountId);
+        const category =
+          rule.template.categoryId === undefined
+            ? undefined
+            : findCategory(store, rule.template.categoryId);
+        upcoming.push({
+          recurringRuleId: rule.id,
+          description: rule.template.description,
+          type: rule.template.type,
+          amountMinor: rule.template.amountMinor,
+          dueAt: occurrence.toISOString(),
+          daysUntil: Math.max(0, Math.floor((occurrence.getTime() - now.getTime()) / oneDayMs)),
+          accountId: rule.template.accountId,
+          accountName: account?.name ?? null,
+          ...(rule.template.categoryId === undefined
+            ? {}
+            : { categoryId: rule.template.categoryId }),
+          categoryName: category?.name ?? null,
+          ...(category?.color === undefined ? {} : { categoryColor: category.color }),
+          autoPost: rule.autoPost
+        });
+        if (occurrence.getTime() <= sevenDayEnd.getTime()) {
+          dueNext7dCount += 1;
+          if (rule.template.type === "income") due7dIncomes.push(rule.template.amountMinor);
+          else due7dExpenses.push(rule.template.amountMinor);
+        }
+      }
+      occurrence = computeNextOccurrence(rule.rrule, startAt, occurrence);
+    }
+  }
+
+  upcoming.sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
+
+  const annualExpenseTotal = stats.twelveMonthForecast.expenseMinor;
+  const cadenceBuckets = new Map<CadenceBucket, { rulesCount: number; annualAmounts: number[] }>();
+  const categoryBuckets = new Map<
+    string,
+    {
+      categoryId: string | undefined;
+      name: string;
+      color: string | undefined;
+      icon: string | undefined;
+      rulesCount: number;
+      annualAmounts: number[];
+    }
+  >();
+
+  for (const proj of stats.twelveMonthForecast.ruleProjections) {
+    if (proj.type !== "expense" || proj.projectedMinor <= 0) continue;
+    const rule = ruleById.get(proj.recurringRuleId);
+    if (rule === undefined) continue;
+    const cadence = detectCadenceBucket(rule.rrule);
+    const cBucket = cadenceBuckets.get(cadence) ?? { rulesCount: 0, annualAmounts: [] };
+    cBucket.rulesCount += 1;
+    cBucket.annualAmounts.push(proj.projectedMinor);
+    cadenceBuckets.set(cadence, cBucket);
+
+    const catKey = rule.template.categoryId ?? "uncategorized";
+    const category =
+      rule.template.categoryId === undefined
+        ? undefined
+        : findCategory(store, rule.template.categoryId);
+    const catBucket = categoryBuckets.get(catKey) ?? {
+      categoryId: rule.template.categoryId,
+      name: category?.name ?? "Uncategorized",
+      color: category?.color,
+      icon: category?.icon,
+      rulesCount: 0,
+      annualAmounts: []
+    };
+    catBucket.rulesCount += 1;
+    catBucket.annualAmounts.push(proj.projectedMinor);
+    categoryBuckets.set(catKey, catBucket);
+  }
+
+  const cadenceMix = [...cadenceBuckets.entries()]
+    .map(([cadence, bucket]) => {
+      const annualExpenseMinor = sumMinorAmounts(bucket.annualAmounts);
+      return {
+        cadence,
+        label: CADENCE_LABEL[cadence],
+        rulesCount: bucket.rulesCount,
+        annualExpenseMinor,
+        monthlyEquivalentMinor: divideMinorAmount(annualExpenseMinor, 12),
+        sharePct:
+          annualExpenseTotal > 0
+            ? Math.round((annualExpenseMinor / annualExpenseTotal) * 1000) / 10
+            : 0
+      };
+    })
+    .sort((a, b) => b.annualExpenseMinor - a.annualExpenseMinor);
+
+  const categoryMix = [...categoryBuckets.values()]
+    .map((bucket) => {
+      const annualExpenseMinor = sumMinorAmounts(bucket.annualAmounts);
+      return {
+        ...(bucket.categoryId === undefined ? {} : { categoryId: bucket.categoryId }),
+        name: bucket.name,
+        ...(bucket.color === undefined ? {} : { color: bucket.color }),
+        ...(bucket.icon === undefined ? {} : { icon: bucket.icon }),
+        rulesCount: bucket.rulesCount,
+        annualExpenseMinor,
+        monthlyEquivalentMinor: divideMinorAmount(annualExpenseMinor, 12),
+        sharePct:
+          annualExpenseTotal > 0
+            ? Math.round((annualExpenseMinor / annualExpenseTotal) * 1000) / 10
+            : 0
+      };
+    })
+    .sort((a, b) => b.annualExpenseMinor - a.annualExpenseMinor);
+
+  return {
+    summary: {
+      monthlyCommitmentMinor: stats.twelveMonthForecast.monthlyExpenseAverageMinor,
+      annualizedCostMinor: stats.twelveMonthForecast.expenseMinor,
+      annualizedIncomeMinor: stats.twelveMonthForecast.incomeMinor,
+      dueNext7dCount,
+      dueNext7dExpenseMinor: sumMinorAmounts(due7dExpenses),
+      dueNext7dIncomeMinor: sumMinorAmounts(due7dIncomes),
+      detectedStreamsCount: 0,
+      pendingReconciliationsCount: 0
+    },
+    stats,
+    rules: store.recurringRules,
+    reconciliations: [],
+    detectedStreams: { items: [], nextCursor: null },
+    accounts: activeAccounts,
+    categories: activeCategories,
+    upcoming,
+    cadenceMix,
+    categoryMix
+  };
 }

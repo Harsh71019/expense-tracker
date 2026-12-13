@@ -6,6 +6,30 @@ import type { MockHttp, MockStore } from "./types";
 
 export function spendingWarningHandlers(http: MockHttp, store: MockStore): HttpHandler[] {
   return [
+    http.get("/v1/spending-warnings/overview", ({ response }) => {
+      const active = store.spendingWarnings.filter((w) => w.status === "active");
+      return response(200).json({
+        summary: {
+          activeCount: active.length,
+          highSeverityCount: active.filter((w) => w.severity === "high").length,
+          attentionSeverityCount: active.filter((w) => w.severity === "attention").length,
+          dismissedCount: 0,
+          estimatedMonthlySavingsMinor: 0,
+          topAffectedCategoryName: null,
+          lastAnalyzedAt: store.spendingWarningAnalysis.computedAt ?? null,
+          status: store.spendingWarningAnalysis.status
+        },
+        byKind: {
+          overall_spend_spike: active.filter((w) => w.kind === "overall_spend_spike").length,
+          category_spend_spike: active.filter((w) => w.kind === "category_spend_spike").length,
+          unusually_large_expense: active.filter((w) => w.kind === "unusually_large_expense").length
+        },
+        categorySpikes: [],
+        analysis: store.spendingWarningAnalysis,
+        items: active
+      });
+    }),
+
     http.get("/v1/spending-warnings", ({ query, response }) => {
       const kind = query.get("kind");
       const severity = query.get("severity");

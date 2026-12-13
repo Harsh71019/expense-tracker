@@ -15,6 +15,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../hooks/use-export-csv", () => ({
   useExportCsv: () => ({ mutateAsync: mocks.mutateAsync, isPending: false })
 }));
+vi.mock("../hooks/use-export-preview", () => ({
+  useExportPreview: () => ({ data: undefined, isFetching: false })
+}));
 vi.mock("@/lib/toast", () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError }
 }));

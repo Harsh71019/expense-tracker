@@ -9,10 +9,12 @@ import { qk } from "@/lib/query/keys";
 
 export function useValuations(
   assetId: string,
-  initialData?: ValuationPage
+  initialData?: ValuationPage,
+  enabled = true
 ): UseQueryResult<ValuationPage, Error> {
   return useQuery({
     queryKey: qk.assetValuations(assetId),
+    enabled,
     ...(initialData === undefined ? {} : { initialData }),
     queryFn: async (): Promise<ValuationPage> => {
       const result = await apiClient.GET("/v1/assets/{assetId}/valuations", {

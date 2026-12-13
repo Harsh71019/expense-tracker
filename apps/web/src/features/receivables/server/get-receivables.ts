@@ -3,11 +3,13 @@ import {
   ReceivablePageSchema,
   ReceivableSchema,
   ReceivableSummarySchema,
+  ReceivablesOverviewSchema,
   type ListReceivablesQuery,
   type Receivable,
   type ReceivableEventPage,
   type ReceivablePage,
-  type ReceivableSummary
+  type ReceivableSummary,
+  type ReceivablesOverview
 } from "@treasury-ops/shared";
 import { cache } from "react";
 
@@ -52,6 +54,17 @@ export const getReceivableSummary = cache(async (): Promise<ReceivableSummary> =
     return parsed.success ? parsed.data : EMPTY_SUMMARY;
   } catch {
     return EMPTY_SUMMARY;
+  }
+});
+
+export const getReceivablesOverview = cache(async (): Promise<ReceivablesOverview | null> => {
+  try {
+    const client = await getServerApiClient();
+    const result = await client.GET("/v1/receivables/overview");
+    const parsed = ReceivablesOverviewSchema.safeParse(result.data);
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
   }
 });
 

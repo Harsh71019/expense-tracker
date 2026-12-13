@@ -1,26 +1,50 @@
 "use client";
 
+import type {
+  Transaction,
+  TransactionPage,
+  TransfersOverview,
+  TransfersOverviewRange
+} from "@treasury-ops/shared";
+import { CreditCard, Plus, Receipt } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+
+import { AnimatedList, AnimatedListItem, RubberSegment } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
-import type { Transaction, TransactionPage } from "@treasury-ops/shared";
-import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
-
 import { useAccounts } from "@/features/accounts";
 import { useTxnList } from "@/features/transactions/hooks/use-txn-list";
 
+import { useTransfersOverview } from "../hooks/use-transfers-overview";
 import { CreateTransferSheet } from "./create-transfer-sheet";
 import { TransferDetailDrawer } from "./transfer-detail-drawer";
 import { TransferGroupRow } from "./transfer-group-row";
+import { TransfersAnalyticsPanel } from "./transfers-analytics-panel";
+import { TransfersKpiStrip } from "./transfers-kpi-strip";
 
 const TRANSFER_PAGE_LIMIT = 100;
 
+const RANGE_OPTIONS = [
+  { value: "30d", label: "30D" },
+  { value: "90d", label: "90D" },
+  { value: "1y", label: "1Y" }
+] as const;
+
 export function TransferList({
-  initialPage
-}: Readonly<{ initialPage: TransactionPage }>): ReactNode {
+  initialPage,
+  initialOverview = null
+}: Readonly<{
+  initialPage: TransactionPage;
+  initialOverview?: TransfersOverview | null;
+}>): ReactNode {
+  const [range, setRange] = useState<TransfersOverviewRange>(initialOverview?.range ?? "30d");
   const list = useTxnList({ limit: TRANSFER_PAGE_LIMIT }, initialPage);
+  const overviewQuery = useTransfersOverview(range, initialOverview);
+  const overview =
+    overviewQuery.data ?? (range === initialOverview?.range ? initialOverview : null);
+
   const accounts = useAccounts();
   const [createOpen, setCreateOpen] = useState(false);
   const [selected, setSelected] = useState<Transaction[]>();
@@ -64,20 +88,60 @@ export function TransferList({
   ];
 
   return (
-    <section className="animate-fade-in space-y-6">
-      <PageHeader
-        eyebrow="Money / Transfers"
-        title="Transfers"
-        description="Paired ledger transfers between accounts."
-        action={
-          <Button className="w-full sm:w-auto" type="button" onClick={() => setCreateOpen(true)}>
-            <span className="mr-1 text-base leading-none">+</span> New transfer
+    <section className="flex flex-col gap-6 pt-2 animate-fade-in">
+      {/* Compact Top Control Bar */}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            Transfers
+          </h1>
+
+          <RubberSegment
+            options={RANGE_OPTIONS}
+            value={range}
+            onChange={setRange}
+            ariaLabel="Transfers overview time window"
+            size="sm"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/accounts"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+          >
+            <CreditCard className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            Accounts
+          </Link>
+          <Link
+            href="/bills"
+            className="hidden items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground sm:inline-flex"
+          >
+            <Receipt className="h-3.5 w-3.5 text-foreground-muted" aria-hidden="true" />
+            Card bills
+          </Link>
+          <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>New transfer</span>
           </Button>
-        }
+        </div>
+      </header>
+
+      {/* 4 Accountability KPI Cards */}
+      {overview !== null ? (
+        <TransfersKpiStrip summary={overview.summary} rangeLabel={range.toUpperCase()} />
+      ) : null}
+
+      {/* Recharts Corridor & Flow Breakdown */}
+      <TransfersAnalyticsPanel
+        overview={overview}
+        selectedAccountId={accountId}
+        onSelectAccount={setAccountId}
       />
 
+      {/* Search & Account Filter Bar */}
       <div
-        className={`glass-card mb-5 flex flex-wrap items-center gap-3 rounded-3xl p-4 transition-all duration-200 ${
+        className={`glass-card flex flex-wrap items-center gap-3 rounded-3xl p-4 transition-all duration-200 ${
           isFiltered ? "border-accent/40 shadow-sm" : ""
         }`}
       >
@@ -182,19 +246,16 @@ export function TransferList({
           }
         />
       ) : (
-        <div className="flex flex-col gap-3">
-          {groups.map((legs) => {
+        <AnimatedList className="flex flex-col gap-3">
+          {groups.map((legs, index) => {
             const groupId = legs[0]?.transferGroupId;
             return (
-              <TransferGroupRow
-                key={groupId}
-                legs={legs}
-                accounts={accounts.data ?? []}
-                onOpen={setSelected}
-              />
+              <AnimatedListItem key={groupId} index={index}>
+                <TransferGroupRow legs={legs} accounts={accounts.data ?? []} onOpen={setSelected} />
+              </AnimatedListItem>
             );
           })}
-        </div>
+        </AnimatedList>
       )}
 
       {list.hasNextPage || list.isFetchingNextPage ? (

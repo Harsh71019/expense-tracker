@@ -29,6 +29,9 @@ const mocks = vi.hoisted(() => {
 vi.mock("../hooks/use-categories", () => ({
   useCategories: () => ({ data: mocks.categories })
 }));
+vi.mock("../hooks/use-categories-overview", () => ({
+  useCategoriesOverview: () => ({ data: undefined })
+}));
 
 vi.mock("../hooks/use-category-mutations", () => ({
   useCreateCategory: () => ({

@@ -1,10 +1,9 @@
-import type { CashflowForecastSnapshot } from "@treasury-ops/shared";
+import { formatSignedCompactMinor, type CashflowForecastSnapshot } from "@treasury-ops/shared";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { SpotlightCard } from "@/components/bits";
+import { BorderGlow, CountUp, SpotlightCard } from "@/components/bits";
 import { Money, SignedMoney } from "@/components/ui/money";
-import { PageHeader } from "@/components/ui/page-header";
 
 import type { CashflowForecasts } from "../server/get-cashflow-forecasts";
 import { CashflowForecastChart, type ForecastTrajectoryPoint } from "./cashflow-forecast-chart";
@@ -173,6 +172,85 @@ function ForecastDetails({
           known scheduled cash flows are included; variable spending is not estimated.
         </p>
       ) : null}
+
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <SpotlightCard spotlightColor="var(--color-chart-1)" className="p-5">
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Starting Liquid Cash
+          </p>
+          <p className="tnum mt-2 font-mono text-2xl font-bold text-foreground">
+            <CountUp
+              value={forecast.assumptions.liquidBalanceMinor / 100}
+              format={(v: number) => formatSignedCompactMinor(Math.round(v * 100))}
+            />
+          </p>
+          <p className="mt-1 text-xs text-foreground-muted">Current liquid balance anchor</p>
+        </SpotlightCard>
+
+        <SpotlightCard
+          spotlightColor={
+            forecast.pointBalanceMinor >= 0 ? "var(--color-income)" : "var(--color-expense)"
+          }
+          className="p-5"
+        >
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            {forecast.horizonDays}-Day Projected
+          </p>
+          <p className="tnum mt-2 font-mono text-2xl font-bold text-foreground">
+            <CountUp
+              value={forecast.pointBalanceMinor / 100}
+              format={(v: number) => formatSignedCompactMinor(Math.round(v * 100))}
+            />
+          </p>
+          <p className="mt-1 text-xs text-foreground-muted">Point estimate end of window</p>
+        </SpotlightCard>
+
+        <SpotlightCard spotlightColor="var(--color-accent)" className="p-5">
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Net Horizon Delta
+          </p>
+          <p
+            className={`tnum mt-2 font-mono text-2xl font-bold ${
+              forecast.pointBalanceMinor - forecast.assumptions.liquidBalanceMinor >= 0
+                ? "text-income"
+                : "text-expense"
+            }`}
+          >
+            <CountUp
+              value={(forecast.pointBalanceMinor - forecast.assumptions.liquidBalanceMinor) / 100}
+              format={(v: number) => formatSignedCompactMinor(Math.round(v * 100))}
+            />
+          </p>
+          <p className="mt-1 text-xs text-foreground-muted">
+            Expected change over {forecast.horizonDays}d
+          </p>
+        </SpotlightCard>
+
+        <SpotlightCard
+          spotlightColor={
+            forecast.shortfall.hasPotentialShortfall
+              ? "var(--color-expense)"
+              : "var(--color-chart-4)"
+          }
+          className="p-5"
+        >
+          <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+            Conservative Floor
+          </p>
+          <p className="tnum mt-2 font-mono text-2xl font-bold text-foreground">
+            <CountUp
+              value={forecast.range.lowerMinor / 100}
+              format={(v: number) => formatSignedCompactMinor(Math.round(v * 100))}
+            />
+          </p>
+          <p className="mt-1 text-xs text-foreground-muted">
+            {forecast.shortfall.hasPotentialShortfall
+              ? "Shortfall warning triggered"
+              : "Calibrated lower bound"}
+          </p>
+        </SpotlightCard>
+      </div>
+
       <SpotlightCard
         as="section"
         aria-labelledby="forecast-result"
@@ -437,14 +515,26 @@ export function CashflowForecastPage({
   const trajectoryPoints = buildTrajectoryPoints(forecasts, forecast);
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       <div className="space-y-2">
-        <PageHeader
-          eyebrow="Planning · read-only"
-          title="Cash-flow forecast"
-          description="A personal projection based on your posted history, confirmed recurring cash flows, and bills due. It does not move money, send notifications, or provide individualized financial advice."
-          action={<ForecastTabs forecasts={forecasts} selectedDays={forecast.horizonDays} />}
-        />
+        <BorderGlow className="w-full">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div>
+              <p className="font-mono text-2xs font-semibold tracking-[1.4px] text-foreground-muted uppercase">
+                Planning · Read-only forecast
+              </p>
+              <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+                Cash-flow forecast
+              </h1>
+            </div>
+            <ForecastTabs forecasts={forecasts} selectedDays={forecast.horizonDays} />
+          </div>
+        </BorderGlow>
+        <p className="px-1 text-xs text-foreground-muted">
+          A personal projection based on your posted history, confirmed recurring cash flows, and
+          bills due. It does not move money, send notifications, or provide individualized financial
+          advice.
+        </p>
         {(forecasts.sixtyDay !== null && !isSupported(forecasts.sixtyDay)) ||
         (forecasts.ninetyDay !== null && !isSupported(forecasts.ninetyDay)) ? (
           <p className="text-xs text-foreground-muted">

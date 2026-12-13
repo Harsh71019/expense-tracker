@@ -4,20 +4,28 @@ import {
   buildCategoryRollupNodes,
   formatMinor,
   type BudgetProgress,
+  type CategoriesOverview,
   type Category,
   type CategoryGroup,
   type CategoryKind,
   type MonthlyRollup
 } from "@treasury-ops/shared";
-import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "@/lib/toast";
 
-import { AnimatedList, AnimatedListItem, RubberSegment, SpotlightCard } from "@/components/bits";
+import {
+  AnimatedList,
+  AnimatedListItem,
+  BorderGlow,
+  CountUp,
+  RubberSegment,
+  SpotlightCard
+} from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
 import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
 import { ConflictError } from "@/lib/errors";
@@ -29,7 +37,9 @@ import {
   useUpdateCategoryGroup
 } from "../hooks/use-category-mutations";
 import { useCategories } from "../hooks/use-categories";
+import { useCategoriesOverview } from "../hooks/use-categories-overview";
 import { ArchiveCategoryDialog } from "./archive-category-dialog";
+import { CategoriesChart } from "./categories-chart";
 import { CategoryCard, type CategoryStats } from "./category-card";
 import { CreateCategorySheet } from "./create-category-sheet";
 import { IconGlyph } from "./icon-glyph";
@@ -44,6 +54,7 @@ type CategoryManagerProps = Readonly<{
   monthlyRollup?: MonthlyRollup | null | undefined;
   budgets?: BudgetProgress[] | undefined;
   currentMonth?: string | undefined;
+  initialOverview?: CategoriesOverview | null | undefined;
 }>;
 
 function isSortOption(value: string): value is SortOption {
@@ -55,9 +66,14 @@ function isSortOption(value: string): value is SortOption {
 export function CategoryManager({
   initialCategories,
   monthlyRollup,
-  budgets = []
+  budgets = [],
+  currentMonth,
+  initialOverview
 }: CategoryManagerProps): ReactNode {
-  const categories = useCategories(initialCategories, true);
+  const overviewQuery = useCategoriesOverview(currentMonth, initialOverview);
+  const overview = overviewQuery.data ?? initialOverview ?? undefined;
+  const categories = useCategories(overview?.categories ?? initialCategories, true);
+  const effectiveRollup = overview?.rollup ?? monthlyRollup;
   const archiveCategory = useArchiveCategory();
   const unarchiveCategory = useUnarchiveCategory();
   const updateCategoryGroup = useUpdateCategoryGroup();
@@ -82,7 +98,7 @@ export function CategoryManager({
   // Per-category totals including subcategories, from the shared cycle-safe rollup.
   const categoryStatsMap = useMemo(() => {
     const map = new Map<string, CategoryStats>();
-    const nodes = buildCategoryRollupNodes(allItems, monthlyRollup?.byCategory ?? []);
+    const nodes = buildCategoryRollupNodes(allItems, effectiveRollup?.byCategory ?? []);
     for (const node of nodes) {
       if (node.categoryId === undefined) continue;
       map.set(node.categoryId, {
@@ -92,7 +108,7 @@ export function CategoryManager({
       });
     }
     return map;
-  }, [allItems, monthlyRollup]);
+  }, [allItems, effectiveRollup]);
 
   // Budget map by category ID
   const budgetMap = useMemo(() => {
@@ -263,25 +279,40 @@ export function CategoryManager({
   }
 
   return (
-    <section className="space-y-6">
-      {/* Header */}
-      <PageHeader
-        eyebrow="Tools / Categories"
-        title="Categories"
-        description="Organize parent pools, subcategories, and 50/30/20 groupings."
-        action={
-          <Button
-            className="w-full sm:w-auto"
-            type="button"
-            onClick={() => {
-              setCreateParentId(undefined);
-              setCreateOpen(true);
-            }}
-          >
-            <span className="mr-1 text-base leading-none">+</span> New category
-          </Button>
-        }
-      />
+    <section className="space-y-5">
+      <BorderGlow className="w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <p className="font-mono text-2xs font-semibold tracking-[1.4px] text-foreground-muted uppercase">
+              Tools / Categories
+            </p>
+            <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              Categories &amp; 50/30/20
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {overview !== undefined && overview.summary.uncategorizedTxnCount > 0 ? (
+              <Link
+                href="/transactions?uncategorized=true"
+                className="inline-flex min-h-9 items-center rounded-full border border-warning/35 bg-warning/10 px-3 py-1.5 text-xs font-semibold text-warning hover:bg-warning/20"
+              >
+                {overview.summary.uncategorizedTxnCount} uncategorized →
+              </Link>
+            ) : null}
+            <Button
+              className="rounded-full"
+              type="button"
+              onClick={() => {
+                setCreateParentId(undefined);
+                setCreateOpen(true);
+              }}
+            >
+              <Plus className="mr-1 h-4 w-4" /> New category
+            </Button>
+          </div>
+        </div>
+      </BorderGlow>
 
       {/* Overview Analytics Banner */}
       {allItems.length > 0 ? (
@@ -289,7 +320,7 @@ export function CategoryManager({
           <StatCard padding="sm" spotlightColor="var(--color-accent)">
             <StatCardLabel>Active Pools</StatCardLabel>
             <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
-              {items.length}
+              <CountUp value={items.length} />
             </p>
             <p className="tnum mt-1 text-2xs text-foreground-muted">
               {totalTopLevel} parent · {totalSubcategories} subcategories
@@ -301,7 +332,11 @@ export function CategoryManager({
             <p className="tnum mt-1.5 font-mono text-2xl font-bold text-expense">
               {formatMinor(totalMonthlyExpenseSpent)}
             </p>
-            <p className="mt-1 text-2xs text-foreground-muted">Across active expense pools</p>
+            <p className="mt-1 text-2xs text-foreground-muted">
+              {overview !== undefined
+                ? `${overview.summary.ruleCoveredCount} covered by auto-rules`
+                : "Across active expense pools"}
+            </p>
           </StatCard>
 
           <StatCard padding="sm" spotlightColor="var(--color-chart-3)">
@@ -332,6 +367,10 @@ export function CategoryManager({
             </p>
           </StatCard>
         </div>
+      ) : null}
+
+      {overview !== undefined && overview.topSpendingCategories.length > 0 ? (
+        <CategoriesChart categories={overview.topSpendingCategories} />
       ) : null}
 
       {/* Controls & Filter Bar */}

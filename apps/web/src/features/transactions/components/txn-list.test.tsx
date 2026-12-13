@@ -68,6 +68,13 @@ vi.mock("@/features/transfers/hooks/use-transfers", () => ({
 vi.mock("./transaction-insights-cards", () => ({
   TransactionInsightsCards: () => <div>insights</div>
 }));
+vi.mock("../hooks/use-transaction-overview", () => ({
+  useTransactionOverview: () => ({
+    data: undefined,
+    isLoading: false,
+    isError: false
+  })
+}));
 vi.mock("@/features/pending-transactions/components/pending-transactions-panel", () => ({
   PendingTransactionsPanel: () => <div>pending-transactions</div>
 }));

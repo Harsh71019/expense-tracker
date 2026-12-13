@@ -1,17 +1,24 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
   BudgetPageSchema,
+  BudgetsOverviewResponseSchema,
+  MonthSchema,
   buildCategoryForest,
   collectAncestorIds,
   collectSubtreeIds,
   rollUpMinorAmounts,
   type Budget,
+  type BudgetAdherencePoint,
+  type BudgetChartBarItem,
   type BudgetId,
   type BudgetOverview,
   type BudgetPage,
+  type BudgetsOverviewQuery,
+  type BudgetsOverviewResponse,
   type CategoryForest,
   type CategoryId,
   type ListBudgetsQuery,
+  type Month,
   type UpsertBudget
 } from "@treasury-ops/shared";
 
@@ -23,7 +30,13 @@ import { withTxn } from "../common/db/db-txn.js";
 import type { DbTx } from "../common/db/db-txn.js";
 import { CategoryKindMismatchError } from "../common/errors/category-kind-mismatch.error.js";
 import { EntityNotFoundError } from "../common/errors/entity-not-found.error.js";
-import { addMonthsInIST, toISTMonth } from "../common/time/ist.js";
+import {
+  addMonthsInIST,
+  istMonthBounds,
+  listISTMonthDayKeys,
+  toISTCalendarDate,
+  toISTMonth
+} from "../common/time/ist.js";
 import {
   BUDGET_PACE_LOOKBACK_MONTHS,
   BUDGET_PACE_MAX_CATEGORIES,
@@ -31,9 +44,33 @@ import {
   buildBudgetPace,
   type DailyCategorySpend
 } from "./budget-pacing.js";
-import { ALERT_THRESHOLDS_BPS, buildBudgetProgress } from "./budget-progress.js";
+import {
+  ALERT_THRESHOLDS_BPS,
+  buildBudgetProgress,
+  computeUtilizationBps
+} from "./budget-progress.js";
 import { encodeCursor, type BudgetWithCategory } from "./budget.repository.js";
 import { BudgetRepository } from "./budget.repository.js";
+
+const MONTH_SHORT_FMT = new Intl.DateTimeFormat("en-IN", {
+  month: "short",
+  year: "2-digit",
+  timeZone: "Asia/Kolkata"
+});
+
+function trailingMonths(period: string, count: number): Month[] {
+  const [yStr, mStr] = period.split("-");
+  const year = Number(yStr);
+  const monthIdx = Number(mStr) - 1;
+  const result: Month[] = [];
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    const d = new Date(Date.UTC(year, monthIdx - offset, 1));
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    result.push(MonthSchema.parse(`${y}-${m}`));
+  }
+  return result;
+}
 
 @Injectable()
 export class BudgetService {
@@ -98,6 +135,137 @@ export class BudgetService {
         hasMore: page.hasMore,
         limit: query.limit
       }
+    });
+  }
+
+  async getOverview(
+    userId: string,
+    query: BudgetsOverviewQuery,
+    now: Date = new Date()
+  ): Promise<BudgetsOverviewResponse> {
+    const currentMonth = MonthSchema.parse(toISTMonth(now));
+    const period = MonthSchema.parse(query.period ?? currentMonth);
+    const isCurrentMonth = period === currentMonth;
+    const periodBounds = istMonthBounds(period);
+    const periodCutoff =
+      period < currentMonth ? periodBounds.end : isCurrentMonth ? now : periodBounds.start;
+    const daysInMonth = Math.max(1, listISTMonthDayKeys(period).length);
+    const daysElapsed =
+      period < currentMonth
+        ? daysInMonth
+        : isCurrentMonth
+          ? Math.min(daysInMonth, Number(toISTCalendarDate(now).slice(8, 10)))
+          : 0;
+
+    const months = trailingMonths(period, 6);
+    const [all, categories, ...monthlySpends] = await Promise.all([
+      this.budgets.listAllWithCategory(userId),
+      this.categories.list(userId, true),
+      ...months.map((m) => {
+        const mCutoff =
+          m < currentMonth
+            ? istMonthBounds(m).end
+            : m === currentMonth
+              ? now
+              : istMonthBounds(m).start;
+        return this.budgets.categorySpendForMonth(userId, m, undefined, mCutoff);
+      })
+    ]);
+
+    const forest = buildCategoryForest(categories);
+    const spendForPeriod = monthlySpends.at(-1) ?? new Map<string | null, number>();
+    const rolledUpSpend = rollUpMinorAmounts(forest, spendForPeriod);
+    const overview = buildOverview(all, spendForPeriod, rolledUpSpend, forest);
+
+    const visibleRows = all
+      .filter(
+        (row) => query.includeArchived || (!row.budget.isArchived && !row.category.isArchived)
+      )
+      .sort((a, b) => a.budget.createdAt.getTime() - b.budget.createdAt.getTime());
+
+    const pacedCategoryIds = visibleRows
+      .slice(0, BUDGET_PACE_MAX_CATEGORIES)
+      .map((row) => row.category.id);
+    const history = await this.budgets.categoryDailySpendHistory(
+      userId,
+      [...new Set(pacedCategoryIds.flatMap((id) => collectSubtreeIds(forest, id)))],
+      addMonthsInIST(periodCutoff, -BUDGET_PACE_LOOKBACK_MONTHS),
+      periodCutoff
+    );
+    const resourceLimited = history.length > BUDGET_PACE_MAX_DAILY_ROWS;
+    const historyByCategory = groupHistory(history);
+
+    const items = visibleRows.map((row, index) => {
+      const spentMinor = rolledUpSpend.get(row.category.id) ?? 0;
+      const effective = !row.budget.isArchived && !row.category.isArchived;
+      const pace = buildBudgetPace({
+        categoryId: row.category.id,
+        month: period,
+        asOf: periodCutoff,
+        spentMinor,
+        limitMinor: row.budget.limitMinor,
+        effective,
+        rows: subtreeHistory(forest, historyByCategory, row.category.id),
+        resourceLimited: resourceLimited || index >= BUDGET_PACE_MAX_CATEGORIES
+      });
+      return buildBudgetProgress(row.budget, row.category, spentMinor, pace);
+    });
+
+    const effectiveItems = items.filter((item) => item.isEffective);
+    const chartItems: BudgetChartBarItem[] = effectiveItems
+      .slice()
+      .sort((a, b) => b.utilizationBps - a.utilizationBps || b.spentMinor - a.spentMinor)
+      .slice(0, 12)
+      .map((item) => ({
+        categoryId: item.category.id,
+        categoryName: item.category.name,
+        color: item.category.color,
+        limitMinor: item.budget.limitMinor,
+        spentMinor: item.spentMinor,
+        projectedMinor: item.pace.projectedMonthEndMinor,
+        utilizationBps: item.utilizationBps,
+        state: item.state
+      }));
+
+    const trend: BudgetAdherencePoint[] = months.map((m, idx) => {
+      const monthSpend = monthlySpends[idx] ?? new Map<string | null, number>();
+      const rolled = rollUpMinorAmounts(forest, monthSpend);
+      const ov = buildOverview(all, monthSpend, rolled, forest);
+      return {
+        month: m,
+        label: MONTH_SHORT_FMT.format(istMonthBounds(m).start),
+        plannedMinor: ov.plannedMinor,
+        spentMinor: ov.spentInBudgetedCategoriesMinor,
+        unbudgetedMinor: ov.unbudgetedSpentMinor
+      };
+    });
+
+    const overallUtilizationBps =
+      overview.plannedMinor > 0
+        ? computeUtilizationBps(overview.spentInBudgetedCategoriesMinor, overview.plannedMinor)
+        : 0;
+    const expectedUtilizationBps = Math.round((daysElapsed / daysInMonth) * 10_000);
+
+    return BudgetsOverviewResponseSchema.parse({
+      period,
+      currentMonth,
+      isCurrentMonth,
+      computedAt: now,
+      alertPolicy: { thresholdsBps: ALERT_THRESHOLDS_BPS },
+      overview,
+      summary: {
+        ...overview,
+        overallUtilizationBps,
+        expectedUtilizationBps,
+        daysElapsed,
+        daysInMonth,
+        onTrackCount: effectiveItems.filter((item) => item.state === "under").length,
+        approachingCount: effectiveItems.filter((item) => item.state === "approaching").length,
+        reachedCount: effectiveItems.filter((item) => item.state === "reached").length
+      },
+      chartItems,
+      trend,
+      items
     });
   }
 

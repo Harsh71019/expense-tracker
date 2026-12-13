@@ -1,14 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Asset, NetWorth } from "@treasury-ops/shared";
+import type { Asset, AssetsOverview, AssetsOverviewRange, NetWorth } from "@treasury-ops/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AssetManager } from "./asset-manager";
 
 const mocks = vi.hoisted(() => {
   const assets: Asset[] = [];
+  const overview: { current: AssetsOverview | undefined } = { current: undefined };
   return {
     assets,
+    overview,
     closeMutateAsync: vi.fn(),
     closePending: false,
     createAssetMutateAsync: vi.fn(),
@@ -19,6 +21,11 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock("../hooks/use-assets", () => ({ useAssets: () => ({ data: mocks.assets }) }));
+vi.mock("../hooks/use-assets-overview", () => ({
+  useAssetsOverview: (_range: AssetsOverviewRange, initialData?: AssetsOverview | null) => ({
+    data: mocks.overview.current ?? initialData ?? undefined
+  })
+}));
 vi.mock("@/features/net-worth/hooks/use-net-worth", () => ({
   useNetWorth: () => ({ data: undefined })
 }));
@@ -68,6 +75,7 @@ const netWorth: NetWorth = {
 describe("AssetManager", () => {
   beforeEach(() => {
     mocks.assets = [];
+    mocks.overview.current = undefined;
     mocks.closeMutateAsync.mockReset();
     mocks.closePending = false;
     mocks.createAssetMutateAsync.mockReset();
@@ -112,5 +120,78 @@ describe("AssetManager", () => {
 
     const detailLink = screen.getByRole("link", { name: "View details for HDFC FD 2025" });
     expect(detailLink).toHaveAttribute("href", `/assets/${mocks.assets[0]?.id}`);
+  });
+
+  it("renders KPI strip, stale alert, analytics panel, and range switcher when overview is provided", async () => {
+    const user = userEvent.setup();
+    const asset = makeAsset();
+    mocks.assets = [asset];
+    mocks.overview.current = {
+      range: "90d",
+      asOf: new Date("2026-07-18T00:00:00.000Z"),
+      netWorth,
+      summary: {
+        netWorthMinor: 520_000_00,
+        accountsMinor: 100_000_00,
+        receivablesMinor: 0,
+        grossAssetsMinor: 420_000_00,
+        liabilitiesMinor: 0,
+        netAssetsMinor: 420_000_00,
+        investedCostMinor: 380_000_00,
+        unrealizedGainMinor: 40_000_00,
+        unrealizedGainPct: 10.53,
+        activeCount: 1,
+        staleCount: 1
+      },
+      byKind: [
+        {
+          kind: "fixed_deposit",
+          count: 1,
+          investedCostMinor: 380_000_00,
+          currentValueMinor: 420_000_00,
+          unrealizedGainMinor: 40_000_00,
+          unrealizedGainPct: 10.53,
+          staleCount: 1
+        }
+      ],
+      history: [
+        {
+          date: "2026-07-18",
+          label: "18 Jul",
+          assetsMinor: 420_000_00,
+          investedCostMinor: 380_000_00,
+          netWorthMinor: 520_000_00
+        }
+      ],
+      assets: [
+        {
+          asset,
+          currentValueMinor: 420_000_00,
+          investedCostMinor: 380_000_00,
+          unrealizedGainMinor: 40_000_00,
+          unrealizedGainPct: 10.53,
+          valuedAt: new Date("2026-05-01T00:00:00.000Z"),
+          latestSource: "manual",
+          isStale: true,
+          sparklineMinor: [380_000_00, 420_000_00]
+        }
+      ]
+    };
+
+    render(
+      <AssetManager
+        initialAssets={[asset]}
+        initialNetWorth={netWorth}
+        initialOverview={mocks.overview.current}
+      />
+    );
+
+    expect(screen.getByText(/1 holding has stale valuations/i)).toBeVisible();
+    expect(screen.getByText("STALE >30D")).toBeVisible();
+    expect(screen.getByText("Net worth vs invested cost")).toBeVisible();
+
+    const oneYearButton = screen.getByRole("button", { name: "1Y" });
+    await user.click(oneYearButton);
+    expect(oneYearButton).toHaveAttribute("aria-pressed", "true");
   });
 });

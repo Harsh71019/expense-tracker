@@ -3,21 +3,22 @@
 import type {
   ColumnMapping,
   ImportBatch,
+  ImportsOverview,
   StatementReconciliationInput
 } from "@treasury-ops/shared";
 import Link from "next/link";
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "@/lib/toast";
 
+import { BorderGlow, CountUp, SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/ui/page-header";
 import { useAccounts } from "@/features/accounts";
 import { useCategories } from "@/features/categories";
 
 import { useCommitBatch } from "../hooks/use-commit-batch";
 import { useDeleteBatch } from "../hooks/use-delete-batch";
 import { useImportBatches } from "../hooks/use-import-batches";
+import { useImportsOverview } from "../hooks/use-imports-overview";
 import { useRevertBatch } from "../hooks/use-revert-batch";
 import { useUploadImport } from "../hooks/use-upload-import";
 import { CommitConfirmDialog } from "./commit-confirm-dialog";
@@ -34,8 +35,13 @@ type WizardStep = 0 | 1 | 2;
 const DEFAULT_STATEMENT_PERIOD = currentISTMonthRange();
 
 export function ImportWizard({
-  initialBatches
-}: Readonly<{ initialBatches: ImportBatch[] }>): ReactNode {
+  initialBatches,
+  initialOverview
+}: Readonly<{
+  initialBatches: ImportBatch[];
+  initialOverview?: ImportsOverview | null | undefined;
+}>): ReactNode {
+  const overviewQuery = useImportsOverview(initialOverview);
   const batchesQuery = useImportBatches(initialBatches);
   const accounts = useAccounts();
   const categories = useCategories();
@@ -59,7 +65,16 @@ export function ImportWizard({
   const [revertTarget, setRevertTarget] = useState<ImportBatch>();
   const [deleteTarget, setDeleteTarget] = useState<ImportBatch>();
 
-  const batches = batchesQuery.data ?? initialBatches;
+  const overview = overviewQuery.data ?? initialOverview ?? undefined;
+  const batches = overview?.batches ?? batchesQuery.data ?? initialBatches;
+  const summary = overview?.summary ?? {
+    totalBatches: batches.length,
+    committedBatches: batches.filter((b) => b.status === "committed").length,
+    revertedBatches: batches.filter((b) => b.status === "reverted").length,
+    failedBatches: batches.filter((b) => b.status === "failed").length,
+    totalRowsImported: batches.reduce((s, b) => s + b.stats.committed, 0),
+    totalRowsSkipped: batches.reduce((s, b) => s + b.stats.duplicates, 0)
+  };
   const accountItems = accounts.data ?? [];
   const categoryItems = categories.data ?? [];
   const accountName = accountItems.find((account) => account.id === accountId)?.name ?? "";
@@ -182,33 +197,71 @@ export function ImportWizard({
   const backLabel = step === 0 ? "Cancel" : step === 1 ? "Back" : "Save & exit";
 
   return (
-    <section className="space-y-6">
-      <PageHeader
-        eyebrow="Tools / Imports"
-        title={view === "wizard" ? "New import" : "Imports"}
-        description={
-          view === "wizard"
-            ? "Parse columns, map categories, and stage statement rows."
-            : "Statement CSV staging, reviews, and batch revert management."
-        }
-        action={
-          view === "list" ? (
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Link href="/portfolio-import">
-                <Button type="button" variant="secondary">
-                  Import CAS PDF Statement
-                </Button>
+    <section className="space-y-5">
+      <BorderGlow className="w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <p className="font-mono text-2xs font-semibold tracking-[1.4px] text-foreground-muted uppercase">
+              Tools / Imports
+            </p>
+            <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              {view === "wizard" ? "New import" : "Imports"}
+            </h1>
+          </div>
+
+          {view === "list" ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/portfolio-import"
+                className="inline-flex min-h-9 items-center rounded-full border border-line bg-surface-muted/45 px-3.5 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+              >
+                Import CAS PDF Statement
               </Link>
-              <Button type="button" onClick={startWizard}>
-                <span className="mr-1 text-base leading-none">+</span> New import
+              <Button type="button" className="rounded-full" onClick={startWizard}>
+                + New import
               </Button>
             </div>
-          ) : undefined
-        }
-      />
+          ) : null}
+        </div>
+      </BorderGlow>
 
       {view === "list" ? (
-        <div className="mt-6">
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+            <SpotlightCard spotlightColor="var(--color-accent)" className="p-4">
+              <p className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
+                Total Batches
+              </p>
+              <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
+                <CountUp value={summary.totalBatches} />
+              </p>
+            </SpotlightCard>
+            <SpotlightCard spotlightColor="var(--color-income)" className="p-4">
+              <p className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
+                Committed
+              </p>
+              <p className="tnum mt-1.5 font-mono text-2xl font-bold text-income">
+                <CountUp value={summary.committedBatches} />
+              </p>
+            </SpotlightCard>
+            <SpotlightCard spotlightColor="var(--color-chart-1)" className="p-4">
+              <p className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
+                Rows Imported
+              </p>
+              <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
+                <CountUp value={summary.totalRowsImported} />
+              </p>
+            </SpotlightCard>
+            <SpotlightCard spotlightColor="var(--color-warning)" className="p-4">
+              <p className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
+                Deduped / Skipped
+              </p>
+              <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
+                <CountUp value={summary.totalRowsSkipped} />
+              </p>
+            </SpotlightCard>
+          </div>
+
           <ImportList
             batches={batches}
             accounts={accountItems}

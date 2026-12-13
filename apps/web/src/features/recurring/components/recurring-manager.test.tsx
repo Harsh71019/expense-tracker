@@ -1,11 +1,23 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Account, Category, RecurringRule, RecurringStats } from "@treasury-ops/shared";
+import {
+  RecurringOverviewSchema,
+  type Account,
+  type Category,
+  type RecurringRule,
+  type RecurringStats
+} from "@treasury-ops/shared";
 import { describe, expect, it, vi } from "vitest";
 
 import { RecurringManager } from "./recurring-manager";
 
 const mocks = vi.hoisted(() => ({ update: vi.fn() }));
+vi.mock("../hooks/use-recurring-overview", () => ({
+  useRecurringOverview: (initialOverview: unknown) => ({
+    data: initialOverview ?? undefined,
+    isError: false
+  })
+}));
 vi.mock("../hooks/use-recurring-rules", () => ({
   useRecurringRules: (rules: RecurringRule[]) => ({ data: rules, error: null }),
   useUpdateRecurringRule: () => ({
@@ -156,5 +168,82 @@ describe("RecurringManager", () => {
     );
     expect(screen.getByText(/Create an account before adding/)).toBeVisible();
     expect(screen.getByRole("button", { name: /Create recurring rule/ })).toBeDisabled();
+  });
+
+  it("renders consolidated overview KPIs, analytics, and RubberSegment workspace tabs", async () => {
+    const user = userEvent.setup();
+    const overview = RecurringOverviewSchema.parse({
+      summary: {
+        monthlyCommitmentMinor: 250_000,
+        annualizedCostMinor: 3_000_000,
+        annualizedIncomeMinor: 0,
+        dueNext7dCount: 1,
+        dueNext7dExpenseMinor: 250_000,
+        dueNext7dIncomeMinor: 0,
+        detectedStreamsCount: 0,
+        pendingReconciliationsCount: 0
+      },
+      stats,
+      rules: [rule],
+      reconciliations: [],
+      detectedStreams: { items: [], nextCursor: null },
+      accounts: [account],
+      categories: [category],
+      upcoming: [
+        {
+          recurringRuleId: rule.id,
+          description: "Monthly rent",
+          type: "expense",
+          amountMinor: 250_000,
+          dueAt: new Date("2026-08-01T00:00:00.000Z"),
+          daysUntil: 3,
+          accountId: account.id,
+          accountName: account.name,
+          categoryId: category.id,
+          categoryName: category.name,
+          categoryColor: category.color,
+          autoPost: true
+        }
+      ],
+      cadenceMix: [
+        {
+          cadence: "monthly",
+          label: "Monthly",
+          rulesCount: 1,
+          annualExpenseMinor: 3_000_000,
+          monthlyEquivalentMinor: 250_000,
+          sharePct: 100
+        }
+      ],
+      categoryMix: [
+        {
+          categoryId: category.id,
+          name: "Housing",
+          color: category.color,
+          icon: category.icon,
+          rulesCount: 1,
+          annualExpenseMinor: 3_000_000,
+          monthlyEquivalentMinor: 250_000,
+          sharePct: 100
+        }
+      ]
+    });
+
+    render(<RecurringManager initialOverview={overview} />);
+
+    expect(screen.getByText("Monthly Commitment")).toBeVisible();
+    expect(screen.getByText("Annualized Cost")).toBeVisible();
+    expect(screen.getByText("Due Next 7d")).toBeVisible();
+    expect(screen.getByText("Detected Streams")).toBeVisible();
+    expect(screen.getByText("Recurring spend by category")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "By Cadence" }));
+    expect(screen.getByText("Recurring spend by cadence")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Upcoming (1)" }));
+    expect(screen.getByText("In 3 days")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Reconcile (0)" }));
+    expect(screen.getByText("No recurring reconciliations pending")).toBeVisible();
   });
 });

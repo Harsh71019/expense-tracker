@@ -16,10 +16,13 @@ import {
   CreateTransactionSchema,
   ListTransactionsQuerySchema,
   TransactionIdSchema,
+  TransactionOverviewQuerySchema,
   UpdateTransactionSchema,
   type BatchCategorizeTransactionsResult,
+  type QuickPresetsResponse,
   type Transaction,
   type TransactionInsights,
+  type TransactionOverview,
   type TransactionPage
 } from "@treasury-ops/shared";
 import type { Request, Response } from "express";
@@ -48,6 +51,20 @@ export class TransactionController {
   @Get("insights")
   insights(@CurrentUser() user: AuthenticatedUser): Promise<TransactionInsights> {
     return this.transactions.getInsights(user.id);
+  }
+
+  @Get("overview")
+  overview(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<TransactionOverview> {
+    const { range } = TransactionOverviewQuerySchema.parse(query);
+    return this.transactions.getOverview(user.id, range);
+  }
+
+  @Get("quick-presets")
+  quickPresets(@CurrentUser() user: AuthenticatedUser): Promise<QuickPresetsResponse> {
+    return this.transactions.getQuickPresets(user.id);
   }
 
   @Get(":transactionId")

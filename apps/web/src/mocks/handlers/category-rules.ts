@@ -6,6 +6,21 @@ import type { MockHttp, MockStore } from "./types";
 
 export function categoryRuleHandlers(http: MockHttp, store: MockStore): HttpHandler[] {
   return [
+    http.get("/v1/category-rules/overview", ({ response }) => {
+      return response(200).json({
+        totalRules: store.categoryRules.length,
+        activeCategoryCount: store.categories.filter((c) => !c.isArchived).length,
+        coveredCategoryCount: new Set(store.categoryRules.map((r) => r.categoryId)).size,
+        coveragePercent: 50,
+        recentExpenseCount: 10,
+        autoMatchedCount: 5,
+        autoMatchRatePct: 50,
+        ruleHitCounts: store.categoryRules.map((r) => ({ ruleId: r.id, hitCount: 1 })),
+        topUnmatchedMerchants: [],
+        rules: store.categoryRules
+      });
+    }),
+
     http.get("/v1/category-rules", ({ response }) => {
       return response(200).json(store.categoryRules);
     }),

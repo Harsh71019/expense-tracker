@@ -1,7 +1,9 @@
 import {
+  EmiOverviewSchema,
   EmiPlanDetailSchema,
   EmiPlanPageSchema,
   EmiSummarySchema,
+  type EmiOverview,
   type EmiPlanDetail,
   type EmiPlanPage,
   type EmiSummary,
@@ -51,6 +53,17 @@ export const getEmiPlans = cache(
     }
   }
 );
+
+export const getEmiOverview = cache(async (): Promise<EmiOverview | null> => {
+  try {
+    const client = await getServerApiClient();
+    const result = await client.GET("/v1/emis/overview");
+    const parsed = EmiOverviewSchema.safeParse(result.data);
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+});
 
 export const getEmiSummary = cache(async (): Promise<EmiSummary> => {
   try {

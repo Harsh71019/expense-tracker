@@ -11,7 +11,7 @@ import {
   type StoredReceivable,
   type UpdateReceivableMetadata
 } from "@treasury-ops/shared";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { DATABASE_CONNECTION } from "../common/db/db.module.js";
@@ -396,6 +396,56 @@ export class ReceivableRepository {
       counterpartyName: row.counterpartyName,
       outstandingMinor: Number(row.outstandingMinor)
     }));
+  }
+
+  async listAllWithBalance(userId: string): Promise<ReceivableWithBalance[]> {
+    const rows = await this.db
+      .select({
+        receivable: receivables,
+        outstandingMinor: OUTSTANDING_EXPR,
+        confirmedRepaidMinor: CONFIRMED_REPAID_EXPR,
+        repaymentCount: REPAYMENT_COUNT_EXPR,
+        hasOpening: HAS_OPENING_EXPR,
+        hasAnyOpeningEver: HAS_ANY_OPENING_EVER_EXPR
+      })
+      .from(receivables)
+      .leftJoin(receivableEvents, eq(receivableEvents.receivableId, receivables.id))
+      .leftJoin(transactions, eq(receivableEvents.transactionId, transactions.id))
+      .where(eq(receivables.userId, userId))
+      .groupBy(receivables.id)
+      .orderBy(desc(receivables.createdAt), desc(receivables.id));
+
+    return rows.map((row) => ({
+      ...toStoredReceivable(row.receivable),
+      ...toBalance(row)
+    }));
+  }
+
+  async repaidInPeriod(
+    userId: string,
+    start: Date,
+    end: Date
+  ): Promise<{ totalMinor: number; count: number }> {
+    const [row] = await this.db
+      .select({
+        total: sql<string>`coalesce(sum(${receivableEvents.amountMinor}), 0)::bigint`,
+        count: sql<string>`count(*)::bigint`
+      })
+      .from(receivableEvents)
+      .leftJoin(transactions, eq(receivableEvents.transactionId, transactions.id))
+      .where(
+        and(
+          eq(receivableEvents.userId, userId),
+          eq(receivableEvents.kind, "repayment"),
+          EVENT_EFFECTIVE,
+          gte(receivableEvents.occurredAt, start),
+          lt(receivableEvents.occurredAt, end)
+        )
+      );
+    return {
+      totalMinor: Number(row?.total ?? 0),
+      count: Number(row?.count ?? 0)
+    };
   }
 
   /** Used to enforce "a candidate transaction has no existing receivable

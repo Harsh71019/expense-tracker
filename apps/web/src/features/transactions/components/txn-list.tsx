@@ -2,8 +2,8 @@
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
+import { RubberSegment } from "@/components/bits";
 import {
   BatchCategorizeTransactionsSchema,
   formatMinor,
@@ -12,22 +12,28 @@ import {
   type PendingTransaction,
   type Transaction,
   type TransactionInsights,
+  type TransactionOverview,
+  type TransactionOverviewRange,
   type TransactionPage,
   type TransactionSort,
   type TransactionType
 } from "@treasury-ops/shared";
+import { ArrowRightLeft, CheckSquare, Download, Plus } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 import { useTxnList } from "../hooks/use-txn-list";
 import { useBatchCategorize } from "../hooks/use-batch-categorize";
+import { useTransactionOverview } from "../hooks/use-transaction-overview";
 import { CreateTxnSheet } from "./create-txn-sheet";
 import { TxnDetailDrawer } from "./txn-detail-drawer";
 import { TxnFilters } from "./txn-filters";
 import { TXN_ROW_GRID, TxnRow } from "./txn-row";
 import { TransferRow } from "./transfer-row";
-import { TransactionInsightsCards } from "./transaction-insights-cards";
+import { TransactionsAnalyticsPanel } from "./transactions-analytics-panel";
+import { TransactionsKpiStrip } from "./transactions-kpi-strip";
 import { useAccounts } from "@/features/accounts";
 import { useCategories } from "@/features/categories";
 import { useExportCsv } from "@/features/export/hooks/use-export-csv";
@@ -37,19 +43,30 @@ import { serializeTransactionFilters } from "../model/filters";
 import { toast } from "@/lib/toast";
 import { PendingTransactionsPanel } from "@/features/pending-transactions";
 
+const RANGE_OPTIONS = [
+  { value: "30d", label: "30D" },
+  { value: "90d", label: "90D" },
+  { value: "1y", label: "1Y" }
+] as const;
+
 export function TxnList({
   filters,
   initialPage,
-  initialInsights,
+  initialOverview = null,
   initialPendingTransactions
 }: Readonly<{
   filters: ListTransactionsQuery;
   initialPage: TransactionPage;
-  initialInsights: TransactionInsights | null;
+  initialInsights?: TransactionInsights | null;
+  initialOverview?: TransactionOverview | null;
   initialPendingTransactions: PendingTransaction[];
 }>): ReactNode {
   const router = useRouter();
+  const [range, setRange] = useState<TransactionOverviewRange>(initialOverview?.range ?? "30d");
   const list = useTxnList(filters, initialPage);
+  const overviewQuery = useTransactionOverview(range, initialOverview);
+  const overview =
+    overviewQuery.data ?? (range === initialOverview?.range ? initialOverview : null);
   const reverseTransfer = useReverseTransfer();
   const batchCategorize = useBatchCategorize();
   const accounts = useAccounts();
@@ -61,6 +78,11 @@ export function TxnList({
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [categoryId, setCategoryId] = useState("");
   const [batchError, setBatchError] = useState<string>();
+
+  function navigateWithFilters(nextFilters: ListTransactionsQuery): void {
+    const next = serializeTransactionFilters({ ...nextFilters, cursor: undefined });
+    router.push(next === "" ? "/transactions" : `/transactions?${next}`);
+  }
 
   function toggleSort(dimension: "date" | "amount"): void {
     let nextSort: TransactionSort;
@@ -218,31 +240,81 @@ export function TxnList({
   }
 
   return (
-    <section className="space-y-4.5">
-      <PageHeader
-        eyebrow="Ledger / transactions"
-        title="Transactions"
-        description="Posted entries, categories, and compensating reversals."
-        action={
-          <div className="flex gap-2 sm:items-center">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={exportCsv.isPending}
-              onClick={() => void handleFilteredExportCsv()}
-              className="hidden sm:inline-flex"
-            >
-              {exportCsv.isPending ? "Exporting…" : "Export CSV"}
-            </Button>
-            <Button className="w-full sm:w-auto" type="button" onClick={() => setCreateOpen(true)}>
-              <span className="mr-1 text-base leading-none">+</span> Add transaction
-            </Button>
-          </div>
+    <section className="space-y-5 pt-2 animate-fade-in">
+      {/* Compact Top Control Bar */}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            Transactions
+          </h1>
+
+          <RubberSegment
+            options={RANGE_OPTIONS}
+            value={range}
+            onChange={setRange}
+            ariaLabel="Transactions overview range"
+            size="sm"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/transfers"
+            className="hidden items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground sm:inline-flex"
+          >
+            <ArrowRightLeft className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            Transfers
+          </Link>
+          <Link
+            href="/review"
+            className="hidden items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground sm:inline-flex"
+          >
+            <CheckSquare className="h-3.5 w-3.5 text-income" aria-hidden="true" />
+            Review
+          </Link>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={exportCsv.isPending}
+            onClick={() => void handleFilteredExportCsv()}
+            className="hidden sm:inline-flex"
+          >
+            <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{exportCsv.isPending ? "Exporting…" : "Export CSV"}</span>
+          </Button>
+          <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Add transaction</span>
+          </Button>
+        </div>
+      </header>
+
+      {/* Row 0: 4 Accountability KPI Cards */}
+      <TransactionsKpiStrip
+        overview={overview}
+        isLoading={overviewQuery.isLoading}
+        isError={overviewQuery.isError}
+        onFilterUncategorized={() =>
+          navigateWithFilters({
+            ...filters,
+            uncategorized: true,
+            categoryId: undefined
+          })
         }
       />
 
-      {/* Insights KPIs */}
-      <TransactionInsightsCards initialInsights={initialInsights} />
+      {/* Row 1: Inflow vs Outflow & Top Categories Analytics */}
+      <TransactionsAnalyticsPanel
+        overview={overview}
+        onSelectCategory={(selectedCategoryId) =>
+          navigateWithFilters({
+            ...filters,
+            categoryId: selectedCategoryId,
+            uncategorized: undefined
+          })
+        }
+      />
 
       <PendingTransactionsPanel initialPendingTransactions={initialPendingTransactions} />
 

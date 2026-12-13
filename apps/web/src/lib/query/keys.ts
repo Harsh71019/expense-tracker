@@ -1,11 +1,14 @@
 import type {
   AccountsOverviewRange,
+  AssetsOverviewRange,
   DashboardRange,
   DeclaredDebtStatus,
   GoalStatus,
   ListEmiPlansQuery,
   ListReceivablesQuery,
-  ListTransactionsQuery
+  ListTransactionsQuery,
+  TransactionOverviewRange,
+  TransfersOverviewRange
 } from "@treasury-ops/shared";
 
 import type { SpendingWarningFilters } from "@/features/spending-warnings/model/filters";
@@ -28,12 +31,20 @@ export const qk = {
   transactionDetails: () => [...transactionRoot, "detail"] as const,
   txn: (transactionId: string) => [...transactionRoot, "detail", transactionId] as const,
   transactionInsights: () => [...transactionRoot, "insights"] as const,
+  transactionOverview: (range: TransactionOverviewRange) =>
+    [...transactionRoot, "overview", range] as const,
+  transactionQuickPresets: () => [...transactionRoot, "quick-presets"] as const,
+  transfers: () => ["transfers"] as const,
+  transfersOverview: (range: TransfersOverviewRange) => ["transfers", "overview", range] as const,
   goals: () => goalRoot,
+  goalsOverview: () => [...goalRoot, "overview"] as const,
   goalList: (status: GoalStatus) => [...goalRoot, "list", status] as const,
   goal: (goalId: string) => [...goalRoot, "detail", goalId] as const,
   goalPlan: (goalId: string) => [...goalRoot, "plan", goalId] as const,
   goalContributions: (goalId: string) => [...goalRoot, "contributions", goalId] as const,
   budgets: () => budgetRoot,
+  budgetsOverview: (period?: string, includeArchived = false) =>
+    [...budgetRoot, "overview", { period: period ?? "current", includeArchived }] as const,
   budgetLists: () => [...budgetRoot, "list"] as const,
   budgetList: (filters: Readonly<{ includeArchived: boolean; limit: number }>) =>
     [...budgetRoot, "list", filters] as const,
@@ -41,6 +52,7 @@ export const qk = {
   accountsOverview: (range: AccountsOverviewRange, includeArchived: boolean) =>
     ["accounts", "overview", { range, includeArchived }] as const,
   bills: () => billRoot,
+  billsOverview: () => [...billRoot, "overview"] as const,
   billLists: () => [...billRoot, "list"] as const,
   billList: (filters: object) => [...billRoot, "list", filters] as const,
   billDetails: () => [...billRoot, "detail"] as const,
@@ -48,10 +60,12 @@ export const qk = {
   billStatementRows: (billId: string, filters: object) =>
     [...billRoot, "detail", billId, "statement-rows", filters] as const,
   emis: () => emiRoot,
+  emiOverview: () => [...emiRoot, "overview"] as const,
   emiSummary: () => [...emiRoot, "summary"] as const,
   emiList: (filters: Partial<ListEmiPlansQuery>) => [...emiRoot, "list", filters] as const,
   emiDetail: (emiId: string) => [...emiRoot, "detail", emiId] as const,
   categories: () => ["categories"] as const,
+  categoriesOverview: (period?: string) => ["categories", "overview", period ?? "current"] as const,
   categoryList: (includeArchived: boolean) => ["categories", "list", { includeArchived }] as const,
   categoryRecommendations: () => ["category-recommendations"] as const,
   categoryRecommendationQuery: (
@@ -64,19 +78,23 @@ export const qk = {
     }>
   ) => ["category-recommendations", "query", input] as const,
   categoryRules: () => ["category-rules"] as const,
+  categoryRulesOverview: () => ["category-rules", "overview"] as const,
   recurringRules: () => ["recurring-rules"] as const,
+  recurringOverview: () => ["recurring-rules", "overview"] as const,
   recurringStats: () => ["recurring-rules", "stats"] as const,
   recurringReconciliations: () => ["recurring-reconciliations"] as const,
   recurringOccurrences: (ruleId: string) => ["recurring-occurrences", ruleId] as const,
   recurringOccurrencesOutstanding: () => ["recurring-occurrences", "outstanding"] as const,
   pendingTransactions: () => ["pending-transactions"] as const,
   assets: () => ["assets"] as const,
+  assetsOverview: (range: AssetsOverviewRange) => ["assets", "overview", range] as const,
   asset: (assetId: string) => ["assets", "detail", assetId] as const,
   assetValuations: (assetId: string) => ["asset-valuations", assetId] as const,
   assetFundings: (assetId: string) => ["asset-fundings", assetId] as const,
   marketRates: () => ["market-rates", "metals"] as const,
   netWorth: () => ["net-worth"] as const,
   receivables: () => receivableRoot,
+  receivableOverview: () => [...receivableRoot, "overview"] as const,
   receivableSummary: () => [...receivableRoot, "summary"] as const,
   receivableList: (filters: ListReceivablesQuery) => [...receivableRoot, "list", filters] as const,
   receivable: (receivableId: string) => [...receivableRoot, "detail", receivableId] as const,
@@ -84,13 +102,17 @@ export const qk = {
     [...receivableRoot, "detail", receivableId, "events"] as const,
   receivableLinkCandidates: () => [...receivableRoot, "link-candidates"] as const,
   importBatches: () => ["import-batches"] as const,
+  importsOverview: () => ["import-batches", "overview"] as const,
   importPreview: (batchId: string) => ["import-preview", batchId] as const,
   importReconciliation: (batchId: string) => ["import-reconciliation", batchId] as const,
   importMapping: (accountId: string) => ["import-mapping", accountId] as const,
   monthlyRollups: () => ["monthly-rollup"] as const,
   monthlyRollup: (month: string) => ["monthly-rollup", month] as const,
+  reportsOverview: (month: string) => ["reports", "overview", month] as const,
+  insightsOverview: () => ["insights", "overview"] as const,
   apiKeys: () => ["api-keys"] as const,
   spendingWarnings: () => spendingWarningRoot,
+  spendingWarningsOverview: () => [...spendingWarningRoot, "overview"] as const,
   spendingWarningLists: () => [...spendingWarningRoot, "list"] as const,
   spendingWarningList: (filters: SpendingWarningFilters) =>
     [...spendingWarningRoot, "list", filters] as const,

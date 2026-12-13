@@ -6,5 +6,11 @@
     "noEmit": true,
     "rootDir": "."
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/seed.ts", "scripts/seed/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "scripts/seed.ts",
+    "scripts/seed/**/*.ts",
+    "scripts/dev.ts"
+  ]
 }

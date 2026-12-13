@@ -22,7 +22,8 @@ import {
   type ReceivableEventPage,
   type ReceivableMutationResult,
   type ReceivablePage,
-  type ReceivableSummary
+  type ReceivableSummary,
+  type ReceivablesOverview
 } from "@treasury-ops/shared";
 import type { Response } from "express";
 import { z } from "zod";
@@ -74,6 +75,12 @@ export class ReceivableController {
   @Header("Cache-Control", "no-store")
   getSummary(@CurrentUser() user: AuthenticatedUser): Promise<ReceivableSummary> {
     return this.receivables.getSummary(user.id);
+  }
+
+  @Get("overview")
+  @Header("Cache-Control", "no-store")
+  getOverview(@CurrentUser() user: AuthenticatedUser): Promise<ReceivablesOverview> {
+    return this.receivables.getOverview(user.id);
   }
 
   @Get(":receivableId")

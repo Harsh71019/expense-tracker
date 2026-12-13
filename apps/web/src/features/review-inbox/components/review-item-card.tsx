@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Badge, Button } from "@/components/ui";
 
 import { ReviewFeedbackDialog } from "./review-feedback-dialog";
@@ -72,9 +73,11 @@ export function ReviewItemCard({ item, onDismiss, onFeedback }: ReviewItemCardPr
   };
 
   return (
-    <article
+    <SpotlightCard
+      as="article"
       data-testid="review-item-card"
-      className="group relative rounded-xl border border-border/80 bg-surface p-4 shadow-sm transition-all hover:border-border"
+      spotlightColor={urgencyTier === "High" ? "var(--color-expense)" : "var(--color-accent)"}
+      className="group p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -93,13 +96,13 @@ export function ReviewItemCard({ item, onDismiss, onFeedback }: ReviewItemCardPr
 
           <Badge variant="info">{item.sourceType.replace("_", " ").toUpperCase()}</Badge>
 
-          <span className="font-mono text-2xs text-foreground-muted">
+          <span className="tnum font-mono text-2xs text-foreground-muted">
             {confidencePct}% confidence
           </span>
         </div>
 
         {item.amountMinor !== null ? (
-          <span className="font-mono text-sm font-semibold text-foreground">
+          <span className="tnum font-mono text-sm font-semibold text-foreground">
             {formatMinor(item.amountMinor)}
           </span>
         ) : null}
@@ -107,51 +110,51 @@ export function ReviewItemCard({ item, onDismiss, onFeedback }: ReviewItemCardPr
 
       <div className="mt-2.5">
         <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
-        <p className="mt-0.5 text-xs text-foreground-muted leading-relaxed">{item.subtitle}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-foreground-muted">{item.subtitle}</p>
       </div>
 
       {showFactors ? (
         <div
           data-testid="priority-factors-panel"
-          className="mt-3 rounded-lg border border-border/60 bg-surface-muted/50 p-3 text-xs space-y-2"
+          className="mt-3 space-y-2 rounded-2xl border border-line bg-surface-muted/45 p-3.5 text-xs backdrop-blur-sm"
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-2xs">
+          <div className="grid grid-cols-2 gap-2 font-mono text-2xs sm:grid-cols-4">
             <div>
-              <span className="text-foreground-muted block">Uncertainty:</span>
-              <span className="font-semibold text-foreground">
+              <span className="block text-foreground-muted">Uncertainty:</span>
+              <span className="tnum font-semibold text-foreground">
                 {item.priorityFactors.uncertaintyBps} bps
               </span>
             </div>
             <div>
-              <span className="text-foreground-muted block">Amount Impact:</span>
-              <span className="font-semibold text-foreground">
+              <span className="block text-foreground-muted">Amount Impact:</span>
+              <span className="tnum font-semibold text-foreground">
                 {item.priorityFactors.amountSignificanceBps} bps
               </span>
             </div>
             <div>
-              <span className="text-foreground-muted block">Downstream:</span>
-              <span className="font-semibold text-foreground">
+              <span className="block text-foreground-muted">Downstream:</span>
+              <span className="tnum font-semibold text-foreground">
                 {item.priorityFactors.downstreamImpactBps} bps
               </span>
             </div>
             <div>
-              <span className="text-foreground-muted block">Staleness:</span>
-              <span className="font-semibold text-foreground">
+              <span className="block text-foreground-muted">Staleness:</span>
+              <span className="tnum font-semibold text-foreground">
                 {item.priorityFactors.stalenessBps} bps
               </span>
             </div>
           </div>
-          <p className="text-foreground-muted italic pt-1 border-t border-border/40">
+          <p className="border-t border-line pt-2 text-foreground-muted italic">
             {item.priorityFactors.explanation}
           </p>
         </div>
       ) : null}
 
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-2.5">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
         <button
           type="button"
           onClick={() => setShowFactors((prev) => !prev)}
-          className="text-2xs font-medium text-foreground-muted hover:text-accent transition-colors"
+          className="text-2xs font-medium text-foreground-muted transition-colors hover:text-accent"
         >
           {showFactors ? "Hide priority factors ▲" : "Why was this prioritized? ▼"}
         </button>
@@ -159,7 +162,7 @@ export function ReviewItemCard({ item, onDismiss, onFeedback }: ReviewItemCardPr
         <div className="flex items-center gap-2">
           <Link
             href={getSourceHref()}
-            className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-surface-muted/40 px-2.5 py-1 text-2xs font-medium text-foreground-muted hover:text-foreground transition-colors"
+            className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted/45 px-3 py-1 text-2xs font-medium text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
           >
             View Source entity ↗
           </Link>
@@ -195,6 +198,6 @@ export function ReviewItemCard({ item, onDismiss, onFeedback }: ReviewItemCardPr
         onClose={() => setIsFeedbackOpen(false)}
         onSubmit={handleFeedbackSubmit}
       />
-    </article>
+    </SpotlightCard>
   );
 }

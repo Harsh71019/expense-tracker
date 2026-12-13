@@ -1,6 +1,7 @@
 import type { DashboardInvestments } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Money } from "@/components/ui/money";
 import {
   ASSET_KIND_COLOR,
@@ -15,7 +16,7 @@ export function InvestmentsPanel({
   const total = investments.items.reduce((sum, item) => sum + item.currentValueMinor, 0);
 
   return (
-    <div className="rounded-2xl border border-border bg-surface-elevated p-6">
+    <SpotlightCard spotlightColor="var(--color-chart-4)" spotlightSize={480} className="p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold tracking-tight text-foreground">
@@ -39,12 +40,12 @@ export function InvestmentsPanel({
             return (
               <div
                 key={item.assetId}
-                className="rounded-2xl border border-border bg-surface-muted p-4.5"
+                className="rounded-2xl border border-line bg-surface-muted/45 p-4.5 backdrop-blur-sm transition-colors hover:border-line-strong"
               >
                 <div className="flex items-center gap-2.5">
                   <span
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] text-lg"
-                    style={{ background: `${color}26` }}
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line text-lg"
+                    style={{ background: `${color}24` }}
                   >
                     {ASSET_KIND_ICON[item.kind]}
                   </span>
@@ -63,7 +64,7 @@ export function InvestmentsPanel({
                   {item.returnPct === null ? (
                     <span className="text-xs text-foreground-muted">—</span>
                   ) : (
-                    <span className="font-mono text-[13px] font-semibold text-income">
+                    <span className="tnum font-mono text-[13px] font-semibold text-income">
                       {item.returnPct >= 0 ? "+" : ""}
                       {item.returnPct.toFixed(1)}%
                     </span>
@@ -75,6 +76,6 @@ export function InvestmentsPanel({
           })}
         </div>
       )}
-    </div>
+    </SpotlightCard>
   );
 }

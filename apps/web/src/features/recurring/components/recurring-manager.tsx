@@ -12,9 +12,11 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { toast } from "@/lib/toast";
 
+import { AnimatedList, AnimatedListItem, SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Money } from "@/components/ui/money";
+import { PageHeader } from "@/components/ui/page-header";
 import { useAccounts } from "@/features/accounts";
 import { glyphFor, IconGlyph, tint, useCategories } from "@/features/categories";
 import { userErrorMessage } from "@/lib/errors";
@@ -134,26 +136,23 @@ export function RecurringManager({
   }
 
   return (
-    <section className="space-y-4.5 animate-fade-in">
+    <section className="space-y-5 animate-fade-in">
       {/* Recurring Header */}
-      <header className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-baseline sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Recurring
-          </h1>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            Scheduled transactions, subscriptions, and recurring salary/rent schedules.
-          </p>
-        </div>
-        <Button
-          className="w-full sm:w-auto shadow-glow"
-          type="button"
-          onClick={openCreate}
-          disabled={accountItems.length === 0}
-        >
-          <span className="mr-1 text-base leading-none">+</span> New rule
-        </Button>
-      </header>
+      <PageHeader
+        eyebrow="Money / Automation"
+        title="Recurring"
+        description="Scheduled transactions, subscriptions, and recurring salary/rent schedules."
+        action={
+          <Button
+            className="w-full sm:w-auto shadow-glow"
+            type="button"
+            onClick={openCreate}
+            disabled={accountItems.length === 0}
+          >
+            <span className="mr-1 text-base leading-none">+</span> New rule
+          </Button>
+        }
+      />
 
       {/* Analytics KPIs */}
       <RecurringStatsCards initialStats={initialStats} />
@@ -166,14 +165,12 @@ export function RecurringManager({
       {/* Filter & Search Toolbar */}
       {rawItems.length > 0 && (
         <div
-          className={`flex flex-wrap items-center gap-3 rounded-2xl border p-3.5 backdrop-blur transition-all duration-200 ${
-            isFiltered
-              ? "border-accent/40 bg-surface-elevated/90 shadow-sm"
-              : "border-border/80 bg-surface-elevated/90 shadow-xs"
+          className={`glass-card flex flex-wrap items-center gap-3 rounded-3xl p-4 transition-all duration-200 ${
+            isFiltered ? "border-accent/40" : ""
           }`}
         >
           {/* Search Input */}
-          <div className="flex min-w-0 flex-1 basis-full items-center gap-2.5 rounded-xl border border-border/80 bg-surface-muted/60 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-accent/20 sm:min-w-56 sm:basis-auto">
+          <div className="flex min-w-0 flex-1 basis-full items-center gap-2.5 rounded-xl border border-line bg-surface-muted/45 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-accent/20 sm:min-w-56 sm:basis-auto">
             <span className="text-foreground-muted/70 text-sm font-semibold" aria-hidden="true">
               ⌕
             </span>
@@ -199,7 +196,7 @@ export function RecurringManager({
           </div>
 
           {/* Status Filters */}
-          <div className="flex gap-1 rounded-xl border border-border bg-surface-muted p-1">
+          <div className="flex gap-1 rounded-full border border-line bg-surface-muted/45 p-1">
             {(["all", "active", "paused"] as const).map((status) => {
               const active = statusFilter === status;
               return (
@@ -207,7 +204,7 @@ export function RecurringManager({
                   key={status}
                   type="button"
                   onClick={() => setStatusFilter(status)}
-                  className={`min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`min-h-9 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     active
                       ? "bg-surface-elevated text-foreground shadow-xs"
                       : "text-foreground-muted hover:text-foreground"
@@ -220,7 +217,7 @@ export function RecurringManager({
           </div>
 
           {/* Type Filters */}
-          <div className="hidden gap-1 rounded-xl border border-border bg-surface-muted p-1 md:flex">
+          <div className="hidden gap-1 rounded-full border border-line bg-surface-muted/45 p-1 md:flex">
             {(["all", "expense", "income"] as const).map((type) => {
               const active = typeFilter === type;
               return (
@@ -228,7 +225,7 @@ export function RecurringManager({
                   key={type}
                   type="button"
                   onClick={() => setTypeFilter(type)}
-                  className={`min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`min-h-9 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     active
                       ? "bg-surface-elevated text-foreground shadow-xs"
                       : "text-foreground-muted hover:text-foreground"
@@ -241,7 +238,7 @@ export function RecurringManager({
           </div>
 
           {/* Frequency Filters */}
-          <div className="hidden gap-1 rounded-xl border border-border bg-surface-muted p-1 lg:flex">
+          <div className="hidden gap-1 rounded-full border border-line bg-surface-muted/45 p-1 lg:flex">
             {(["all", "monthly", "weekly", "yearly"] as const).map((freq) => {
               const active = frequencyFilter === freq;
               return (
@@ -249,7 +246,7 @@ export function RecurringManager({
                   key={freq}
                   type="button"
                   onClick={() => setFrequencyFilter(freq)}
-                  className={`min-h-9 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`min-h-9 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     active
                       ? "bg-surface-elevated text-foreground shadow-xs"
                       : "text-foreground-muted hover:text-foreground"
@@ -270,7 +267,7 @@ export function RecurringManager({
                 setTypeFilter("all");
                 setFrequencyFilter("all");
               }}
-              className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-surface-muted/60 px-3.5 py-2 text-xs font-semibold text-foreground-muted transition-colors hover:border-expense/40 hover:bg-expense/10 hover:text-expense focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3.5 py-2 text-xs font-semibold text-foreground-muted transition-colors hover:border-expense/40 hover:bg-expense/10 hover:text-expense focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <span>Reset</span>
             </button>
@@ -309,23 +306,24 @@ export function RecurringManager({
           }
         />
       ) : (
-        <div className="space-y-3">
-          {items.map((rule) => (
-            <RecurringRuleCard
-              key={rule.id}
-              rule={rule}
-              {...optionalAccount(accountMap.get(rule.template.accountId))}
-              {...optionalCategory(
-                rule.template.categoryId === undefined
-                  ? undefined
-                  : categoryMap.get(rule.template.categoryId)
-              )}
-              isUpdating={updateRule.isPending && updateRule.variables?.ruleId === rule.id}
-              onEdit={() => openEdit(rule)}
-              onTogglePause={() => void togglePause(rule)}
-            />
+        <AnimatedList className="space-y-3">
+          {items.map((rule, index) => (
+            <AnimatedListItem key={rule.id} index={index}>
+              <RecurringRuleCard
+                rule={rule}
+                {...optionalAccount(accountMap.get(rule.template.accountId))}
+                {...optionalCategory(
+                  rule.template.categoryId === undefined
+                    ? undefined
+                    : categoryMap.get(rule.template.categoryId)
+                )}
+                isUpdating={updateRule.isPending && updateRule.variables?.ruleId === rule.id}
+                onEdit={() => openEdit(rule)}
+                onTogglePause={() => void togglePause(rule)}
+              />
+            </AnimatedListItem>
           ))}
-        </div>
+        </AnimatedList>
       )}
 
       {drawerOpen ? (
@@ -368,12 +366,13 @@ function RecurringRuleCard({
     category?.color === undefined ? undefined : { backgroundColor: tint(category.color) };
 
   return (
-    <article
-      className={`glass-card rounded-2xl p-4.5 shadow-xs transition-all duration-200 sm:p-5.5 ${
-        rule.isPaused
-          ? "border-border opacity-75 hover:opacity-100"
-          : "border-border/80 hover:border-accent/40 hover:shadow-sm"
-      }`}
+    <SpotlightCard
+      as="article"
+      spotlightColor={
+        rule.template.type === "income" ? "var(--color-income)" : "var(--color-expense)"
+      }
+      hoverable={!rule.isPaused}
+      className={`p-5 sm:p-6 ${rule.isPaused ? "opacity-75 hover:opacity-100" : ""}`}
     >
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
         <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
@@ -464,7 +463,7 @@ function RecurringRuleCard({
         </div>
 
         {/* Amount & Actions */}
-        <div className="flex flex-col items-stretch gap-3 border-t border-border/70 pt-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-5 md:flex-col md:items-end md:border-0 md:pt-0">
+        <div className="flex flex-col items-stretch gap-3 border-t border-line pt-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-5 md:flex-col md:items-end md:border-0 md:pt-0">
           <div className="text-left sm:text-right">
             <Money
               minor={rule.template.amountMinor}
@@ -480,7 +479,7 @@ function RecurringRuleCard({
                 type="button"
                 onClick={onTogglePause}
                 disabled={isUpdating}
-                className="min-h-10 rounded-xl border border-border/80 bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-all hover:border-accent/40 hover:bg-surface-elevated hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
+                className="min-h-10 rounded-xl border border-line bg-surface-muted/45 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-all hover:border-accent/40 hover:bg-surface-elevated hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
               >
                 {isUpdating ? "Saving…" : rule.isPaused ? "Resume" : "Pause"}
               </button>
@@ -488,14 +487,14 @@ function RecurringRuleCard({
             <button
               type="button"
               onClick={onEdit}
-              className="min-h-10 rounded-xl border border-border/80 bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition-all hover:border-accent/40 hover:bg-surface-elevated hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="min-h-10 rounded-xl border border-line bg-surface-muted/45 px-3 py-1.5 text-xs font-semibold text-foreground transition-all hover:border-accent/40 hover:bg-surface-elevated hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               Edit
             </button>
           </div>
         </div>
       </div>
-    </article>
+    </SpotlightCard>
   );
 }
 

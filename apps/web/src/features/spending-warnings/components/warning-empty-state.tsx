@@ -14,7 +14,7 @@ export function WarningEmptyState({
         action={
           <Link
             href="/spending-warnings"
-            className="text-sm font-semibold text-accent hover:underline"
+            className="inline-flex min-h-9 items-center rounded-full border border-line-strong bg-surface-muted/60 px-4 py-1.5 text-xs font-semibold text-accent transition-colors hover:border-accent/50 hover:text-accent-strong"
           >
             Show all
           </Link>

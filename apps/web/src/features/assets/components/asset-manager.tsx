@@ -4,11 +4,13 @@ import type { Asset, AssetKind, NetWorth } from "@treasury-ops/shared";
 import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { toast } from "@/lib/toast";
 
+import { AnimatedList, AnimatedListItem } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { useNetWorth } from "@/features/net-worth/hooks/use-net-worth";
+import { PageHeader } from "@/components/ui/page-header";
+import { NetWorthAllocationCard, useNetWorth } from "@/features/net-worth";
+import { toast } from "@/lib/toast";
 
 import { useCloseAsset } from "../hooks/use-asset-mutations";
 import { useAssets } from "../hooks/use-assets";
@@ -65,46 +67,50 @@ export function AssetManager({ initialAssets, initialNetWorth }: AssetManagerPro
   }
 
   return (
-    <section className="space-y-4.5">
-      <header className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-baseline sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Assets &amp; net worth
-          </h1>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            Valuations, investment holdings, deposits, and total net worth tracking.
-          </p>
-          <Link
-            href="/debts-given"
-            className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
-          >
-            Looking for money owed to you? See Debt Given →
-          </Link>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link href="/portfolio-import" className="w-full sm:w-auto">
-            <Button type="button" variant="secondary" className="w-full sm:w-auto">
-              Import CAS Statement
+    <section className="space-y-5">
+      <PageHeader
+        eyebrow="Wealth & holdings"
+        title="Assets & net worth"
+        description={
+          <>
+            <span>Valuations, investment holdings, deposits, and total net worth tracking.</span>{" "}
+            <Link
+              href="/debts-given"
+              className="inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+            >
+              Looking for money owed to you? See Debt Given →
+            </Link>
+          </>
+        }
+        action={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href="/portfolio-import" className="w-full sm:w-auto">
+              <Button type="button" variant="secondary" className="w-full sm:w-auto">
+                Import CAS Statement
+              </Button>
+            </Link>
+            <Button type="button" className="w-full sm:w-auto" onClick={() => setCreateOpen(true)}>
+              <span className="mr-1 text-base leading-none">+</span> New asset
             </Button>
-          </Link>
-          <Button type="button" className="w-full sm:w-auto" onClick={() => setCreateOpen(true)}>
-            <span className="mr-1 text-base leading-none">+</span> New asset
-          </Button>
-        </div>
-      </header>
+          </div>
+        }
+      />
 
-      {netWorth.data === undefined ? null : <NetWorthHero netWorth={netWorth.data} />}
+      {netWorth.data === undefined ? null : (
+        <div className="space-y-5">
+          <NetWorthHero netWorth={netWorth.data} />
+          <NetWorthAllocationCard netWorth={netWorth.data} />
+        </div>
+      )}
 
       {open.length > 0 && (
         <div
-          className={`mb-5 flex flex-wrap items-center gap-3.5 rounded-2xl border p-3.5 backdrop-blur transition-all duration-200 ${
-            isFiltered
-              ? "border-accent/40 bg-surface-elevated/90 shadow-sm"
-              : "border-border/80 bg-surface-elevated/90"
+          className={`glass-card mb-5 flex flex-wrap items-center gap-3.5 rounded-3xl p-4 transition-all duration-200 ${
+            isFiltered ? "border-accent/40 shadow-sm" : ""
           }`}
         >
-          <div className="flex min-w-0 flex-1 basis-full items-center gap-2.5 rounded-xl border border-border/80 bg-surface-muted/60 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-accent/20 sm:min-w-56 sm:basis-auto">
-            <span className="text-foreground-muted/70 text-sm font-semibold" aria-hidden="true">
+          <div className="flex min-w-0 flex-1 basis-full items-center gap-2.5 rounded-2xl border border-line bg-surface-muted/45 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-accent/20 sm:min-w-56 sm:basis-auto">
+            <span className="text-sm font-semibold text-foreground-muted/70" aria-hidden="true">
               ⌕
             </span>
             <input
@@ -128,20 +134,20 @@ export function AssetManager({ initialAssets, initialNetWorth }: AssetManagerPro
             )}
           </div>
 
-          <div className="-mx-1 flex flex-1 items-center gap-1 overflow-x-auto px-1">
+          <div className="-mx-1 flex flex-1 items-center gap-1.5 overflow-x-auto px-1">
             <button
               type="button"
               aria-pressed={filter === "all"}
               onClick={() => setFilter("all")}
-              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 filter === "all"
                   ? "border-accent bg-accent-glow text-accent shadow-xs"
-                  : "border-border/70 bg-surface-elevated/50 text-foreground-muted hover:border-accent/40 hover:text-foreground"
+                  : "border-line bg-surface-muted/45 text-foreground-muted hover:border-line-strong hover:text-foreground"
               }`}
             >
               All
               <span
-                className={`rounded-[5px] px-1.5 py-0.5 font-mono text-2xs font-semibold ${
+                className={`tnum rounded-full px-1.5 py-0.5 font-mono text-2xs font-semibold ${
                   filter === "all" ? "text-accent" : "bg-surface-muted text-foreground-muted"
                 }`}
               >
@@ -156,15 +162,15 @@ export function AssetManager({ initialAssets, initialNetWorth }: AssetManagerPro
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(kind)}
-                  className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     active
                       ? "border-accent bg-accent-glow text-accent shadow-xs"
-                      : "border-border/70 bg-surface-elevated/50 text-foreground-muted hover:border-accent/40 hover:text-foreground"
+                      : "border-line bg-surface-muted/45 text-foreground-muted hover:border-line-strong hover:text-foreground"
                   }`}
                 >
                   {ASSET_KIND_SHORT_LABEL[kind]}
                   <span
-                    className={`rounded-[5px] px-1.5 py-0.5 font-mono text-2xs font-semibold ${
+                    className={`tnum rounded-full px-1.5 py-0.5 font-mono text-2xs font-semibold ${
                       active ? "text-accent" : "bg-surface-muted text-foreground-muted"
                     }`}
                   >
@@ -176,7 +182,7 @@ export function AssetManager({ initialAssets, initialNetWorth }: AssetManagerPro
           </div>
 
           {isFiltered && (
-            <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-border/60 pt-2.5">
+            <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-line pt-2.5">
               <span className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
                 Active:
               </span>
@@ -222,18 +228,19 @@ export function AssetManager({ initialAssets, initialNetWorth }: AssetManagerPro
           }
         />
       ) : (
-        <div className="grid gap-4.5 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((asset) => (
-            <AssetCard
-              key={asset.id}
-              asset={asset}
-              netWorthEntry={netWorth.data?.assets.find((entry) => entry.assetId === asset.id)}
-              onAddValuation={setValuationTarget}
-              onHistory={setHistoryTarget}
-              onClose={setCloseTarget}
-            />
+        <AnimatedList className="grid gap-4.5 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((asset, index) => (
+            <AnimatedListItem key={asset.id} index={index}>
+              <AssetCard
+                asset={asset}
+                netWorthEntry={netWorth.data?.assets.find((entry) => entry.assetId === asset.id)}
+                onAddValuation={setValuationTarget}
+                onHistory={setHistoryTarget}
+                onClose={setCloseTarget}
+              />
+            </AnimatedListItem>
           ))}
-        </div>
+        </AnimatedList>
       )}
 
       {createOpen ? <CreateAssetDrawer onClose={() => setCreateOpen(false)} /> : null}

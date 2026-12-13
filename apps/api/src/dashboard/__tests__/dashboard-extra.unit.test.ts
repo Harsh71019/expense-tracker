@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import type { AccountRepository } from "../../accounts/account.repository.js";
 import type { AssetRepository } from "../../assets/asset.repository.js";
 import type { ValuationRepository } from "../../assets/valuation.repository.js";
+import type { CreditCardBillRepository } from "../../bills/credit-card-bill.repository.js";
 import type { CategoryRepository } from "../../categories/category.repository.js";
+import type { FinancialProfileRepository } from "../../financial-profiles/financial-profile.repository.js";
 import type { MonthlyRollupService } from "../../reports/monthly-rollup.service.js";
 import type { RecurringRuleRepository } from "../../recurring/recurring-rule.repository.js";
 import type { TransactionRepository } from "../../transactions/transaction.repository.js";
@@ -51,6 +53,18 @@ describe("DashboardService Extra Unit Tests", () => {
       categoryTotals: vi.fn(async () => [])
     };
 
+    // @ts-expect-error mock repos
+    const financialProfilesRepo: FinancialProfileRepository = {
+      findEffectiveSalaryVersion: vi.fn(async () => null)
+    };
+    // @ts-expect-error mock repos
+    const billsRepo: CreditCardBillRepository = {
+      findMany: vi.fn(async () => ({
+        items: [],
+        pageInfo: { hasMore: false, nextCursor: null, limit: 200 }
+      }))
+    };
+
     return new DashboardService(
       accountsRepo,
       txRepo,
@@ -59,7 +73,9 @@ describe("DashboardService Extra Unit Tests", () => {
       valRepo,
       recRepo,
       rollupsService,
-      dashRepo
+      dashRepo,
+      financialProfilesRepo,
+      billsRepo
     );
   };
 

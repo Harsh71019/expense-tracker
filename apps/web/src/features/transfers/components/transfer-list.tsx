@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
 import type { Transaction, TransactionPage } from "@treasury-ops/shared";
 import { useEffect, useState } from "react";
@@ -63,26 +64,21 @@ export function TransferList({
   ];
 
   return (
-    <section className="animate-fade-in space-y-4.5">
-      <header className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-baseline sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Transfers
-          </h1>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            Paired ledger transfers between accounts.
-          </p>
-        </div>
-        <Button className="w-full sm:w-auto" type="button" onClick={() => setCreateOpen(true)}>
-          <span className="mr-1 text-base leading-none">+</span> New transfer
-        </Button>
-      </header>
+    <section className="animate-fade-in space-y-6">
+      <PageHeader
+        eyebrow="Money / Transfers"
+        title="Transfers"
+        description="Paired ledger transfers between accounts."
+        action={
+          <Button className="w-full sm:w-auto" type="button" onClick={() => setCreateOpen(true)}>
+            <span className="mr-1 text-base leading-none">+</span> New transfer
+          </Button>
+        }
+      />
 
       <div
-        className={`mb-5 flex flex-wrap items-center gap-3 rounded-2xl border p-3.5 backdrop-blur transition-all duration-200 ${
-          isFiltered
-            ? "border-accent/40 bg-surface-elevated/90 shadow-sm"
-            : "border-border/80 bg-surface-elevated/90"
+        className={`glass-card mb-5 flex flex-wrap items-center gap-3 rounded-3xl p-4 transition-all duration-200 ${
+          isFiltered ? "border-accent/40 shadow-sm" : ""
         }`}
       >
         <div className="flex min-w-0 flex-1 basis-full items-center gap-2.5 rounded-xl border border-border/80 bg-surface-muted/60 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-accent/20 sm:min-w-56 sm:basis-auto">

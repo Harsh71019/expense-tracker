@@ -98,7 +98,7 @@ export function BudgetForm({
           type="button"
           onClick={onClose}
           aria-label="Close budget form"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border bg-surface-muted text-foreground-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line-strong bg-surface-muted/60 text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           ✕
         </button>
@@ -128,7 +128,7 @@ export function BudgetForm({
         </div>
 
         {selectedExisting === undefined ? null : (
-          <p className="rounded-lg border border-border bg-surface-muted p-3 text-sm text-foreground-muted">
+          <p className="rounded-2xl border border-line bg-surface-muted/45 p-3.5 text-sm text-foreground-muted">
             Current posted spend:{" "}
             <Money minor={selectedExisting.spentMinor} size="sm" className="text-foreground" />.
             Saving immediately recalculates utilization.
@@ -144,12 +144,12 @@ export function BudgetForm({
           {...(error === undefined ? {} : { error })}
         />
 
-        <p className="rounded-lg border border-border bg-surface-muted p-3 text-xs leading-relaxed text-foreground-muted">
+        <p className="rounded-2xl border border-line bg-surface-muted/45 p-3.5 text-xs leading-relaxed text-foreground-muted">
           Posted expenses assigned directly to this category count from the first day of the current
           month. Transfers and reversed transactions do not count.
         </p>
 
-        <div className="safe-area-bottom sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-border bg-surface-elevated px-5 pt-4 pb-4 sm:static sm:mx-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0">
+        <div className="safe-area-bottom sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-line bg-surface-elevated/95 px-5 pt-4 pb-4 backdrop-blur-md sm:static sm:mx-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0 sm:backdrop-blur-none">
           <Button
             type="button"
             className="w-full sm:w-auto"

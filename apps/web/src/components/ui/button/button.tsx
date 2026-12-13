@@ -10,18 +10,19 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-accent-foreground hover:bg-accent-strong",
+  primary: "bg-accent text-accent-foreground shadow-glow hover:bg-accent-strong",
   secondary:
-    "border border-border bg-surface-elevated text-foreground hover:border-accent/50 hover:text-accent",
-  ghost: "bg-transparent text-foreground-muted hover:bg-surface-muted hover:text-foreground",
-  danger: "bg-expense text-white hover:bg-expense/90",
-  outline: "border border-border bg-transparent text-foreground hover:bg-surface-muted"
+    "border border-border bg-surface-muted/60 text-foreground backdrop-blur-md hover:border-line-strong hover:bg-surface-elevated",
+  ghost: "bg-transparent text-foreground-muted hover:bg-surface-muted/60 hover:text-foreground",
+  danger: "bg-expense/90 text-white shadow-sm hover:bg-expense",
+  outline:
+    "border border-line-strong bg-transparent text-foreground hover:border-accent hover:bg-surface-muted/40"
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-xs",
-  md: "px-4 py-2.5 text-sm",
-  lg: "px-5 py-3 text-base"
+  sm: "min-h-9 px-3.5 py-1.5 text-xs",
+  md: "min-h-10 px-4 py-2 text-xs sm:text-sm",
+  lg: "min-h-11 px-5 py-2.5 text-sm"
 };
 
 export function Button({
@@ -33,10 +34,10 @@ export function Button({
   ...props
 }: ButtonProps): ReactNode {
   const classes = [
-    "min-h-11 touch-manipulation rounded-lg px-4 py-2.5 text-sm font-semibold tracking-tight transition-colors duration-150",
+    "inline-flex items-center justify-center gap-1.5 touch-manipulation rounded-full font-semibold tracking-tight transition-all duration-150 active:scale-[0.98]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
     "disabled:pointer-events-none disabled:opacity-50",
-    size === "md" ? "" : sizeClasses[size],
+    sizeClasses[size],
     variantClasses[variant],
     className
   ]
@@ -54,7 +55,7 @@ export function Button({
       {isLoading ? (
         <>
           <span
-            className="mr-2 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+            className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
             aria-hidden="true"
           />
           <span className="sr-only">Loading</span>

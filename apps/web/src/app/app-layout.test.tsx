@@ -21,22 +21,17 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/lib/api/session", () => ({ getSession: async () => mocks.session }));
 vi.mock("@/lib/theme-server", () => ({ getStoredTheme: async () => "light" }));
-vi.mock("@/components/app-nav", () => ({
-  AppNav: () => <nav>Navigation</nav>,
-  mainNavItems: [],
-  useNavPreferences: () => ({
-    orderedVisibleItems: [],
-    allOrderedItems: [],
-    reorder: vi.fn(),
-    toggleVisible: vi.fn(),
-    reset: vi.fn()
-  })
-}));
+vi.mock("@/lib/aurora-server", () => ({ getStoredAurora: async () => ({ kind: "default" }) }));
 vi.mock("@/components/mobile-bottom-nav", () => ({
   MobileBottomNav: () => <nav>Mobile navigation</nav>
 }));
-vi.mock("@/components/ui/theme-toggle", () => ({ ThemeToggle: () => <button>Theme</button> }));
-vi.mock("@/features/auth", () => ({ SignOutButton: () => <button>Sign out</button> }));
+vi.mock("@/features/transactions/components/create-txn-sheet", () => ({
+  CreateTxnSheet: () => null
+}));
+vi.mock("@/components/ui/command-palette", () => ({ CommandPalette: () => null }));
+vi.mock("@/components/ui/keyboard-shortcuts-dialog", () => ({
+  KeyboardShortcutsDialog: () => null
+}));
 
 describe("AppLayout", () => {
   beforeEach(() => {
@@ -53,7 +48,7 @@ describe("AppLayout", () => {
 
     expect(screen.getByText("Dashboard content")).toBeVisible();
     expect(screen.getByText("harsh@example.com")).toBeVisible();
-    expect(screen.getAllByText("Navigation")).toHaveLength(1);
+    expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
     expect(screen.getByText("Mobile navigation")).toBeVisible();
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });

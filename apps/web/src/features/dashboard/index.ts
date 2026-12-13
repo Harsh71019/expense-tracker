@@ -1,9 +1,14 @@
 export { DashboardOverview } from "./components/dashboard-overview";
 export { DEFAULT_CASHFLOW_RANGE, DEFAULT_PANEL_RANGE, TOP_SPENDING_LIMIT } from "./model/defaults";
+export { getCardsOverview } from "./server/get-cards-overview";
 export { getCashflow } from "./server/get-cashflow";
+export { getInvestmentPulse } from "./server/get-investment-pulse";
 export { getInvestments } from "./server/get-investments";
+export { getMonthlyPace } from "./server/get-monthly-pace";
 export { getMonthlySpending } from "./server/get-monthly-spending";
+export { getRecentActivity } from "./server/get-recent-activity";
 export { getRecurringForecast } from "./server/get-recurring-forecast";
+export { getSalaryPulse } from "./server/get-salary-pulse";
 export { getSpendMix } from "./server/get-spend-mix";
 export { getStats } from "./server/get-stats";
 export { getTopSpending } from "./server/get-top-spending";

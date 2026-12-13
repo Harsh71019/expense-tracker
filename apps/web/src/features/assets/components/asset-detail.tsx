@@ -3,17 +3,13 @@
 import {
   calculateMarketValueMinor,
   formatMicroUnits,
-  formatMinor,
   formatPricePerUnit,
+  formatSignedCompactMinor,
   type Asset,
   type MarketRates,
   type MetalRate,
   type ValuationPage
 } from "@treasury-ops/shared";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -22,15 +18,30 @@ import {
   History,
   Plus,
   RefreshCw,
-  TrendingUp,
   XCircle
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useId, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from "recharts";
 
+import { BlurText, SpotlightCard } from "@/components/bits";
+import { ChartCard, ChartTooltip } from "@/components/charts";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button } from "@/components/ui/button";
-import { SignedMoney } from "@/components/ui/money";
+import { Money, SignedMoney } from "@/components/ui/money";
 import { tint } from "@/features/categories";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 import { toast } from "@/lib/toast";
 
 import { useAsset } from "../hooks/use-asset";
@@ -58,12 +69,24 @@ const dateFormatter = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata"
 });
 
+const shortDateFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  timeZone: "Asia/Kolkata"
+});
+
 const timeFormatter = new Intl.DateTimeFormat("en-IN", {
   hour: "2-digit",
   minute: "2-digit",
   hour12: true,
   timeZone: "Asia/Kolkata"
 });
+
+function formatYAxisTick(value: number, privacyMode: boolean): string {
+  if (privacyMode) return "•••";
+  if (value === 0) return "₹0";
+  return formatSignedCompactMinor(Math.round(value));
+}
 
 type AssetDetailProps = Readonly<{
   initialAsset: Asset;
@@ -78,6 +101,7 @@ export function AssetDetail({
 }: AssetDetailProps): ReactNode {
   const router = useRouter();
   const gradientId = useId();
+  const { privacyMode } = usePrivacy();
   const assetQuery = useAsset(initialAsset.id, initialAsset);
   const asset = assetQuery.data ?? initialAsset;
 
@@ -110,7 +134,6 @@ export function AssetDetail({
       ? ((netGainMinor / Math.abs(initialValueMinor)) * 100).toFixed(2)
       : undefined;
 
-  // Gold / Silver specific logic
   const isPreciousMetal = asset.kind === "gold" || asset.kind === "silver";
   const quantityGrams =
     asset.quantityMilliUnits !== undefined ? asset.quantityMilliUnits / 1000 : undefined;
@@ -165,30 +188,62 @@ export function AssetDetail({
     border: `1px solid ${tint(color, 0.28)}`
   };
 
-  // Sparkline/Chart points calculation
   const chronologicalValues = valuationItems
     .slice()
     .reverse()
     .map((v) => ({
-      date: new Date(v.valuedAt),
-      val: v.valueMinor
+      dateLabel: shortDateFormatter.format(new Date(v.valuedAt)),
+      fullDate: dateFormatter.format(new Date(v.valuedAt)),
+      valueMinor: v.valueMinor
     }));
 
+  const trajectoryTable = (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-xs">
+        <thead>
+          <tr className="border-b border-line font-mono text-2xs tracking-wider text-foreground-muted uppercase">
+            <th className="py-2 pr-4 font-semibold">Date</th>
+            <th className="py-2 pl-3 text-right font-semibold">Value</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {chronologicalValues.map((point, index) => (
+            <tr
+              key={`${point.fullDate}-${index}`}
+              className="transition-colors hover:bg-surface-muted/40"
+            >
+              <td className="py-2.5 pr-4 font-medium text-foreground">{point.fullDate}</td>
+              <td className="tnum py-2.5 pl-3 text-right font-mono font-semibold text-foreground">
+                <SignedMoney minor={point.valueMinor} size="sm" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
-    <div className="space-y-7 animate-fade-in pb-12">
+    <div className="space-y-6 pb-12 animate-fade-in">
       {/* Navigation Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Breadcrumbs items={[{ label: "Assets", href: "/assets" }, { label: asset.name }]} />
         <Link
           href="/assets"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground-muted hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:text-foreground"
         >
           ← Back to all assets
         </Link>
       </div>
 
       {/* Hero Header Card */}
-      <header className="rounded-3xl border border-border bg-surface-elevated p-6 sm:p-8 shadow-sm backdrop-blur">
+      <SpotlightCard
+        as="header"
+        spotlightColor={color}
+        spotlightSize={520}
+        hoverable={false}
+        className="p-6 sm:p-8"
+      >
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4 sm:items-center sm:gap-5">
             <div
@@ -201,7 +256,7 @@ export function AssetDetail({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  {asset.name}
+                  <BlurText text={asset.name} />
                 </h1>
                 <span
                   style={badgeStyle}
@@ -210,7 +265,7 @@ export function AssetDetail({
                   {ASSET_KIND_SHORT_LABEL[asset.kind]}
                 </span>
                 {asset.isClosed ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-foreground-muted/30 bg-surface-muted px-2 py-0.5 font-mono text-2xs font-semibold text-foreground-muted uppercase">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-foreground-muted/30 bg-surface-muted/45 px-2 py-0.5 font-mono text-2xs font-semibold text-foreground-muted uppercase">
                     <XCircle size={12} /> Closed
                   </span>
                 ) : (
@@ -233,7 +288,7 @@ export function AssetDetail({
                   type="button"
                   variant="secondary"
                   onClick={() => setDisposalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border border-border/80"
+                  className="flex items-center gap-1.5 border border-line px-3 py-2 text-xs font-semibold"
                 >
                   <Calculator size={14} /> Estimate Disposal / Tax
                 </Button>
@@ -249,7 +304,7 @@ export function AssetDetail({
                   type="button"
                   variant="secondary"
                   onClick={() => setCloseAssetOpen(true)}
-                  className="border border-border/80 text-xs text-foreground-muted hover:text-expense hover:border-expense/30 transition-colors"
+                  className="border border-line text-xs text-foreground-muted transition-colors hover:border-expense/30 hover:text-expense"
                 >
                   Close asset
                 </Button>
@@ -257,15 +312,14 @@ export function AssetDetail({
             ) : null}
           </div>
         </div>
-      </header>
+      </SpotlightCard>
 
       {/* Metrics Deck */}
       <section
         aria-label="Asset Key Metrics"
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
-        {/* Metric 1: Current Valuation */}
-        <div className="rounded-2xl border border-border bg-surface-elevated p-5 shadow-sm">
+        <SpotlightCard spotlightColor={color} spotlightSize={320} className="p-5">
           <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
             Current Valuation
           </p>
@@ -277,10 +331,13 @@ export function AssetDetail({
               ? `As of ${dateFormatter.format(new Date(latest.valuedAt))}`
               : "No valuations yet"}
           </p>
-        </div>
+        </SpotlightCard>
 
-        {/* Metric 2: Net Growth / ROI */}
-        <div className="rounded-2xl border border-border bg-surface-elevated p-5 shadow-sm">
+        <SpotlightCard
+          spotlightColor={netGainMinor >= 0 ? "var(--color-income)" : "var(--color-expense)"}
+          spotlightSize={320}
+          className="p-5"
+        >
           <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
             All-Time Growth
           </p>
@@ -288,10 +345,10 @@ export function AssetDetail({
             <SignedMoney minor={netGainMinor} size="lg" />
             {netGainPct !== undefined ? (
               <span
-                className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-mono text-2xs font-bold ${
+                className={`tnum inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-mono text-2xs font-bold ${
                   netGainMinor >= 0
-                    ? "bg-income/10 text-income border border-income/20"
-                    : "bg-expense/10 text-expense border border-expense/20"
+                    ? "border border-income/20 bg-income/10 text-income"
+                    : "border border-expense/20 bg-expense/10 text-expense"
                 }`}
               >
                 {netGainMinor >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
@@ -302,16 +359,15 @@ export function AssetDetail({
           <p className="mt-1.5 font-mono text-2xs text-foreground-muted">
             Initial: <SignedMoney minor={initialValueMinor} size="sm" />
           </p>
-        </div>
+        </SpotlightCard>
 
-        {/* Metric 3: Specific Asset Meta */}
         {asset.kind === "fixed_deposit" ? (
-          <div className="rounded-2xl border border-border bg-surface-elevated p-5 shadow-sm">
+          <SpotlightCard spotlightColor={color} spotlightSize={320} className="p-5">
             <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-              Interest & Maturity
+              Interest &amp; Maturity
             </p>
             <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="text-xl font-bold tracking-tight text-foreground">
+              <span className="tnum text-xl font-bold tracking-tight text-foreground">
                 {asset.annualRateBps !== undefined
                   ? `${(asset.annualRateBps / 100).toFixed(2)}%`
                   : "—"}
@@ -323,14 +379,14 @@ export function AssetDetail({
                 ? `Matures ${dateFormatter.format(asset.maturityAt)}`
                 : "No maturity set"}
             </p>
-          </div>
+          </SpotlightCard>
         ) : isPreciousMetal ? (
-          <div className="rounded-2xl border border-border bg-surface-elevated p-5 shadow-sm">
+          <SpotlightCard spotlightColor={color} spotlightSize={320} className="p-5">
             <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
               Holdings Weight
             </p>
             <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="text-xl font-bold tracking-tight text-foreground">
+              <span className="tnum text-xl font-bold tracking-tight text-foreground">
                 {quantityGrams !== undefined ? quantityGrams.toFixed(3) : "—"}
               </span>
               <span className="font-mono text-2xs text-foreground-muted">grams</span>
@@ -338,9 +394,9 @@ export function AssetDetail({
             <p className="mt-1.5 font-mono text-2xs text-foreground-muted">
               {asset.kind === "gold" ? "24 Karat Bullion / SGB" : "Silver Bullion"}
             </p>
-          </div>
+          </SpotlightCard>
         ) : (
-          <div className="rounded-2xl border border-border bg-surface-elevated p-5 shadow-sm">
+          <SpotlightCard spotlightColor={color} spotlightSize={320} className="p-5">
             <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
               Inception Date
             </p>
@@ -352,16 +408,15 @@ export function AssetDetail({
             <p className="mt-1.5 font-mono text-2xs text-foreground-muted">
               Recorded in personal ledger
             </p>
-          </div>
+          </SpotlightCard>
         )}
 
-        {/* Metric 4: Valuation Points Count */}
-        <div className="rounded-2xl border border-border bg-surface-elevated p-5 shadow-sm">
+        <SpotlightCard spotlightColor="var(--color-chart-1)" spotlightSize={320} className="p-5">
           <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
             History Snapshots
           </p>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-xl font-bold tracking-tight text-foreground">
+            <span className="tnum text-xl font-bold tracking-tight text-foreground">
               {valuationItems.length}
             </span>
             <span className="font-mono text-2xs text-foreground-muted">
@@ -371,14 +426,17 @@ export function AssetDetail({
           <p className="mt-1.5 font-mono text-2xs text-foreground-muted">
             Append-only valuation timeline
           </p>
-        </div>
+        </SpotlightCard>
       </section>
 
       {/* Live Market Price & Sync Banner for Gold & Silver */}
       {isPreciousMetal && metalRate !== undefined ? (
-        <section
+        <SpotlightCard
+          as="section"
           aria-label="Live Market Rate & Sync"
-          className="relative overflow-hidden rounded-3xl border border-accent/40 bg-gradient-to-r from-surface-elevated via-accent/5 to-surface-elevated p-6 shadow-sm"
+          spotlightColor={color}
+          spotlightSize={480}
+          className="p-6"
         >
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1.5">
@@ -394,7 +452,7 @@ export function AssetDetail({
               </div>
               <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                 Current {asset.kind === "gold" ? "Gold" : "Silver"} Spot Rate:{" "}
-                <span className="text-accent">{metalRate.priceFormatted}</span>
+                <span className="tnum text-accent">{metalRate.priceFormatted}</span>
               </h2>
               <p className="text-xs text-foreground-muted">
                 Gold API global spot reference · Provider quote at{" "}
@@ -404,7 +462,7 @@ export function AssetDetail({
             </div>
 
             {quantityGrams !== undefined && liveMarketValueMinor !== undefined ? (
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center rounded-2xl border border-border/80 bg-surface-elevated/80 p-4 backdrop-blur">
+              <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-muted/45 p-4 backdrop-blur-sm sm:flex-row sm:items-center">
                 <div>
                   <p className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
                     Computed Holdings Value ({quantityGrams.toFixed(3)}g)
@@ -417,8 +475,7 @@ export function AssetDetail({
                           marketDiffMinor > 0 ? "text-income" : "text-expense"
                         }`}
                       >
-                        ({marketDiffMinor > 0 ? "+" : ""}
-                        <SignedMoney minor={marketDiffMinor} size="sm" /> vs book)
+                        (<SignedMoney minor={marketDiffMinor} size="sm" /> vs book)
                       </span>
                     ) : null}
                   </div>
@@ -441,17 +498,20 @@ export function AssetDetail({
               </div>
             ) : null}
           </div>
-        </section>
+        </SpotlightCard>
       ) : null}
 
       {/* Market-Linked Valuation Section */}
       {marketValuation !== undefined &&
         (marketValuation.quote !== null || marketValuation.position.quantityMicroUnits > 0) && (
-          <section
+          <SpotlightCard
+            as="section"
             aria-label="Market Valuation Details"
-            className="rounded-3xl border border-border bg-surface-elevated p-6 shadow-sm space-y-4"
+            spotlightColor="var(--color-accent)"
+            spotlightSize={480}
+            className="space-y-4 p-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-base font-bold text-foreground">Market-Linked Valuation</h2>
@@ -477,7 +537,7 @@ export function AssetDetail({
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-foreground-muted mt-0.5">
+                <p className="mt-0.5 text-xs text-foreground-muted">
                   Live AMFI NAV / Spot pricing linked to {asset.name}
                 </p>
               </div>
@@ -514,143 +574,156 @@ export function AssetDetail({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-xl border border-border bg-surface-muted/40 p-3.5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-line bg-surface-muted/45 p-4">
                 <p className="text-[11px] text-foreground-muted">Units / Holdings</p>
-                <p className="text-lg font-bold font-mono text-foreground mt-0.5">
+                <p className="tnum mt-0.5 font-mono text-lg font-bold text-foreground">
                   {formatMicroUnits(marketValuation.position.quantityMicroUnits)} units
                 </p>
-                <p className="text-[10px] text-foreground-muted mt-0.5">
+                <p className="mt-0.5 text-[10px] text-foreground-muted">
                   {marketValuation.position.eventCount} ledger position events
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-surface-muted/40 p-3.5">
+              <div className="rounded-2xl border border-line bg-surface-muted/45 p-4">
                 <p className="text-[11px] text-foreground-muted">Live NAV / Price</p>
-                <p className="text-lg font-bold font-mono text-foreground mt-0.5">
+                <p className="tnum mt-0.5 font-mono text-lg font-bold text-foreground">
                   {marketValuation.quote
                     ? `₹${formatPricePerUnit(marketValuation.quote.priceMicroRupeesPerQuoteUnit)}`
                     : "Unavailable"}
                 </p>
                 {marketValuation.quote && (
-                  <p className="text-[10px] text-foreground-muted mt-0.5">
+                  <p className="mt-0.5 text-[10px] text-foreground-muted">
                     As of {dateFormatter.format(new Date(marketValuation.quote.providerAsOf))}
                   </p>
                 )}
               </div>
 
-              <div className="rounded-xl border border-border bg-surface-muted/40 p-3.5">
+              <div className="rounded-2xl border border-line bg-surface-muted/45 p-4">
                 <p className="text-[11px] text-foreground-muted">Estimated Market Value</p>
-                <p className="text-lg font-bold font-mono text-accent mt-0.5">
-                  {marketValuation.estimatedValueMinor !== null
-                    ? `₹${formatMinor(marketValuation.estimatedValueMinor)}`
-                    : "—"}
-                </p>
+                <div className="mt-0.5">
+                  {marketValuation.estimatedValueMinor !== null ? (
+                    <Money
+                      minor={marketValuation.estimatedValueMinor}
+                      size="lg"
+                      className="text-accent"
+                    />
+                  ) : (
+                    <span className="font-mono text-lg font-bold text-accent">—</span>
+                  )}
+                </div>
                 {marketValuation.estimatedValueMinor !== null && latest !== undefined && (
-                  <p
-                    className={`text-[10px] font-mono mt-0.5 font-semibold ${
-                      marketValuation.estimatedValueMinor - latest.valueMinor >= 0
-                        ? "text-emerald-500"
-                        : "text-rose-500"
-                    }`}
-                  >
-                    {marketValuation.estimatedValueMinor - latest.valueMinor >= 0 ? "+" : ""}₹
-                    {formatMinor(marketValuation.estimatedValueMinor - latest.valueMinor)} vs book
+                  <p className="mt-0.5 font-mono text-[10px] font-semibold">
+                    <SignedMoney
+                      minor={marketValuation.estimatedValueMinor - latest.valueMinor}
+                      size="sm"
+                    />{" "}
+                    <span className="text-foreground-muted">vs book</span>
                   </p>
                 )}
               </div>
             </div>
-          </section>
+          </SpotlightCard>
         )}
 
       {/* Trajectory Growth Chart Card */}
       {chronologicalValues.length > 1 ? (
-        <section
-          aria-label="Valuation Growth Chart"
-          className="rounded-3xl border border-border bg-surface-elevated p-6 shadow-sm"
+        <ChartCard
+          eyebrow="Performance"
+          title="Valuation Trajectory"
+          subtitle={`Wealth trajectory recorded over ${valuationItems.length} valuation checkpoints`}
+          spotlightColor={color}
+          table={trajectoryTable}
         >
-          <div className="flex items-center justify-between pb-4 border-b border-border/60">
-            <div>
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                <TrendingUp size={18} className="text-accent" /> Valuation Trajectory
-              </h2>
-              <p className="mt-0.5 text-xs text-foreground-muted">
-                Wealth trajectory recorded over {valuationItems.length} valuation checkpoints
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 w-full h-48 sm:h-64">
-            <svg
-              viewBox="0 0 800 240"
-              preserveAspectRatio="none"
-              className="w-full h-full overflow-visible"
+          <div
+            role="img"
+            aria-label={`Valuation trajectory for ${asset.name}`}
+            className="h-[240px] w-full min-w-0"
+          >
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              initialDimension={{ width: 640, height: 240 }}
             >
-              <defs>
-                <linearGradient id={`grad-${gradientId}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={color} stopOpacity="0.35" />
-                  <stop offset="100%" stopColor={color} stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-
-              {(() => {
-                const vals = chronologicalValues.map((d) => d.val);
-                const min = Math.min(...vals);
-                const max = Math.max(...vals);
-                const range = max === min ? 1 : max - min;
-                const padding = 20;
-                const width = 800;
-                const height = 240;
-
-                const points = chronologicalValues.map((d, i) => {
-                  const x =
-                    (i / (chronologicalValues.length - 1)) * (width - 2 * padding) + padding;
-                  const y = height - padding - ((d.val - min) / range) * (height - 2 * padding);
-                  return { x, y, val: d.val, date: d.date };
-                });
-
-                const linePath = points
-                  .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`)
-                  .join(" ");
-                const areaPath = `${linePath} L ${points[points.length - 1]?.x ?? 0} ${height} L ${points[0]?.x ?? 0} ${height} Z`;
-
-                return (
-                  <>
-                    <path d={areaPath} fill={`url(#grad-${gradientId})`} />
-                    <path
-                      d={linePath}
-                      fill="none"
-                      stroke={color}
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    {points.map((p, i) => (
-                      <circle
-                        key={i}
-                        cx={p.x}
-                        cy={p.y}
-                        r="5"
-                        fill={color}
-                        className="stroke-surface-elevated stroke-2 hover:r-7 transition-all duration-150"
-                      />
-                    ))}
-                  </>
-                );
-              })()}
-            </svg>
+              <AreaChart
+                data={chronologicalValues}
+                margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={color} stopOpacity={0.35} />
+                    <stop offset="100%" stopColor={color} stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--color-grid)" />
+                <XAxis
+                  dataKey="dateLabel"
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={10}
+                  tick={{
+                    fill: "var(--color-foreground-muted)",
+                    fontSize: 11,
+                    fontFamily: "var(--font-mono)"
+                  }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  width={56}
+                  tickFormatter={(v: number) => formatYAxisTick(v, privacyMode)}
+                  tick={{
+                    fill: "var(--color-foreground-muted)",
+                    fontSize: 11,
+                    fontFamily: "var(--font-mono)"
+                  }}
+                />
+                <Tooltip
+                  cursor={{
+                    stroke: "var(--color-line-strong)",
+                    strokeWidth: 1,
+                    strokeDasharray: "3 3"
+                  }}
+                  content={<ChartTooltip />}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="valueMinor"
+                  name="Value"
+                  stroke={color}
+                  strokeWidth={2.5}
+                  fill={`url(#${gradientId})`}
+                  dot={{
+                    r: 3.5,
+                    fill: "var(--color-surface-elevated)",
+                    stroke: color,
+                    strokeWidth: 2
+                  }}
+                  activeDot={{
+                    r: 5.5,
+                    fill: color,
+                    stroke: "var(--color-surface-elevated)",
+                    strokeWidth: 2
+                  }}
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
-        </section>
+        </ChartCard>
       ) : null}
 
       {/* Valuation History Timeline Table */}
-      <section
+      <SpotlightCard
+        as="section"
         aria-label="Valuation History Log"
-        className="rounded-3xl border border-border bg-surface-elevated p-6 shadow-sm"
+        spotlightColor="var(--color-chart-1)"
+        spotlightSize={480}
+        className="p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border/60">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <div>
-            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+            <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
               <History size={18} className="text-accent" /> Valuation History
             </h2>
             <p className="mt-0.5 text-xs text-foreground-muted">
@@ -677,14 +750,14 @@ export function AssetDetail({
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-border/50 text-2xs font-mono font-bold tracking-wider text-foreground-muted uppercase">
+                <tr className="border-b border-line font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
                   <th className="py-3 px-3">Date</th>
                   <th className="py-3 px-3">Valuation</th>
                   <th className="py-3 px-3">Change</th>
                   <th className="py-3 px-3">Type / Source</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/40 font-mono">
+              <tbody className="divide-y divide-line font-mono">
                 {valuationItems.map((valItem, idx) => {
                   const nextOlder = valuationItems[idx + 1];
                   const deltaMinor =
@@ -693,28 +766,21 @@ export function AssetDetail({
                   return (
                     <tr
                       key={valItem.id}
-                      className="hover:bg-surface-muted/50 transition-colors duration-150"
+                      className="transition-colors duration-150 hover:bg-surface-muted/40"
                     >
-                      <td className="py-3.5 px-3 text-xs text-foreground font-sans font-medium">
+                      <td className="py-3.5 px-3 font-sans text-xs font-medium text-foreground">
                         {dateFormatter.format(new Date(valItem.valuedAt))}
                       </td>
-                      <td className="py-3.5 px-3 text-sm font-bold text-foreground">
+                      <td className="tnum py-3.5 px-3 text-sm font-bold text-foreground">
                         <SignedMoney minor={valItem.valueMinor} size="sm" />
                       </td>
-                      <td className="py-3.5 px-3 text-xs">
+                      <td className="tnum py-3.5 px-3 text-xs">
                         {deltaMinor === undefined ? (
                           <span className="text-foreground-muted">— (Opening)</span>
                         ) : deltaMinor === 0 ? (
                           <span className="text-foreground-muted">0.00</span>
                         ) : (
-                          <span
-                            className={`font-semibold ${
-                              deltaMinor > 0 ? "text-income" : "text-expense"
-                            }`}
-                          >
-                            {deltaMinor > 0 ? "+" : ""}
-                            <SignedMoney minor={deltaMinor} size="sm" />
-                          </span>
+                          <SignedMoney minor={deltaMinor} size="sm" />
                         )}
                       </td>
                       <td className="py-3.5 px-3 text-xs">
@@ -723,7 +789,7 @@ export function AssetDetail({
                             ✦ PROJECTED
                           </span>
                         ) : (
-                          <span className="rounded-md border border-border/80 bg-surface-muted px-2 py-0.5 font-mono text-2xs font-medium text-foreground-muted">
+                          <span className="rounded-md border border-line bg-surface-muted/45 px-2 py-0.5 font-mono text-2xs font-medium text-foreground-muted">
                             MANUAL ENTRY
                           </span>
                         )}
@@ -735,7 +801,7 @@ export function AssetDetail({
             </table>
           </div>
         )}
-      </section>
+      </SpotlightCard>
 
       {/* Dialogs */}
       {addValuationOpen ? (

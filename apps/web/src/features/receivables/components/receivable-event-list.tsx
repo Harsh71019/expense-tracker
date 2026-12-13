@@ -4,6 +4,7 @@ import { formatMinor, type ReceivableEvent } from "@treasury-ops/shared";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AnimatedList, AnimatedListItem } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -26,11 +27,9 @@ function EventRow({ event }: Readonly<{ event: ReceivableEvent }>): ReactNode {
   const legacy = isLegacyEvent(event.kind);
 
   return (
-    <li
-      className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
-        event.isReversed
-          ? "border-border/60 bg-surface-muted/40 opacity-70"
-          : "border-border bg-surface-muted"
+    <div
+      className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 ${
+        event.isReversed ? "border-line bg-surface-muted/35 opacity-70" : "glass-card border-line"
       }`}
     >
       <div className="min-w-0">
@@ -62,7 +61,7 @@ function EventRow({ event }: Readonly<{ event: ReceivableEvent }>): ReactNode {
           </Link>
         )}
       </div>
-    </li>
+    </div>
   );
 }
 
@@ -87,11 +86,13 @@ export function ReceivableEventList({
 
   return (
     <div className="space-y-3">
-      <ul className="space-y-2">
-        {items.map((event) => (
-          <EventRow key={event.id} event={event} />
+      <AnimatedList className="space-y-2">
+        {items.map((event, index) => (
+          <AnimatedListItem key={event.id} index={index}>
+            <EventRow event={event} />
+          </AnimatedListItem>
         ))}
-      </ul>
+      </AnimatedList>
       {events.hasNextPage ? (
         <div className="flex justify-center">
           <Button

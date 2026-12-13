@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import {
   CashflowForecastSnapshotSchema,
   type CashflowForecastSnapshot
@@ -160,5 +161,34 @@ describe("CashflowForecastPage", () => {
       />
     );
     expect(screen.getByRole("heading", { name: "Cash-flow forecast is not ready" })).toBeVisible();
+  });
+
+  it("renders the projection chart and table view safely with negative range bounds", async () => {
+    const user = userEvent.setup();
+    const negativeBounds = snapshot({
+      pointBalanceMinor: -2_500,
+      range: {
+        lowerMinor: -8_000,
+        upperMinor: 5_000,
+        observedCoverageBps: 8_500,
+        label: "historical_range"
+      }
+    });
+    render(
+      <CashflowForecastPage
+        selectedDays={30}
+        forecasts={{ thirtyDay: negativeBounds, sixtyDay: null, ninetyDay: null }}
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: "Projection envelope" })).toBeVisible();
+    expect(
+      screen.getByRole("img", { name: "Projected cash-flow balance and historical range" })
+    ).toBeVisible();
+
+    await user.click(screen.getByRole("tab", { name: "Table" }));
+    const table = screen.getByRole("table");
+    expect(within(table).getByText("−₹80.00")).toBeVisible();
+    expect(within(table).getByText("−₹25.00")).toBeVisible();
   });
 });

@@ -2,6 +2,7 @@ export type NavItem = Readonly<{ href: string; label: string; icon?: string }>;
 
 export const mainNavItems: readonly NavItem[] = [
   { href: "/", label: "Dashboard", icon: "⌂" },
+  { href: "/lifetime", label: "Lifetime", icon: "★" },
   { href: "/add", label: "Add transaction", icon: "+" },
   { href: "/accounts", label: "Accounts", icon: "▣" },
   { href: "/insights", label: "Insights", icon: "✦" },
@@ -21,6 +22,7 @@ export const mainNavItems: readonly NavItem[] = [
   { href: "/budgets", label: "Budgets", icon: "◫" },
   { href: "/reports", label: "Reports", icon: "◔" },
   { href: "/spending-warnings", label: "Patterns", icon: "△" },
+  { href: "/safety", label: "Safety", icon: "◈" },
   { href: "/review", label: "Review inbox", icon: "✓" },
   { href: "/settings/api-keys", label: "API keys", icon: "⚿" },
   { href: "/settings", label: "Settings", icon: "⚙" }

@@ -12,8 +12,8 @@ import type { FormEvent, ReactNode } from "react";
 
 import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
-import { DialogSurface } from "@/components/ui/dialog";
 import { DatePicker } from "@/components/ui/date-picker";
+import { DialogSurface } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { toast } from "@/lib/toast";
@@ -131,7 +131,7 @@ export function GoalEditorDrawer({ accounts, goal, onClose }: GoalEditorDrawerPr
           type="button"
           onClick={onClose}
           aria-label="Close goal form"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border bg-surface-muted text-foreground-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line-strong bg-surface-muted/60 text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           ✕
         </button>
@@ -183,10 +183,10 @@ export function GoalEditorDrawer({ accounts, goal, onClose }: GoalEditorDrawerPr
                   type="button"
                   aria-pressed={fundingMode === mode}
                   onClick={() => setFundingMode(mode)}
-                  className={`min-h-12 rounded-lg border p-2 text-center text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`min-h-12 rounded-xl border p-2 text-center text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     fundingMode === mode
                       ? "border-accent bg-accent-glow text-accent shadow-sm"
-                      : "border-border text-foreground-muted hover:bg-surface-muted hover:text-foreground"
+                      : "border-line bg-surface-muted/45 text-foreground-muted hover:bg-surface-muted hover:text-foreground"
                   }`}
                 >
                   {label}
@@ -195,13 +195,13 @@ export function GoalEditorDrawer({ accounts, goal, onClose }: GoalEditorDrawerPr
             </div>
           </div>
         ) : (
-          <p className="rounded-lg border border-border bg-surface-muted p-3 text-xs text-foreground-muted">
+          <p className="rounded-2xl border border-line bg-surface-muted/45 p-3.5 text-xs text-foreground-muted">
             Funding mode cannot be changed because it defines the goal’s historical progress.
           </p>
         )}
 
         {fundingMode === "manual_envelope" ? (
-          <div className="rounded-xl border border-accent/20 bg-accent/5 p-3.5 text-xs text-foreground-muted">
+          <div className="rounded-2xl border border-accent/25 bg-accent-glow/40 p-3.5 text-xs text-foreground-muted">
             <p className="font-semibold text-foreground">💡 Independent Contribution Tracking</p>
             <p className="mt-1 text-2xs leading-relaxed">
               Ideal for cash savings, physical jars, or virtual sinking funds. Everyday bank
@@ -245,12 +245,12 @@ export function GoalEditorDrawer({ accounts, goal, onClose }: GoalEditorDrawerPr
         {error === undefined ? null : (
           <p
             role="alert"
-            className="rounded-lg border border-expense/25 bg-expense/10 p-3 text-sm text-expense"
+            className="rounded-2xl border border-expense/25 bg-expense/10 p-3.5 text-sm text-expense"
           >
             {error}
           </p>
         )}
-        <div className="safe-area-bottom sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-border bg-surface-elevated px-5 pt-4 pb-4 sm:static sm:mx-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0">
+        <div className="safe-area-bottom sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-line bg-surface-elevated/95 px-5 pt-4 pb-4 backdrop-blur-md sm:static sm:mx-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0 sm:backdrop-blur-none">
           <Button
             type="button"
             className="w-full sm:w-auto"

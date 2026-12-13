@@ -102,7 +102,7 @@ export function AppHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b border-border/60 bg-surface/90 px-3 backdrop-blur-md transition-colors sm:px-6">
+      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b border-line bg-surface/75 px-3 backdrop-blur-xl transition-colors sm:px-6">
         {/* Left: Breadcrumbs & Current Page Indicator */}
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <MobileMenu email={email} theme={theme} />

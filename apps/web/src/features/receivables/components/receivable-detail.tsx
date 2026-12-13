@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
@@ -72,7 +73,11 @@ export function ReceivableDetail({
         }
       />
 
-      <div className="glass-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
+      <SpotlightCard
+        spotlightColor="var(--color-accent)"
+        spotlightSize={440}
+        className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6"
+      >
         <div>
           <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
             Outstanding
@@ -86,7 +91,7 @@ export function ReceivableDetail({
           {due === "overdue" ? <Badge variant="problem">Overdue</Badge> : null}
           {receivable.isMigrated ? <Badge variant="info">Imported from Assets</Badge> : null}
         </div>
-      </div>
+      </SpotlightCard>
 
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
         <StatCard padding="xs">
@@ -108,7 +113,7 @@ export function ReceivableDetail({
       </div>
 
       {receivable.note === undefined ? null : (
-        <p className="rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm text-foreground-muted">
+        <p className="rounded-2xl border border-line bg-surface-muted/45 px-4 py-3 text-sm text-foreground-muted">
           {receivable.note}
         </p>
       )}

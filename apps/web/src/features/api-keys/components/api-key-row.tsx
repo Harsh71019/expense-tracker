@@ -4,6 +4,7 @@ import { UpdateApiKeySchema, type ApiKey, type UpdateApiKey } from "@treasury-op
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -69,7 +70,7 @@ export function ApiKeyRow({ apiKey, onRevoke, onUpdate, isUpdating }: ApiKeyRowP
 
   if (editing) {
     return (
-      <div className="flex flex-col gap-3.5 rounded-[13px] border border-border bg-surface-elevated px-4.5 py-3.5">
+      <SpotlightCard hoverable={false} className="flex flex-col gap-3.5 px-5 py-4">
         <Input
           id={`api-key-name-${apiKey.id}`}
           name="name"
@@ -119,12 +120,12 @@ export function ApiKeyRow({ apiKey, onRevoke, onUpdate, isUpdating }: ApiKeyRowP
             Save
           </Button>
         </div>
-      </div>
+      </SpotlightCard>
     );
   }
 
   return (
-    <div className="flex flex-col items-stretch gap-4 rounded-[13px] border border-border bg-surface-elevated px-4.5 py-3.5 animate-fade-in sm:flex-row sm:flex-wrap sm:items-center">
+    <SpotlightCard className="flex flex-col items-stretch gap-4 px-5 py-4 sm:flex-row sm:flex-wrap sm:items-center">
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
         <span className="font-mono text-[15px] text-foreground">{apiKey.name}</span>
         {apiKey.start === null ? null : (
@@ -133,7 +134,7 @@ export function ApiKeyRow({ apiKey, onRevoke, onUpdate, isUpdating }: ApiKeyRowP
         {scopeLabels(apiKey.permissions).map((label) => (
           <span
             key={label}
-            className="rounded-full border border-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-foreground-muted"
+            className="rounded-full border border-line bg-surface-muted/45 px-2.5 py-1 text-xs font-semibold text-foreground-muted"
           >
             {label}
           </span>
@@ -145,7 +146,7 @@ export function ApiKeyRow({ apiKey, onRevoke, onUpdate, isUpdating }: ApiKeyRowP
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 sm:shrink-0 sm:justify-start sm:gap-3.5">
-        <span className="font-mono text-xs whitespace-nowrap text-foreground-muted">
+        <span className="tnum font-mono text-xs whitespace-nowrap text-foreground-muted">
           Added {dateFormatter.format(apiKey.createdAt)}
         </span>
         {apiKey.enabled ? (
@@ -156,20 +157,20 @@ export function ApiKeyRow({ apiKey, onRevoke, onUpdate, isUpdating }: ApiKeyRowP
                 resetDraft();
                 setEditing(true);
               }}
-              className="min-h-11 rounded-md px-3 py-1 text-sm font-medium text-foreground-muted transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="min-h-11 rounded-xl px-3 py-1 text-sm font-medium text-foreground-muted transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               Edit
             </button>
             <button
               type="button"
               onClick={() => onRevoke(apiKey)}
-              className="min-h-11 rounded-md px-3 py-1 text-sm font-medium text-expense transition-colors duration-150 hover:bg-expense/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-expense"
+              className="min-h-11 rounded-xl px-3 py-1 text-sm font-medium text-expense transition-colors duration-150 hover:bg-expense/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-expense"
             >
               Revoke
             </button>
           </>
         ) : null}
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

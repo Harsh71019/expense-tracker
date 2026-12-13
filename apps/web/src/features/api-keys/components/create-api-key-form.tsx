@@ -50,10 +50,7 @@ export function CreateApiKeyForm({
   }
 
   return (
-    <form
-      className="space-y-4 rounded-xl border border-border bg-surface-elevated p-5 sm:p-6"
-      onSubmit={submit}
-    >
+    <form className="glass-card space-y-4 rounded-3xl p-5 sm:p-6" onSubmit={submit}>
       <Input
         id="create-api-key-name"
         name="name"

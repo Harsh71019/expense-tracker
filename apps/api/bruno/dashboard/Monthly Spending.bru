@@ -1,0 +1,15 @@
+meta {
+  name: Monthly Spending
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/v1/dashboard/monthly-spending
+  body: none
+}
+
+docs {
+  [LEGACY] Current IST month spending rhythm with daily bars and 7-day weekly
+  buckets up to today.
+}

@@ -12,9 +12,12 @@ import type {
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
+import { AnimatedList, AnimatedListItem, CountUp } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Money } from "@/components/ui/money";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatCard, StatCardLabel, StatCardValue } from "@/components/ui/stat-card";
 import { toast } from "@/lib/toast";
 
 import { useGoalPlan } from "../hooks/use-goal-plan";
@@ -161,51 +164,44 @@ export function GoalManager({
   }
 
   return (
-    <section className="space-y-4.5">
-      <header className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-baseline sm:justify-between">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">Goals</h1>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            Target savings, funded progress, and milestones.
-          </p>
-        </div>
-        <Button type="button" className="w-full sm:w-auto" onClick={() => setCreateOpen(true)}>
-          <span className="mr-1 text-base leading-none">+</span> New goal
-        </Button>
-      </header>
+    <section className="space-y-6">
+      <PageHeader
+        eyebrow="Planning · Savings"
+        title="Goals"
+        description="Target savings, funded progress, and milestones."
+        action={
+          <Button type="button" className="w-full sm:w-auto" onClick={() => setCreateOpen(true)}>
+            <span className="mr-1 text-base leading-none">+</span> New goal
+          </Button>
+        }
+      />
 
       {active.length > 0 ? (
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-          <div className="rounded-2xl border border-border bg-surface-elevated p-4">
-            <p className="font-mono text-2xs font-bold tracking-[0.2em] text-foreground-muted uppercase">
-              Total Target
-            </p>
-            <div className="mt-2">
+          <StatCard as="div" padding="sm" spotlightColor="var(--color-chart-1)">
+            <StatCardLabel>Total Target</StatCardLabel>
+            <div className="mt-2.5">
               <Money minor={totalTargetMinor} size="lg" />
             </div>
-          </div>
-          <div className="rounded-2xl border border-border bg-surface-elevated p-4">
-            <p className="font-mono text-2xs font-bold tracking-[0.2em] text-foreground-muted uppercase">
-              Total Saved
-            </p>
-            <div className="mt-2">
+          </StatCard>
+          <StatCard as="div" padding="sm" spotlightColor="var(--color-income)">
+            <StatCardLabel>Total Saved</StatCardLabel>
+            <div className="mt-2.5">
               <Money minor={totalSavedMinor} size="lg" variant="income" />
             </div>
-          </div>
-          <div className="rounded-2xl border border-border bg-surface-elevated p-4">
-            <p className="font-mono text-2xs font-bold tracking-[0.2em] text-foreground-muted uppercase">
-              Overall Progress
-            </p>
-            <p className="mt-2 text-xl font-bold tracking-tight text-foreground">
-              {overallPercentage}%
-            </p>
-          </div>
-          <div className="rounded-2xl border border-border bg-surface-elevated p-4">
-            <p className="font-mono text-2xs font-bold tracking-[0.2em] text-foreground-muted uppercase">
-              Active Goals
-            </p>
-            <p className="mt-2 text-xl font-bold tracking-tight text-accent">{active.length}</p>
-          </div>
+          </StatCard>
+          <StatCard as="div" padding="sm" spotlightColor="var(--color-chart-4)">
+            <StatCardLabel>Overall Progress</StatCardLabel>
+            <StatCardValue className="text-2xl">
+              <CountUp value={overallPercentage} format={(value) => `${Math.round(value)}%`} />
+            </StatCardValue>
+          </StatCard>
+          <StatCard as="div" padding="sm" spotlightColor="var(--color-accent)">
+            <StatCardLabel>Active Goals</StatCardLabel>
+            <StatCardValue className="text-2xl text-accent">
+              <CountUp value={active.length} />
+            </StatCardValue>
+          </StatCard>
         </div>
       ) : null}
 
@@ -219,14 +215,12 @@ export function GoalManager({
 
       {active.length > 0 && (
         <div
-          className={`mb-5 flex flex-wrap items-center gap-3.5 rounded-2xl border p-3.5 backdrop-blur transition-all duration-200 ${
-            searchQuery.trim() !== ""
-              ? "border-accent/40 bg-surface-elevated/90 shadow-sm"
-              : "border-border/80 bg-surface-elevated/90"
+          className={`glass-card flex flex-wrap items-center gap-3.5 rounded-2xl p-3 transition-all duration-200 ${
+            searchQuery.trim() !== "" ? "border-accent/45" : "border-line"
           }`}
         >
-          <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-border/80 bg-surface-muted/60 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-accent/20">
-            <span className="text-foreground-muted/70 text-sm font-semibold" aria-hidden="true">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-surface-muted/45 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted/80 focus-within:ring-2 focus-within:ring-accent/20">
+            <span className="text-sm font-semibold text-foreground-muted/70" aria-hidden="true">
               ⌕
             </span>
             <input
@@ -263,57 +257,61 @@ export function GoalManager({
           }
         />
       ) : (
-        <div className="grid gap-4.5 md:grid-cols-2 xl:grid-cols-3">
+        <AnimatedList className="grid gap-4.5 md:grid-cols-2 xl:grid-cols-3">
           {orderedActive.map((goal, index) => (
-            <ActiveGoalCard
-              key={goal.id}
-              goal={goal}
-              initialPlan={initialPlans.find((plan) => plan.goalId === goal.id)}
-              allocation={scenarioAllocationsMap.get(goal.id)}
-              accountName={
-                goal.linkedAccountId === undefined
-                  ? undefined
-                  : accountById.get(goal.linkedAccountId)
-              }
-              canMoveUp={index > 0}
-              canMoveDown={index < orderedActive.length - 1}
-              onMoveUp={() => void move(index, -1)}
-              onMoveDown={() => void move(index, 1)}
-              onAbandon={setAbandonTarget}
-            />
+            <AnimatedListItem key={goal.id} index={index}>
+              <ActiveGoalCard
+                goal={goal}
+                initialPlan={initialPlans.find((plan) => plan.goalId === goal.id)}
+                allocation={scenarioAllocationsMap.get(goal.id)}
+                accountName={
+                  goal.linkedAccountId === undefined
+                    ? undefined
+                    : accountById.get(goal.linkedAccountId)
+                }
+                canMoveUp={index > 0}
+                canMoveDown={index < orderedActive.length - 1}
+                onMoveUp={() => void move(index, -1)}
+                onMoveDown={() => void move(index, 1)}
+                onAbandon={setAbandonTarget}
+              />
+            </AnimatedListItem>
           ))}
-        </div>
+        </AnimatedList>
       )}
 
       {achieved.length === 0 ? null : (
-        <section className="border-t border-border pt-5">
+        <section className="border-t border-line pt-5">
           <button
             type="button"
             aria-expanded={achievedOpen}
             onClick={() => setAchievedOpen((open) => !open)}
-            className="flex min-h-11 w-full items-center justify-between rounded-lg py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex min-h-11 w-full items-center justify-between rounded-2xl px-2 py-2 text-left transition-colors hover:bg-surface-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <span className="text-base font-bold text-foreground">
+            <span className="text-base font-bold tracking-tight text-foreground">
               Achieved{" "}
-              <span className="font-mono text-sm text-foreground-muted">({achieved.length})</span>
+              <span className="tnum font-mono text-sm text-foreground-muted">
+                ({achieved.length})
+              </span>
             </span>
-            <span className="text-foreground-muted">{achievedOpen ? "−" : "+"}</span>
+            <span className="font-mono text-foreground-muted">{achievedOpen ? "−" : "+"}</span>
           </button>
           {achievedOpen ? (
-            <div className="mt-3 grid gap-4.5 md:grid-cols-2 xl:grid-cols-3">
-              {achieved.map((goal) => (
-                <GoalCard
-                  key={goal.id}
-                  goal={goal}
-                  plan={undefined}
-                  accountName={
-                    goal.linkedAccountId === undefined
-                      ? undefined
-                      : accountById.get(goal.linkedAccountId)
-                  }
-                />
+            <AnimatedList className="mt-3 grid gap-4.5 md:grid-cols-2 xl:grid-cols-3">
+              {achieved.map((goal, index) => (
+                <AnimatedListItem key={goal.id} index={index}>
+                  <GoalCard
+                    goal={goal}
+                    plan={undefined}
+                    accountName={
+                      goal.linkedAccountId === undefined
+                        ? undefined
+                        : accountById.get(goal.linkedAccountId)
+                    }
+                  />
+                </AnimatedListItem>
               ))}
-            </div>
+            </AnimatedList>
           ) : null}
         </section>
       )}

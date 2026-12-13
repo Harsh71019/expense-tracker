@@ -13,8 +13,10 @@ import {
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { BlurText, SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Money, SignedMoney } from "@/components/ui/money";
+import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
 import { toast } from "@/lib/toast";
 
 import { useGoalPlan } from "../hooks/use-goal-plan";
@@ -81,7 +83,11 @@ export function GoalDetail({
 
   return (
     <section className="space-y-6">
-      <div className="rounded-[22px] border border-border bg-surface-elevated p-6 sm:p-8">
+      <SpotlightCard
+        spotlightColor={goal.status === "achieved" ? "var(--color-income)" : "var(--color-accent)"}
+        spotlightSize={480}
+        className="p-6 sm:p-8"
+      >
         <div className="flex flex-wrap items-start gap-5">
           <GoalProgressRing
             progressMinor={goal.progressMinor}
@@ -89,12 +95,11 @@ export function GoalDetail({
             size={116}
           />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-2xs font-bold tracking-[0.2em] text-accent uppercase">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-accent/30 bg-accent-glow px-2.5 py-0.5 font-mono text-2xs font-bold tracking-[0.16em] text-accent uppercase">
                 {goal.status}
               </span>
-              <span className="text-foreground-muted">•</span>
-              <span className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
+              <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
                 {goal.fundingMode === "manual_envelope"
                   ? "Manual Envelope"
                   : goal.fundingMode === "linked_account"
@@ -102,8 +107,10 @@ export function GoalDetail({
                     : "Tagged"}
               </span>
             </div>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground">{goal.name}</h1>
-            <p className="mt-2 text-sm text-foreground-muted">
+            <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-foreground">
+              <BlurText text={goal.name} />
+            </h1>
+            <p className="mt-1.5 text-sm text-foreground-muted">
               {goal.fundingMode === "manual_envelope"
                 ? "Progress from independent contributions & cash allocations"
                 : goal.fundingMode === "linked_account"
@@ -141,14 +148,14 @@ export function GoalDetail({
               <button
                 type="button"
                 onClick={() => setConfirmOpen(true)}
-                className="min-h-11 rounded-lg border border-expense/30 px-4 py-2.5 text-sm font-semibold text-expense transition-colors hover:bg-expense/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-expense"
+                className="min-h-11 rounded-full border border-expense/30 bg-expense/10 px-4 py-2 text-sm font-semibold text-expense transition-colors hover:bg-expense/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-expense"
               >
                 Abandon
               </button>
             ) : null}
           </div>
         </div>
-      </div>
+      </SpotlightCard>
 
       <div className="grid gap-4 md:grid-cols-3">
         <Fact label="Plan" value={verdict.label} />
@@ -203,11 +210,9 @@ export function GoalDetail({
 
 function Fact({ label, value }: Readonly<{ label: string; value: string }>): ReactNode {
   return (
-    <div className="rounded-xl border border-border bg-surface-elevated p-4">
-      <p className="font-mono text-2xs font-bold tracking-[0.18em] text-foreground-muted uppercase">
-        {label}
-      </p>
-      <p className="mt-2 text-sm font-semibold text-foreground">{value}</p>
-    </div>
+    <StatCard as="div" padding="sm">
+      <StatCardLabel>{label}</StatCardLabel>
+      <p className="tnum mt-2 text-sm font-semibold text-foreground">{value}</p>
+    </StatCard>
   );
 }

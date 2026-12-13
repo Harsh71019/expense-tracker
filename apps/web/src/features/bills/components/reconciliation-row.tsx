@@ -55,7 +55,7 @@ export function ReconciliationRow({
   }
 
   return (
-    <article className="rounded-xl border border-border bg-surface-muted p-4">
+    <article className="rounded-2xl border border-line bg-surface-muted/45 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="break-words text-sm font-semibold text-foreground">
@@ -85,7 +85,7 @@ export function ReconciliationRow({
       )}
 
       {readOnly || row.matchStatus === "matched" ? null : (
-        <div className="mt-4 flex flex-col items-stretch gap-2 border-t border-border pt-3 sm:flex-row sm:flex-wrap sm:items-end">
+        <div className="mt-4 flex flex-col items-stretch gap-2 border-t border-line pt-3 sm:flex-row sm:flex-wrap sm:items-end">
           {eligible.length === 0 ? null : (
             <div className="min-w-0 flex-1 text-xs font-semibold text-foreground-muted">
               <span>Ledger candidate</span>

@@ -4,6 +4,7 @@ import { CreateTransactionSchema, type Account, type TransactionType } from "@tr
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
+import { RubberSegment, SpotlightCard } from "@/components/bits";
 import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,11 @@ import { useCreateTxn } from "@/features/quick-add";
 import { userErrorMessage } from "@/lib/errors";
 import { generateRequestId } from "@/lib/request-id";
 import { toast } from "@/lib/toast";
+
+const TXN_TYPE_OPTIONS = [
+  { value: "expense", label: "Expense" },
+  { value: "income", label: "Income" }
+] as const;
 
 type QuickAddPanelProps = Readonly<{ accounts: Account[] }>;
 
@@ -57,30 +63,23 @@ export function QuickAddPanel({ accounts }: QuickAddPanelProps): ReactNode {
   const valid = amountMinor > 0 && description.trim() !== "" && accountId !== "";
 
   return (
-    <div className="sticky top-10 rounded-2xl border border-border bg-surface-elevated p-6">
+    <SpotlightCard
+      spotlightColor={type === "income" ? "var(--color-income)" : "var(--color-accent)"}
+      spotlightSize={440}
+      className="sticky top-10 p-6"
+    >
       <h2 className="text-lg font-bold tracking-tight text-foreground">Quick add</h2>
       <p className="mt-1 text-sm text-foreground-muted">Log a transaction in seconds.</p>
 
       <form className="mt-5 space-y-5" onSubmit={submit}>
-        <div className="grid grid-cols-2 gap-2">
-          {(["expense", "income"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={type === value}
-              onClick={() => setType(value)}
-              className={`min-h-11 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                type === value
-                  ? value === "income"
-                    ? "border border-accent bg-accent-glow text-accent"
-                    : "border border-border bg-surface-muted text-foreground"
-                  : "border border-border text-foreground-muted"
-              }`}
-            >
-              {value === "expense" ? "Expense" : "Income"}
-            </button>
-          ))}
-        </div>
+        <RubberSegment
+          options={TXN_TYPE_OPTIONS}
+          value={type}
+          onChange={setType}
+          ariaLabel="Transaction type"
+          size="md"
+          className="w-full"
+        />
 
         <AmountInput
           id="quick-add-amount"
@@ -131,6 +130,6 @@ export function QuickAddPanel({ accounts }: QuickAddPanelProps): ReactNode {
           Safe to tap once — duplicate submits are ignored this session.
         </p>
       </form>
-    </div>
+    </SpotlightCard>
   );
 }

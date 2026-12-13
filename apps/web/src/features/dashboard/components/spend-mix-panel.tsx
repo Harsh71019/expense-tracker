@@ -4,15 +4,16 @@ import type { DashboardRange, SpendMix } from "@treasury-ops/shared";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { ChartCard } from "@/components/charts";
 import { Money } from "@/components/ui/money";
 import { PieChart } from "@/features/reports/components/pie-chart";
 
 import { useSpendMix } from "../hooks/use-spend-mix";
 import { RangeTabs } from "./range-tabs";
 
-const ESSENTIAL_COLOR = "var(--color-accent)";
-const LIFESTYLE_COLOR = "var(--color-warning)";
-const UNCATEGORIZED_COLOR = "var(--color-foreground-muted)";
+const ESSENTIAL_COLOR = "var(--color-chart-1)";
+const LIFESTYLE_COLOR = "var(--color-chart-5)";
+const UNCATEGORIZED_COLOR = "var(--color-reversed)";
 
 type SpendMixPanelProps = Readonly<{
   initialSpendMix: SpendMix;
@@ -50,41 +51,55 @@ export function SpendMixPanel({ initialSpendMix, initialRange }: SpendMixPanelPr
   ];
 
   return (
-    <div className="rounded-2xl border border-border bg-surface-elevated p-6">
-      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-lg font-bold tracking-tight text-foreground">Spend mix</h2>
-        <RangeTabs value={range} onChange={setRange} label="Spend mix range" />
-      </div>
+    <ChartCard
+      title="Spend mix"
+      subtitle="Essentials vs. discretionary share"
+      spotlightColor="var(--color-chart-5)"
+      controls={<RangeTabs value={range} onChange={setRange} label="Spend mix range" />}
+    >
       {mix.totalMinor === 0 ? (
         <p className="py-10 text-center text-sm text-foreground-muted">
           No spending in this range.
         </p>
       ) : (
         <>
-          <PieChart
-            slices={legend.map((entry) => ({ value: entry.amountMinor, color: entry.color }))}
-            size={180}
-          />
+          <div className="flex justify-center py-1">
+            <PieChart
+              slices={legend.map((entry) => ({ value: entry.amountMinor, color: entry.color }))}
+              size={180}
+            />
+          </div>
           <div className="mt-5 flex flex-col gap-3">
             {legend.map((entry) => (
-              <div key={entry.name} className="flex items-center gap-3">
-                <span
-                  className="h-3.5 w-3.5 shrink-0 rounded-[4px]"
-                  style={{ background: entry.color }}
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-foreground">{entry.name}</p>
-                  <p className="mt-0.5 text-xs text-foreground-muted">
-                    {Math.round(entry.pct)}% of spending
-                  </p>
+              <div key={entry.name} className="flex flex-col gap-1.5">
+                <div className="flex items-center gap-3">
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ background: entry.color }}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground">{entry.name}</p>
+                    <p className="text-xs text-foreground-muted">
+                      {Math.round(entry.pct)}% of spending
+                    </p>
+                  </div>
+                  <Money minor={entry.amountMinor} size="sm" />
                 </div>
-                <Money minor={entry.amountMinor} size="sm" />
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                  <div
+                    className="h-full rounded-full transition-[width] duration-500 ease-out"
+                    style={{
+                      width: `${Math.max(2, Math.min(100, entry.pct))}%`,
+                      backgroundColor: entry.color
+                    }}
+                  />
+                </div>
               </div>
             ))}
           </div>
         </>
       )}
-    </div>
+    </ChartCard>
   );
 }

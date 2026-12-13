@@ -139,4 +139,55 @@ describe("AccountController", () => {
       )
     ).rejects.toThrow();
   });
+
+  it("returns accounts overview with parsed range and includeArchived query", async () => {
+    const overview = { range: "90d", accounts: [] };
+    const mockService = {
+      getOverview: vi.fn().mockResolvedValue(overview)
+    };
+    // @ts-expect-error - focused AccountService mock for unit testing
+    const controller = new AccountController(mockService);
+
+    await expect(
+      controller.overview(user, { range: "90d", includeArchived: "true" })
+    ).resolves.toBe(overview);
+    expect(mockService.getOverview).toHaveBeenCalledWith("user-1", {
+      range: "90d",
+      includeArchived: true
+    });
+    expect(() => controller.overview(user, { range: "7d" })).toThrow();
+  });
+
+  it("updates an account name via service or replay-aware mutations", async () => {
+    const accountId = "3fa85f64-5717-4562-b3fc-2c963f66beef";
+    const updated = { id: accountId, name: "Primary Savings" };
+    const mockService = { update: vi.fn().mockResolvedValue(updated) };
+    // @ts-expect-error - focused AccountService mock for unit testing
+    const controller = new AccountController(mockService);
+
+    await expect(controller.update(user, accountId, { name: "  Primary Savings  " })).resolves.toBe(
+      updated
+    );
+    expect(mockService.update).toHaveBeenCalledWith("user-1", accountId, {
+      name: "Primary Savings"
+    });
+
+    const mockMutations = {
+      update: vi.fn().mockResolvedValue({ result: updated, replayed: true })
+    };
+    const response = { setHeader: vi.fn() };
+    // @ts-expect-error - focused mocks for unit testing
+    const idempotentController = new AccountController(mockService, mockMutations);
+    await expect(
+      idempotentController.update(
+        user,
+        accountId,
+        { name: "Primary Savings" },
+        "19191919-aaaa-4191-8191-191919191919",
+        // @ts-expect-error - mock Response for unit testing
+        response
+      )
+    ).resolves.toBe(updated);
+    expect(response.setHeader).toHaveBeenCalledWith("Idempotency-Replayed", "true");
+  });
 });

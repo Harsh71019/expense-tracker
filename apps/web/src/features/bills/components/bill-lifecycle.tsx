@@ -17,7 +17,7 @@ export function BillLifecycle({ detail }: Readonly<{ detail: BillDetail }>): Rea
   const completed = completedCount(detail);
   const action = nextBillAction(detail);
   return (
-    <section className="rounded-2xl border border-border bg-surface-elevated p-5">
+    <section className="glass-card rounded-3xl p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
         {steps.map((step, index) => {
           const done = index < completed;
@@ -39,7 +39,7 @@ export function BillLifecycle({ detail }: Readonly<{ detail: BillDetail }>): Rea
                 {step}
               </span>
               {index === steps.length - 1 ? null : (
-                <span className={`h-px flex-1 ${done ? "bg-accent" : "bg-border"}`} />
+                <span className={`h-px flex-1 ${done ? "bg-accent" : "bg-line"}`} />
               )}
             </div>
           );

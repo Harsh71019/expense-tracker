@@ -24,7 +24,7 @@ export function ReconciliationTable({ detail }: Readonly<{ detail: BillDetail }>
   const readOnly = detail.bill.reconciliationStatus === "reconciled";
 
   return (
-    <section className="rounded-2xl border border-border bg-surface-elevated p-4 sm:p-6">
+    <section className="glass-card rounded-3xl p-5 sm:p-6">
       <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h2 className="text-lg font-bold text-foreground">Statement review</h2>

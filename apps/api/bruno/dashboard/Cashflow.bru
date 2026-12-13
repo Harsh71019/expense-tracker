@@ -1,0 +1,19 @@
+meta {
+  name: Cashflow
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/v1/dashboard/cashflow?range=6M
+  body: none
+}
+
+params:query {
+  range: 6M
+}
+
+docs {
+  [LEGACY] Income vs. expense buckets over time.
+  Supported range values: 1W | 1M | 6M | 12M.
+}

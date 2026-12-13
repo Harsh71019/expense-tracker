@@ -42,7 +42,7 @@ export function GoalProgressRing({
           fill="none"
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-border"
+          className="text-line-strong"
         />
         <circle
           cx={size / 2}
@@ -57,7 +57,7 @@ export function GoalProgressRing({
           className="text-accent transition-[stroke-dashoffset] duration-700 ease-out motion-reduce:transition-none"
         />
       </svg>
-      <span className="absolute font-mono text-sm font-extrabold text-foreground">
+      <span className="tnum absolute font-mono text-sm font-extrabold text-foreground">
         {geometry.percentage}%
       </span>
     </div>

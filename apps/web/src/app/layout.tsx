@@ -1,10 +1,12 @@
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import "./globals.css";
 import { accentChoiceStyle, accentDataAttribute } from "../lib/accent-style";
 import { getStoredAccent } from "../lib/accent-server";
+import { cardOpacityDataAttribute, cardOpacityStyle } from "../lib/card-opacity";
+import { getStoredCardOpacity } from "../lib/card-opacity-server";
 import { getStoredTheme } from "../lib/theme-server";
 import { QueryProvider } from "../lib/query/provider";
 import { Toaster } from "../components/ui/sonner";
@@ -12,16 +14,16 @@ import { MockApiBoot } from "../mocks/MockApiBoot";
 
 import { PrivacyProvider } from "../lib/privacy/privacy-context";
 
-const interTight = Inter_Tight({
-  subsets: ["latin"],
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-inter-tight"
+  variable: "--font-bricolage"
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-jetbrains-mono"
+const geistMono = Geist_Mono({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-geist-mono"
 });
 
 export const metadata: Metadata = {
@@ -31,23 +33,34 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f8f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" }
+    { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#06070b" }
   ]
 };
 
 export default async function RootLayout({
   children
 }: Readonly<{ children: ReactNode }>): Promise<ReactNode> {
-  const [theme, accent] = await Promise.all([getStoredTheme(), getStoredAccent()]);
+  const [theme, accent, cardOpacity] = await Promise.all([
+    getStoredTheme(),
+    getStoredAccent(),
+    getStoredCardOpacity()
+  ]);
+  const accentStyle = accentChoiceStyle(accent);
+  const opacityStyle = cardOpacityStyle(cardOpacity);
+  const htmlStyle: CSSProperties | undefined =
+    accentStyle === undefined && opacityStyle === undefined
+      ? undefined
+      : { ...accentStyle, ...opacityStyle };
 
   return (
     <html
       lang="en-IN"
       data-theme={theme ?? undefined}
       data-accent={accentDataAttribute(accent)}
-      style={accentChoiceStyle(accent)}
-      className={`${interTight.variable} ${jetbrainsMono.variable}`}
+      data-card-opacity={cardOpacityDataAttribute(cardOpacity)}
+      style={htmlStyle}
+      className={`${bricolage.variable} ${geistMono.variable}`}
     >
       {/* ColorZilla injects cz-shortcut-listen on body before React hydrates. */}
       <body suppressHydrationWarning className="bg-surface font-sans text-foreground antialiased">

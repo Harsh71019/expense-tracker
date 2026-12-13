@@ -1,0 +1,25 @@
+meta {
+  name: Investment Pulse
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/v1/dashboard/investment-pulse?period={{currentMonth}}
+  body: none
+}
+
+params:query {
+  period: {{currentMonth}}
+}
+
+script:pre-request {
+  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  bru.setVar("currentMonth", ist.toISOString().slice(0, 7));
+}
+
+docs {
+  [NEW] Portfolio pulse for the requested IST period ("YYYY-MM", optional):
+  invested this month (from asset_fundings), total portfolio value, return %,
+  6-month monthly invested series, and asset-kind allocation breakdown.
+}

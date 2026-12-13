@@ -1,10 +1,11 @@
 "use client";
 
 import type { Asset, NetWorthAsset } from "@treasury-ops/shared";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
 
+import { SpotlightCard } from "@/components/bits";
 import { SignedMoney } from "@/components/ui/money";
 import { tint } from "@/features/categories";
 
@@ -69,10 +70,14 @@ export function AssetCard({ asset, netWorthEntry, onAddValuation }: AssetCardPro
   };
 
   return (
-    <div className="group/card relative flex flex-col justify-between rounded-[20px] border border-border bg-surface-elevated p-5.5 shadow-sm transition-all duration-200 hover:border-accent/40 hover:shadow-md animate-fade-in">
+    <SpotlightCard
+      spotlightColor={color}
+      spotlightSize={360}
+      className="group/card flex h-full flex-col justify-between p-5.5"
+    >
       <Link
         href={`/assets/${asset.id}`}
-        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded-xl"
+        className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         aria-label={`View details for ${asset.name}`}
       >
         <div className="flex items-start gap-3.5">
@@ -85,12 +90,12 @@ export function AssetCard({ asset, netWorthEntry, onAddValuation }: AssetCardPro
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate text-[17px] font-bold tracking-tight text-foreground group-hover/card:text-accent transition-colors">
+              <span className="truncate text-[17px] font-bold tracking-tight text-foreground transition-colors group-hover/card:text-accent">
                 {asset.name}
               </span>
               <span
                 style={badgeStyle}
-                className="rounded-[5px] px-1.5 py-0.5 font-mono text-2xs font-semibold tracking-wide uppercase"
+                className="rounded-md px-1.5 py-0.5 font-mono text-2xs font-semibold tracking-wide uppercase"
               >
                 {ASSET_KIND_SHORT_LABEL[asset.kind]}
               </span>
@@ -112,7 +117,7 @@ export function AssetCard({ asset, netWorthEntry, onAddValuation }: AssetCardPro
             ) : (
               <SignedMoney minor={valueMinor} size="lg" />
             )}
-            <div className="mt-1.5 flex items-center gap-1.5 font-mono text-2xs text-foreground-muted">
+            <div className="tnum mt-1.5 flex items-center gap-1.5 font-mono text-2xs text-foreground-muted">
               {isProjected ? (
                 <span className="rounded-[4px] border border-warning/30 bg-warning/10 px-1 py-0.5 font-mono text-2xs font-semibold text-warning">
                   ✦ PROJECTED
@@ -127,24 +132,24 @@ export function AssetCard({ asset, netWorthEntry, onAddValuation }: AssetCardPro
         </div>
       </Link>
 
-      <div className="mt-5 flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-5 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onAddValuation(asset);
           }}
-          className="min-h-10 w-full rounded-lg border border-border bg-accent-glow px-3.5 py-2 text-xs font-semibold text-accent hover:border-accent/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto"
+          className="min-h-10 w-full rounded-xl border border-line bg-accent-glow px-3.5 py-2 text-xs font-semibold text-accent transition-colors hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto"
         >
           + Add valuation
         </button>
         <Link
           href={`/assets/${asset.id}`}
-          className="min-h-10 flex items-center justify-center rounded-lg px-2.5 py-2 text-xs font-medium text-foreground-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto"
+          className="tnum flex min-h-10 items-center justify-center rounded-xl px-2.5 py-2 text-xs font-medium text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto"
         >
           {items.length} valuation{items.length === 1 ? "" : "s"} →
         </Link>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

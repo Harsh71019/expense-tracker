@@ -25,6 +25,6 @@ import { CreditCardBillRepository } from "./credit-card-bill.repository.js";
     BillReconciliationService,
     BillGenerationCron
   ],
-  exports: [BillsService, BillReconciliationService, BillStatementsQueue]
+  exports: [BillsService, BillReconciliationService, BillStatementsQueue, CreditCardBillRepository]
 })
 export class BillsModule {}

@@ -97,7 +97,7 @@ export function GoalContributionDrawer({
           type="button"
           onClick={onClose}
           aria-label="Close form"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border bg-surface-muted text-foreground-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line-strong bg-surface-muted/60 text-foreground-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           ✕
         </button>
@@ -113,10 +113,10 @@ export function GoalContributionDrawer({
               type="button"
               aria-pressed={type === "deposit"}
               onClick={() => setType("deposit")}
-              className={`min-h-11 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-income ${
+              className={`min-h-11 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-income ${
                 type === "deposit"
                   ? "border-income/30 bg-income/10 text-income"
-                  : "border-border text-foreground-muted hover:bg-surface-muted"
+                  : "border-line bg-surface-muted/45 text-foreground-muted hover:bg-surface-muted"
               }`}
             >
               + Deposit
@@ -125,10 +125,10 @@ export function GoalContributionDrawer({
               type="button"
               aria-pressed={type === "withdrawal"}
               onClick={() => setType("withdrawal")}
-              className={`min-h-11 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-expense ${
+              className={`min-h-11 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-expense ${
                 type === "withdrawal"
                   ? "border-expense/30 bg-expense/10 text-expense"
-                  : "border-border text-foreground-muted hover:bg-surface-muted"
+                  : "border-line bg-surface-muted/45 text-foreground-muted hover:bg-surface-muted"
               }`}
             >
               − Withdraw
@@ -171,13 +171,13 @@ export function GoalContributionDrawer({
         {error === undefined ? null : (
           <p
             role="alert"
-            className="rounded-lg border border-expense/25 bg-expense/10 p-3 text-sm text-expense"
+            className="rounded-2xl border border-expense/25 bg-expense/10 p-3.5 text-sm text-expense"
           >
             {error}
           </p>
         )}
 
-        <div className="safe-area-bottom sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-border bg-surface-elevated px-5 pt-4 pb-4 sm:static sm:mx-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0">
+        <div className="safe-area-bottom sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-line bg-surface-elevated/95 px-5 pt-4 pb-4 backdrop-blur-md sm:static sm:mx-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0 sm:backdrop-blur-none">
           <Button
             type="button"
             className="w-full sm:w-auto"

@@ -53,7 +53,7 @@ export function DetectedStreamReviewPanel({ initialPage, accounts }: Props): Rea
     return (
       <section
         aria-label="Detected recurring streams"
-        className="rounded-2xl border border-border bg-surface-elevated p-5 text-sm text-foreground-muted"
+        className="glass-card rounded-3xl p-5 text-sm text-foreground-muted"
       >
         No recurring suggestions need review. Detection can abstain when the available evidence is
         limited.
@@ -62,7 +62,7 @@ export function DetectedStreamReviewPanel({ initialPage, accounts }: Props): Rea
   return (
     <section
       aria-label="Detected recurring streams"
-      className="space-y-3 rounded-2xl border border-border bg-surface-elevated p-5"
+      className="glass-card space-y-3 rounded-3xl p-5 sm:p-6"
     >
       <div>
         <h2 className="text-base font-bold text-foreground">Recurring suggestions</h2>
@@ -88,10 +88,7 @@ export function DetectedStreamReviewPanel({ initialPage, accounts }: Props): Rea
         </label>
       )}
       {items.map(({ stream, latestRunStatus }) => (
-        <article
-          key={stream.id}
-          className="rounded-xl border border-border/80 bg-surface-muted/40 p-4"
-        >
+        <article key={stream.id} className="rounded-2xl border border-line bg-surface-muted/45 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p

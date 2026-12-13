@@ -3,6 +3,8 @@
 import type { SpendingWarningPage } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { PageHeader } from "@/components/ui/page-header";
+
 import { useSpendingWarnings } from "../hooks/use-spending-warnings";
 import { matchesWarningFilter, type SpendingWarningFilters } from "../model/filters";
 import { AnalysisStatus } from "./analysis-status";
@@ -25,15 +27,12 @@ export function SpendingWarningsPage({
   const hasLoadError = list.isError && list.data === undefined;
 
   return (
-    <section className="w-full space-y-4.5">
-      <header>
-        <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-          Spending patterns
-        </h1>
-        <p className="mt-0.5 text-xs text-foreground-muted">
-          Statistical anomaly detection and repeated merchant frequency warnings.
-        </p>
-      </header>
+    <section className="w-full space-y-6">
+      <PageHeader
+        eyebrow="Planning · Patterns"
+        title="Spending patterns"
+        description="Statistical anomaly detection and repeated merchant frequency warnings."
+      />
 
       <div>
         <AnalysisStatus

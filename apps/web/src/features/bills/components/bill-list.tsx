@@ -3,9 +3,12 @@
 import type { Account, BillPage, ListBillsQuery } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { AnimatedList, AnimatedListItem, CountUp } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Money } from "@/components/ui/money";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
 
 import { useBills } from "../hooks/use-bills";
 import { dueLabel } from "../model/bill-presentation";
@@ -33,43 +36,35 @@ export function BillList({
     .sort((left, right) => left.dueDate.getTime() - right.dueDate.getTime())[0];
 
   return (
-    <section className="space-y-4.5">
-      <header className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-baseline sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            Credit card bills
-          </h1>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            Statement reconciliations, outstanding balances, and due dates.
-          </p>
-        </div>
-        <BillFilters filters={filters} cards={cards} />
-      </header>
+    <section className="space-y-5 animate-fade-in">
+      <PageHeader
+        eyebrow="Money / Credit cards"
+        title="Credit card bills"
+        description="Statement reconciliations, outstanding balances, and due dates."
+      />
+
+      <BillFilters filters={filters} cards={cards} />
 
       {bills.length === 0 ? null : (
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-border bg-surface-elevated p-5">
-            <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-              Outstanding · shown bills
-            </p>
+          <StatCard spotlightColor="var(--color-expense)" padding="md">
+            <StatCardLabel>Outstanding · shown bills</StatCardLabel>
             <div className="mt-2">
               <Money minor={outstanding} size="lg" />
             </div>
-          </div>
-          <div className="rounded-2xl border border-border bg-surface-elevated p-5">
-            <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-              Next due
-            </p>
+          </StatCard>
+          <StatCard spotlightColor="var(--color-warning)" padding="md">
+            <StatCardLabel>Next due</StatCardLabel>
             <p className="mt-2 text-lg font-semibold text-foreground">
               {nextDue === undefined ? "Nothing due" : dueLabel(nextDue)}
             </p>
-          </div>
-          <div className="rounded-2xl border border-border bg-surface-elevated p-5">
-            <p className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-              Needs review · shown bills
+          </StatCard>
+          <StatCard spotlightColor="var(--color-accent)" padding="md">
+            <StatCardLabel>Needs review · shown bills</StatCardLabel>
+            <p className="tnum mt-2 font-mono text-2xl font-bold text-foreground">
+              <CountUp value={actionCount} />
             </p>
-            <p className="mt-2 text-2xl font-bold text-foreground">{actionCount}</p>
-          </div>
+          </StatCard>
         </div>
       )}
 
@@ -92,15 +87,16 @@ export function BillList({
         />
       ) : (
         <>
-          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-            {bills.map((bill) => (
-              <BillCard
-                key={bill.id}
-                bill={bill}
-                account={accounts.find((account) => account.id === bill.accountId)}
-              />
+          <AnimatedList className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+            {bills.map((bill, index) => (
+              <AnimatedListItem key={bill.id} index={index} className="h-full">
+                <BillCard
+                  bill={bill}
+                  account={accounts.find((account) => account.id === bill.accountId)}
+                />
+              </AnimatedListItem>
             ))}
-          </div>
+          </AnimatedList>
           {query.hasNextPage ? (
             <div className="flex justify-center">
               <Button

@@ -34,7 +34,7 @@ function ExtraLedgerRow({
   }
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted p-3.5">
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface-muted/45 p-3.5">
       <div>
         <p className="text-sm font-semibold text-foreground">{transaction.description}</p>
         <p className="mt-1 text-xs text-foreground-muted">

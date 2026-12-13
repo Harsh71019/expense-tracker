@@ -395,7 +395,7 @@ export function CreateCategorySheet({
           )}
         </div>
 
-        <div className="rounded-2xl border border-border bg-surface-muted/60 p-4">
+        <div className="rounded-2xl border border-line bg-surface-muted/45 p-4">
           <p className="font-mono text-2xs font-bold tracking-widest text-foreground-muted uppercase">
             Live Preview
           </p>
@@ -434,7 +434,7 @@ export function CreateCategorySheet({
           </div>
         </div>
 
-        <div className="safe-area-bottom sticky bottom-0 flex gap-2.5 border-t border-border bg-surface-elevated/95 pt-4 backdrop-blur sm:justify-end">
+        <div className="safe-area-bottom sticky bottom-0 flex gap-2.5 border-t border-line bg-surface-elevated/95 pt-4 backdrop-blur sm:justify-end">
           <Button
             className="flex-1 sm:flex-none"
             type="button"

@@ -240,6 +240,8 @@ function toMinor(value) {
 
 function htmlToText(html) {
   return String(html ?? "")
+    .replace(/\r\n?/g, "\n")
+    .replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(p|div|tr|td|table)>/gi, "\n")
     .replace(/<[^>]+>/g, "")
@@ -382,7 +384,7 @@ function classify(text, emailReceivedAt) {
   let match;
 
   match = text.match(
-    /Your (.+?) bill,[\s\S]*?has been successfully paid using your HDFC Bank Credit Card ending (\d{4})[\s\S]*?Amount:\s?([A-Z]{3})\s?([\d,]+\.\d{2})[\s\S]*?Date:\s?(\d{2}\/\d{2}\/\d{4})[\s\S]*?(?:SI Hub|Mandate) ID:\s?(\S+)/i
+    /Your (.+?) bill,[\s\S]*?has been successfully paid using your HDFC Bank (?:Credit|Debit) Card ending\s+(\d{4})[\s\S]*?Amount:\s*([A-Z]{3})\s*([\d,]+\.\d{2})[\s\S]*?Date:\s*(\d{2}\/\d{2}\/\d{4})[\s\S]*?(?:SI Hub|Mandate) ID:\s*(\S+)/i
   );
 
   if (match) {
@@ -564,6 +566,94 @@ function classify(text, emailReceivedAt) {
   };
 }
 
+function classifyReview(text, subject, reason) {
+  if (/confidential.*otp|one.time password|lounge voucher/i.test(subject)) return null;
+  if (reason === "declined" || reason === "upcoming_emandate") return null;
+  if (
+    /^SIP:\s*Instalment due/i.test(subject) ||
+    /is registered for E-mandate|biometric authentication has been enabled/i.test(text)
+  ) {
+    return null;
+  }
+  if (/^SIP:\s*Units allocated/i.test(subject)) return "sip_allotment";
+  if (/^Motilal Oswal Mutual Fund.*Purchase Confirmation/i.test(subject))
+    return "fund_purchase_confirmation";
+  if (/^SIP:.*(?:failed|missed|cancelled|paused|registered)/i.test(subject)) return "sip_status";
+  if (/Indian Clearing Corporation[\s\S]*?with UMRN/i.test(text)) return "investment_mandate_debit";
+  if (
+    /has been successfully paid using your HDFC Bank (?:Credit|Debit) Card/i.test(text) &&
+    /\bMandate ID\s*:/i.test(text)
+  )
+    return "mandate_payment_confirmation";
+  if (
+    /EMI on Card/i.test(subject) ||
+    /converted the purchase[\s\S]*?into Equated Monthly Instalments/i.test(text)
+  )
+    return "emi_conversion";
+  if (/credit card.*statement|monthly statement|new bill for your .*card/i.test(subject))
+    return "card_statement";
+  if (
+    ["cred_bill_payment", "icici_bill_payment"].includes(reason) ||
+    /payment received on your .*card/i.test(subject)
+  )
+    return "card_payment_confirmation";
+  if (reason.startsWith("no_account_mapping")) return "unmapped_account";
+  if (
+    /transaction alert|forex conversion markup|credited|debited|refund|reversal/i.test(subject) ||
+    /has been (?:debited|credited)|successfully paid using your HDFC Bank|has (?:been )?reversed|payment (?:has been )?received/i.test(
+      text
+    )
+  ) {
+    return "unrecognized_monetary_alert";
+  }
+  return null;
+}
+
+function reviewDetails(text, type) {
+  const compact = text.replace(/\s+/g, " ");
+  if (type === "sip_allotment") {
+    const fields = compact.match(
+      /SCHEME NAME\s+(.+?)\s+(?:SIP AMOUNT|AMOUNT INVESTED|AMOUNT|UNITS ALLOCATED)\s+(.+?)\s+NAV\s+([\d,.]+)\s+ORDER ID\s+(\w+)/i
+    );
+    if (fields)
+      return [`Fund: ${fields[1]}`, fields[2], `NAV: ${fields[3]}`, `Order: ${fields[4]}`]
+        .join(" | ")
+        .slice(0, 320);
+  }
+  if (type === "investment_mandate_debit") {
+    const fields = compact.match(
+      /(?:Rs\.?|INR)\s*([\d,]+\.\d{2}).*?Account Number\s+[X*]+(\d{4}).*?Indian Clearing Corporation Ltd\/(\w+).*?with UMRN\s+(\w+)\s+on\s+(\d{2}-[A-Za-z]{3}-\d{4})/i
+    );
+    if (fields)
+      return `INR ${fields[1]} | Account ending ${fields[2]} | Ref: ${fields[3]} | Mandate: ${fields[4]} | ${fields[5]}`;
+  }
+  if (type === "mandate_payment_confirmation") {
+    const fields = compact.match(
+      /Your (.+?) bill,[\s\S]*?Card ending\s+(\d{4})[\s\S]*?Amount:\s*([A-Z]{3})\s*([\d,]+\.\d{2})[\s\S]*?Date:\s*(\d{2}\/\d{2}\/\d{4})[\s\S]*?Mandate ID:\s*(\S+)/i
+    );
+    if (fields)
+      return `${fields[1]} | Card ending ${fields[2]} | ${fields[3]} ${fields[4]} | ${fields[5]} | Mandate: ${fields[6]}`.slice(
+        0,
+        320
+      );
+  }
+  return "";
+}
+
+function skippedEmail(item, text, reason) {
+  const subject = String(item.subject ?? "");
+  const reviewType = classifyReview(text, subject, reason);
+  return {
+    skip: true,
+    reason,
+    subject,
+    messageId: String(item.id ?? ""),
+    reviewType,
+    reviewDetails: reviewDetails(text, reviewType),
+    receivedAt: getEmailReceivedAt(item)?.toISOString() ?? ""
+  };
+}
+
 const results = [];
 const inputItems = $input.all();
 
@@ -571,19 +661,19 @@ for (const [index, item] of inputItems.entries()) {
   const sourceBody =
     item.json.html ?? item.json.textHtml ?? item.json.textPlain ?? item.json.text ?? "";
 
-  const text = htmlToText(sourceBody);
+  const text = htmlToText(sourceBody || item.json.snippet);
 
   const emailReceivedAt = getEmailReceivedAt(item.json);
 
-  const classified = classify(text, emailReceivedAt);
+  const evidenceType = classifyReview(text, String(item.json.subject ?? ""), "");
+  const classified =
+    evidenceType && evidenceType !== "unrecognized_monetary_alert"
+      ? { skip: true, reason: evidenceType }
+      : classify(text, emailReceivedAt);
 
   if (classified.skip) {
     results.push({
-      json: {
-        skip: true,
-        reason: classified.reason,
-        subject: item.json.subject
-      },
+      json: skippedEmail(item.json, text, classified.reason),
       pairedItem: {
         item: index
       }
@@ -597,9 +687,7 @@ for (const [index, item] of inputItems.entries()) {
   if (!accountId) {
     results.push({
       json: {
-        skip: true,
-        reason: `no_account_mapping_for_${classified.last4}`,
-        subject: item.json.subject,
+        ...skippedEmail(item.json, text, `no_account_mapping_for_${classified.last4}`),
         template: classified.template,
         last4: classified.last4
       },
@@ -620,7 +708,10 @@ for (const [index, item] of inputItems.entries()) {
     description: classified.description,
     idempotencyKey: idToUuid(item.json.id),
     template: classified.template,
-    last4: classified.last4
+    last4: classified.last4,
+    messageId: String(item.json.id ?? ""),
+    subject: String(item.json.subject ?? ""),
+    receivedAt: emailReceivedAt?.toISOString() ?? ""
   };
 
   if (classified.amountMinor !== undefined) {
@@ -644,5 +735,3 @@ for (const [index, item] of inputItems.entries()) {
 }
 
 return results;
-
-function dataIngest() {}

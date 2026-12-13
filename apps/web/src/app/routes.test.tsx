@@ -65,6 +65,10 @@ const mocks = vi.hoisted(
 vi.mock("@/lib/api/session", () => ({ getSession: async () => mocks.session }));
 vi.mock("@/lib/theme-server", () => ({ getStoredTheme: async () => null }));
 vi.mock("@/lib/accent-server", () => ({ getStoredAccent: async () => ({ kind: "default" }) }));
+vi.mock("@/lib/aurora-server", () => ({ getStoredAurora: async () => ({ kind: "default" }) }));
+vi.mock("@/lib/card-opacity-server", () => ({
+  getStoredCardOpacity: async () => ({ kind: "default" })
+}));
 vi.mock("@/features/auth", () => ({
   LoginForm: () => <p>Mock login form</p>,
   RegisterForm: () => <p>Mock register form</p>,
@@ -106,6 +110,36 @@ vi.mock("@/features/dashboard/server/get-recurring-forecast", () => ({
 }));
 vi.mock("@/features/dashboard/server/get-investments", () => ({
   getInvestments: async () => mocks.investments
+}));
+vi.mock("@/features/dashboard/server/get-salary-pulse", () => ({
+  getSalaryPulse: async () => null
+}));
+vi.mock("@/features/dashboard/server/get-cards-overview", () => ({
+  getCardsOverview: async () => null
+}));
+vi.mock("@/features/dashboard/server/get-monthly-pace", () => ({
+  getMonthlyPace: async () => null
+}));
+vi.mock("@/features/dashboard/server/get-investment-pulse", () => ({
+  getInvestmentPulse: async () => null
+}));
+vi.mock("@/features/dashboard/server/get-recent-activity", () => ({
+  getRecentActivity: async () => mocks.recentActivity
+}));
+vi.mock("@/features/dashboard/hooks/use-salary-pulse", () => ({
+  useSalaryPulse: () => ({ data: undefined })
+}));
+vi.mock("@/features/dashboard/hooks/use-cards-overview", () => ({
+  useCardsOverview: () => ({ data: undefined })
+}));
+vi.mock("@/features/dashboard/hooks/use-monthly-pace", () => ({
+  useMonthlyPace: () => ({ data: undefined })
+}));
+vi.mock("@/features/dashboard/hooks/use-investment-pulse", () => ({
+  useInvestmentPulse: () => ({ data: undefined })
+}));
+vi.mock("@/features/dashboard/hooks/use-recent-activity", () => ({
+  useRecentActivity: () => ({ data: mocks.recentActivity })
 }));
 vi.mock("@/features/dashboard/hooks/use-stats", () => ({
   useStats: () => ({ data: mocks.stats })
@@ -384,16 +418,10 @@ describe("route shells", () => {
 
     render(await DashboardPage());
 
-    expect(screen.getByRole("heading", { name: "Financial overview" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Cash flow" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "This month's spending rhythm" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Spend mix" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Top spending" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Recurring commitments" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Investments & deposits" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: /Spend mix & top categories/i })).toBeVisible();
+    expect(screen.getByRole("heading", { name: /Recent activity/i })).toBeVisible();
+    expect(screen.getByRole("link", { name: /Safety/i })).toHaveAttribute("href", "/safety");
     expect(screen.getByText("Groceries")).toBeVisible();
-    expect(screen.getByText("Netflix")).toBeVisible();
-    expect(screen.getByText("Nifty 50 Index")).toBeVisible();
 
     mocks.stats = null;
     mocks.monthlySpending = null;

@@ -61,10 +61,8 @@ export function BillFilters({
   return (
     <div
       aria-label="Bill filters"
-      className={`mb-5 flex flex-wrap items-center gap-3.5 rounded-2xl border p-3.5 backdrop-blur transition-all duration-200 ${
-        isFiltered
-          ? "border-accent/40 bg-surface-elevated/90 shadow-sm"
-          : "border-border/80 bg-surface-elevated/90"
+      className={`glass-card flex flex-wrap items-center gap-3.5 rounded-3xl p-4 transition-all duration-200 ${
+        isFiltered ? "border-accent/40" : ""
       }`}
     >
       <Select
@@ -103,7 +101,7 @@ export function BillFilters({
           onClick={clear}
           aria-label="Clear"
           title="Clear all filters"
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border/80 bg-surface-muted/60 px-3 py-2 text-xs font-semibold text-foreground-muted transition-colors hover:border-expense/40 hover:bg-expense/10 hover:text-expense focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-muted/45 px-3 py-2 text-xs font-semibold text-foreground-muted transition-colors hover:border-expense/40 hover:bg-expense/10 hover:text-expense focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <span>Clear</span>
           <span className="rounded-full bg-accent/20 px-1.5 py-0.5 font-mono text-2xs text-accent">
@@ -113,7 +111,7 @@ export function BillFilters({
       ) : null}
 
       {isFiltered ? (
-        <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-border/50 pt-2.5">
+        <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-line pt-2.5">
           <span className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
             Active:
           </span>

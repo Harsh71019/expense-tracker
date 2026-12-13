@@ -4,6 +4,7 @@ import type { RecurringReconciliationReviewItem, Transaction } from "@treasury-o
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
 import { toast } from "@/lib/toast";
@@ -79,9 +80,11 @@ export function ReconciliationReviewCard({
   const confirmDisabled = resolve.isPending || (needsChoice && chosenId === undefined);
 
   return (
-    <article
+    <SpotlightCard
+      as="article"
       aria-labelledby={headingId}
-      className="rounded-2xl border border-border bg-surface-elevated p-5"
+      spotlightColor="var(--color-accent)"
+      className="p-5 sm:p-6"
     >
       <header>
         <span className="rounded-md bg-accent/10 px-2 py-0.5 font-mono text-2xs font-bold tracking-wider text-accent uppercase">
@@ -120,7 +123,7 @@ export function ReconciliationReviewCard({
         ))}
       </div>
 
-      <footer className="mt-4 flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
+      <footer className="mt-4 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
         <Button
           type="button"
           variant="outline"
@@ -145,7 +148,7 @@ export function ReconciliationReviewCard({
           {resolve.error.message || "Could not resolve this reconciliation."}
         </p>
       ) : null}
-    </article>
+    </SpotlightCard>
   );
 }
 

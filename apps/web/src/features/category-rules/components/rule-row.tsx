@@ -3,6 +3,7 @@
 import type { Category, CategoryRule } from "@treasury-ops/shared";
 import type { CSSProperties, ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { glyphFor, IconGlyph, lighten } from "@/features/categories";
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", {
@@ -29,9 +30,9 @@ export function RuleRow({ rule, category, onDelete, onTestPattern }: RuleRowProp
   const kind = category?.kind ?? "expense";
 
   return (
-    <div className="flex flex-col items-stretch justify-between gap-3.5 rounded-2xl border border-border/80 bg-surface-elevated p-4 shadow-xs transition-all duration-150 hover:border-accent/30 sm:flex-row sm:items-center">
+    <SpotlightCard className="flex flex-col items-stretch justify-between gap-3.5 p-4 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-        <span className="rounded-md border border-border bg-surface-muted px-2 py-0.5 font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
+        <span className="rounded-lg border border-line bg-surface-muted/45 px-2 py-0.5 font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
           Contains
         </span>
         <span className="font-mono text-sm font-bold text-foreground">
@@ -40,7 +41,7 @@ export function RuleRow({ rule, category, onDelete, onTestPattern }: RuleRowProp
         <span className="font-mono text-sm text-accent" aria-hidden="true">
           →
         </span>
-        <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface-muted py-1 pr-3 pl-1.5 text-xs font-semibold text-foreground">
+        <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-muted/45 py-1 pr-3 pl-1.5 text-xs font-semibold text-foreground">
           <span
             style={dotStyle(category?.color)}
             className={`grid h-5 w-5 place-items-center overflow-hidden rounded-full text-2xs ${
@@ -64,7 +65,7 @@ export function RuleRow({ rule, category, onDelete, onTestPattern }: RuleRowProp
       </div>
 
       <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-        <span className="font-mono text-xs text-foreground-muted">
+        <span className="tnum font-mono text-xs text-foreground-muted">
           Added {dateFormatter.format(rule.createdAt)}
         </span>
 
@@ -74,7 +75,7 @@ export function RuleRow({ rule, category, onDelete, onTestPattern }: RuleRowProp
             onClick={() => onTestPattern(rule.pattern)}
             title="Test in sandbox"
             aria-label={`Test rule ${rule.pattern}`}
-            className="min-h-11 rounded-lg border border-border/80 bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-11 rounded-xl border border-line bg-surface-muted/45 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             Test
           </button>
@@ -85,11 +86,11 @@ export function RuleRow({ rule, category, onDelete, onTestPattern }: RuleRowProp
           onClick={() => onDelete(rule)}
           title="Delete rule"
           aria-label={`Delete rule containing ${rule.pattern}`}
-          className="min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold text-expense transition-colors duration-150 hover:bg-expense/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-expense"
+          className="min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold text-expense transition-colors duration-150 hover:bg-expense/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-expense"
         >
           Delete
         </button>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

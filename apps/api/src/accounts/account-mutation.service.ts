@@ -4,7 +4,8 @@ import {
   computeNextCreditCardStatementAt,
   type Account,
   type AccountId,
-  type CreateAccount
+  type CreateAccount,
+  type UpdateAccount
 } from "@treasury-ops/shared";
 import { z } from "zod";
 
@@ -29,6 +30,26 @@ export class AccountMutationService {
         : computeNextCreditCardStatementAt(input.creditCardConfig.statementDay, new Date());
     return this.idempotency.execute(userId, "account.create", key, input, AccountSchema, (tx) =>
       this.accounts.create(userId, input, tx, nextStatementAt)
+    );
+  }
+
+  update(
+    userId: string,
+    accountId: AccountId,
+    input: UpdateAccount,
+    key: string
+  ): Promise<IdempotentResult<Account>> {
+    return this.idempotency.execute(
+      userId,
+      "account.update",
+      key,
+      { accountId, ...input },
+      AccountSchema,
+      async (tx) => {
+        const updated = await this.accounts.updateName(userId, accountId, input.name, tx);
+        if (updated === null) throw new EntityNotFoundError("Account");
+        return updated;
+      }
     );
   }
 

@@ -1,6 +1,8 @@
 import type { UserProfile } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
+
 function initials(name: string, email: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const first = parts[0]?.[0];
@@ -24,14 +26,15 @@ export function ProfileSummary({
   const displayName = profile?.displayName ?? (email ? email : "Profile unavailable");
 
   return (
-    <article
+    <SpotlightCard
+      as="article"
       aria-label="Profile summary"
-      className="glass-card flex h-full flex-col justify-between gap-5 rounded-2xl p-4 shadow-xs sm:p-5"
+      className="flex h-full flex-col justify-between gap-5 p-5 sm:p-6"
     >
       <div className="flex items-center gap-4">
         <span
           aria-hidden="true"
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent font-mono text-lg font-black text-accent-foreground sm:h-16 sm:w-16 sm:text-xl"
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent font-mono text-lg font-black text-accent-foreground shadow-glow sm:h-16 sm:w-16 sm:text-xl"
         >
           {initials(profile?.displayName ?? "", email)}
         </span>
@@ -44,7 +47,7 @@ export function ProfileSummary({
         </div>
       </div>
 
-      {action === undefined ? null : <div className="border-t border-border/60 pt-4">{action}</div>}
-    </article>
+      {action === undefined ? null : <div className="border-t border-line pt-4">{action}</div>}
+    </SpotlightCard>
   );
 }

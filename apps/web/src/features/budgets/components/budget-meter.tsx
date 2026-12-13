@@ -24,8 +24,10 @@ export function BudgetMeter({ progress }: BudgetMeterProps): ReactNode {
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-3">
-        <span className="text-xs font-medium text-foreground-muted">Monthly utilization</span>
-        <span className="font-mono text-xs font-bold text-foreground tabular-nums">
+        <span className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+          Monthly utilization
+        </span>
+        <span className="tnum font-mono text-xs font-bold text-foreground">
           {visiblePercent}% used
         </span>
       </div>
@@ -36,7 +38,7 @@ export function BudgetMeter({ progress }: BudgetMeterProps): ReactNode {
         aria-valuemax={100}
         aria-valuenow={meterPercent}
         aria-valuetext={budgetMeterValueText(progress)}
-        className="h-2.5 overflow-hidden rounded-full bg-surface-muted"
+        className="h-2.5 overflow-hidden rounded-full border border-line bg-surface-muted/75"
       >
         <div
           className={`h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300 ${fillClasses[progress.state]}`}

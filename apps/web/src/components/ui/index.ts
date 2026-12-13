@@ -1,5 +1,7 @@
 export * from "./accent-picker";
 export * from "./amount-input";
+export * from "./aurora-picker";
+export * from "./card-opacity-picker";
 export * from "./badge";
 export * from "./breadcrumbs";
 export * from "./button";

@@ -47,7 +47,7 @@ export function AccountSetup(): ReactNode {
   }
 
   return (
-    <section className="rounded-xl border border-border bg-surface-elevated p-6 sm:p-8">
+    <section className="glass-card rounded-3xl p-6 sm:p-8">
       <p className="font-mono text-2xs font-bold tracking-widest text-foreground-muted uppercase">
         First step
       </p>

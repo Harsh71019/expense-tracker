@@ -83,16 +83,16 @@ export function AccountTransactionLedger({
           description="Post the first income or expense to start this account statement."
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border/90 bg-surface-elevated shadow-xs">
+        <div className="glass-card overflow-hidden rounded-3xl">
           <div
-            className={`${TXN_ROW_GRID} hidden border-b border-border/80 bg-surface-muted/60 px-5 py-3 font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase md:grid`}
+            className={`${TXN_ROW_GRID} hidden border-b border-line bg-surface-muted/45 px-5 py-3 font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase md:grid`}
           >
             <div>Description</div>
             <div>Category</div>
             <div>Date</div>
             <div className="text-right">Amount</div>
           </div>
-          <div className="divide-y divide-border/70">
+          <div className="divide-y divide-line">
             {transactions.map((transaction) => (
               <TxnRow
                 key={transaction.id}

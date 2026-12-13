@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { toast } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import { useAccounts } from "@/features/accounts";
 import { useCategories } from "@/features/categories";
 
@@ -181,31 +182,30 @@ export function ImportWizard({
   const backLabel = step === 0 ? "Cancel" : step === 1 ? "Back" : "Save & exit";
 
   return (
-    <section className="space-y-4.5">
-      <header className="flex flex-wrap items-baseline justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            {view === "wizard" ? "New import" : "Imports"}
-          </h1>
-          <p className="mt-0.5 text-xs text-foreground-muted">
-            {view === "wizard"
-              ? "Parse columns, map categories, and stage statement rows."
-              : "Statement CSV staging, reviews, and batch revert management."}
-          </p>
-        </div>
-        {view === "list" ? (
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link href="/portfolio-import">
-              <Button type="button" variant="secondary">
-                Import CAS PDF Statement
+    <section className="space-y-6">
+      <PageHeader
+        eyebrow="Tools / Imports"
+        title={view === "wizard" ? "New import" : "Imports"}
+        description={
+          view === "wizard"
+            ? "Parse columns, map categories, and stage statement rows."
+            : "Statement CSV staging, reviews, and batch revert management."
+        }
+        action={
+          view === "list" ? (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link href="/portfolio-import">
+                <Button type="button" variant="secondary">
+                  Import CAS PDF Statement
+                </Button>
+              </Link>
+              <Button type="button" onClick={startWizard}>
+                <span className="mr-1 text-base leading-none">+</span> New import
               </Button>
-            </Link>
-            <Button type="button" onClick={startWizard}>
-              <span className="mr-1 text-base leading-none">+</span> New import
-            </Button>
-          </div>
-        ) : null}
-      </header>
+            </div>
+          ) : undefined
+        }
+      />
 
       {view === "list" ? (
         <div className="mt-6">
@@ -274,7 +274,7 @@ export function ImportWizard({
             <button
               type="button"
               onClick={back}
-              className="rounded-lg border border-border bg-surface-muted px-4.5 py-2.5 text-sm font-medium text-foreground"
+              className="rounded-xl border border-line bg-surface-muted/60 px-4.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-line-strong hover:bg-surface-muted"
             >
               {backLabel}
             </button>

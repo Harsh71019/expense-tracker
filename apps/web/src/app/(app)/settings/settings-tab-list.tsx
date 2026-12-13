@@ -39,7 +39,7 @@ export function SettingsTabList({ activeTab }: Readonly<{ activeTab: SettingsTab
     <div
       role="tablist"
       aria-label="Settings sections"
-      className="flex gap-6 overflow-x-auto border-b border-border"
+      className="glass-card inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1"
     >
       {SETTINGS_TABS.map((tab, index) => {
         const active = tab.id === activeTab;
@@ -54,10 +54,10 @@ export function SettingsTabList({ activeTab }: Readonly<{ activeTab: SettingsTab
             tabIndex={active ? 0 : -1}
             scroll={false}
             onKeyDown={(event) => moveFocus(event, index)}
-            className={`shrink-0 border-b-2 pb-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-sm ${
               active
-                ? "border-accent text-foreground"
-                : "border-transparent text-foreground-muted hover:text-foreground"
+                ? "border border-line-strong bg-surface-elevated text-foreground shadow-sm"
+                : "border border-transparent text-foreground-muted hover:text-foreground"
             }`}
           >
             {tab.label}

@@ -3,8 +3,11 @@
 import type { Category, CategoryRule, TransactionType } from "@treasury-ops/shared";
 import { useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { AnimatedList, AnimatedListItem, RubberSegment, SpotlightCard } from "@/components/bits";
 import { Select, type SelectOption } from "@/components/ui";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
 import { glyphFor, IconGlyph, lighten, useCategories } from "@/features/categories";
 import { userErrorMessage } from "@/lib/errors";
 import { toast } from "@/lib/toast";
@@ -185,85 +188,82 @@ export function CategoryRuleManager({
   ];
 
   return (
-    <section className="w-full space-y-4.5">
+    <section className="w-full space-y-6">
       {/* Header */}
-      <header>
-        <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-          Category rules
-        </h1>
-        <p className="mt-0.5 text-xs text-foreground-muted">
-          Auto-categorize transactions on import by keyword and merchant pattern.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Tools / Automation"
+        title="Category rules"
+        description="Auto-categorize transactions on import by keyword and merchant pattern."
+      />
 
       {/* KPI Summary Analytics Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        <div className="rounded-2xl border border-border/80 bg-surface-elevated p-4 shadow-xs">
-          <p className="font-mono text-2xs font-bold uppercase tracking-wider text-foreground-muted">
-            Active Rules
-          </p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+        <StatCard padding="sm" spotlightColor="var(--color-accent)">
+          <StatCardLabel>Active Rules</StatCardLabel>
+          <p className="tnum mt-2 font-mono text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {totalRules}
           </p>
           <p className="mt-1 text-xs text-foreground-muted">Automation patterns</p>
-        </div>
+        </StatCard>
 
-        <div className="rounded-2xl border border-border/80 bg-surface-elevated p-4 shadow-xs">
-          <p className="font-mono text-2xs font-bold uppercase tracking-wider text-foreground-muted">
-            Category Coverage
-          </p>
+        <StatCard padding="sm" spotlightColor="var(--color-chart-2)">
+          <StatCardLabel>Category Coverage</StatCardLabel>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <span className="tnum font-mono text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               {coveragePercent}%
             </span>
-            <span className="text-xs text-foreground-muted">
+            <span className="tnum font-mono text-xs text-foreground-muted">
               ({coveredCount}/{totalActiveCount})
             </span>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
             <div
               style={{ width: `${coveragePercent}%` }}
               className="h-full rounded-full bg-accent transition-all duration-300"
             />
           </div>
-        </div>
+        </StatCard>
 
-        <div className="rounded-2xl border border-border/80 bg-surface-elevated p-4 shadow-xs">
-          <p className="font-mono text-2xs font-bold uppercase tracking-wider text-foreground-muted">
-            Rule Split
-          </p>
+        <StatCard padding="sm" spotlightColor="var(--color-chart-4)">
+          <StatCardLabel>Rule Split</StatCardLabel>
           <div className="mt-2 flex items-center gap-3">
             <div>
-              <span className="text-xl font-bold text-expense">{expenseRulesCount}</span>
+              <span className="tnum font-mono text-xl font-bold text-expense">
+                {expenseRulesCount}
+              </span>
               <span className="ml-1 text-2xs text-foreground-muted">Expense</span>
             </div>
-            <div className="h-4 w-px bg-border" />
+            <div className="h-4 w-px bg-line-strong" />
             <div>
-              <span className="text-xl font-bold text-income">{incomeRulesCount}</span>
+              <span className="tnum font-mono text-xl font-bold text-income">
+                {incomeRulesCount}
+              </span>
               <span className="ml-1 text-2xs text-foreground-muted">Income</span>
             </div>
           </div>
           <p className="mt-1 text-xs text-foreground-muted">By category pool</p>
-        </div>
+        </StatCard>
 
-        <div className="rounded-2xl border border-border/80 bg-surface-elevated p-4 shadow-xs">
-          <p className="font-mono text-2xs font-bold uppercase tracking-wider text-foreground-muted">
-            Needs Rules
-          </p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-warning sm:text-3xl">
+        <StatCard padding="sm" spotlightColor="var(--color-warning)">
+          <StatCardLabel>Needs Rules</StatCardLabel>
+          <p className="tnum mt-2 font-mono text-2xl font-bold tracking-tight text-warning sm:text-3xl">
             {uncoveredCategories.length}
           </p>
           <p className="mt-1 text-xs text-foreground-muted">Categories unassigned</p>
-        </div>
+        </StatCard>
       </div>
 
       {/* Uncovered Categories Assistant */}
       {uncoveredCategories.length > 0 ? (
-        <div className="rounded-2xl border border-border/80 bg-surface-muted/50 p-4 sm:p-5">
+        <SpotlightCard
+          hoverable={false}
+          spotlightColor="var(--color-warning)"
+          className="p-4.5 sm:p-5"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-warning text-sm">💡</span>
-              <h3 className="font-mono text-2xs font-bold uppercase tracking-wider text-foreground">
+              <span className="text-sm text-warning">💡</span>
+              <h3 className="tnum font-mono text-2xs font-bold uppercase tracking-wider text-foreground">
                 Categories without automation ({uncoveredCategories.length})
               </h3>
             </div>
@@ -278,7 +278,7 @@ export function CategoryRuleManager({
                 key={cat.id}
                 type="button"
                 onClick={() => handleQuickAddForCategory(cat.id)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface-elevated px-3 py-1 text-xs font-semibold text-foreground transition-all hover:border-accent hover:bg-accent-glow hover:text-accent shadow-2xs"
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3 py-1 text-xs font-semibold text-foreground transition-all hover:border-accent hover:bg-accent-glow hover:text-accent"
               >
                 <span
                   style={dotStyle(cat.color)}
@@ -290,16 +290,16 @@ export function CategoryRuleManager({
                   <IconGlyph value={glyphFor(cat)} size={9} />
                 </span>
                 <span>{cat.name}</span>
-                <span className="text-accent text-2xs font-bold">+</span>
+                <span className="text-2xs font-bold text-accent">+</span>
               </button>
             ))}
             {uncoveredCategories.length > 10 ? (
-              <span className="self-center font-mono text-xs text-foreground-muted">
+              <span className="tnum self-center font-mono text-xs text-foreground-muted">
                 +{uncoveredCategories.length - 10} more
               </span>
             ) : null}
           </div>
-        </div>
+        </SpotlightCard>
       ) : null}
 
       {/* Interactive Sandbox Tester */}
@@ -318,58 +318,31 @@ export function CategoryRuleManager({
       />
 
       {/* Filter and View Controls Bar */}
-      <div className="space-y-3">
+      <div className="glass-card space-y-3 rounded-3xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {/* View Mode Toggle */}
-            <div className="flex items-center rounded-xl border border-border bg-surface-muted p-1">
-              <button
-                type="button"
-                onClick={() => setViewMode("grouped")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-                  viewMode === "grouped"
-                    ? "bg-surface-elevated text-foreground shadow-xs"
-                    : "text-foreground-muted hover:text-foreground"
-                }`}
-              >
-                Grouped
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("flat")}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-                  viewMode === "flat"
-                    ? "bg-surface-elevated text-foreground shadow-xs"
-                    : "text-foreground-muted hover:text-foreground"
-                }`}
-              >
-                Flat List
-              </button>
-            </div>
+            <RubberSegment
+              ariaLabel="Rule list view mode"
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: "grouped", label: "Grouped" },
+                { value: "flat", label: "Flat List" }
+              ]}
+            />
 
             {/* Kind Filter Pills */}
-            <div className="flex items-center rounded-xl border border-border bg-surface-muted p-1">
-              {(
-                [
-                  { id: "all", label: "All Rules" },
-                  { id: "expense", label: "Expense" },
-                  { id: "income", label: "Income" }
-                ] as const
-              ).map((pill) => (
-                <button
-                  key={pill.id}
-                  type="button"
-                  onClick={() => setKindFilter(pill.id)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    kindFilter === pill.id
-                      ? "bg-accent text-accent-foreground shadow-xs font-bold"
-                      : "text-foreground-muted hover:text-foreground"
-                  }`}
-                >
-                  {pill.label}
-                </button>
-              ))}
-            </div>
+            <RubberSegment
+              ariaLabel="Filter rules by pool kind"
+              value={kindFilter}
+              onChange={setKindFilter}
+              options={[
+                { value: "all", label: "All Rules" },
+                { value: "expense", label: "Expense" },
+                { value: "income", label: "Income" }
+              ]}
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -403,8 +376,8 @@ export function CategoryRuleManager({
 
         {/* Live Search */}
         {rawRules.length > 0 ? (
-          <div className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-surface-elevated px-3.5 shadow-2xs focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
-            <span className="text-foreground-muted text-sm font-semibold" aria-hidden="true">
+          <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface-muted/45 px-3.5 transition-colors focus-within:border-accent/60 focus-within:bg-surface-muted focus-within:ring-2 focus-within:ring-accent/20">
+            <span className="text-sm font-semibold text-foreground-muted" aria-hidden="true">
               ⌕
             </span>
             <input
@@ -421,7 +394,7 @@ export function CategoryRuleManager({
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search input"
-                className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs text-foreground-muted hover:bg-surface-muted hover:text-foreground"
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs text-foreground-muted hover:bg-surface-elevated hover:text-foreground"
               >
                 ✕
               </button>
@@ -432,11 +405,11 @@ export function CategoryRuleManager({
 
       {/* Rules Section Heading */}
       <div className="flex items-baseline justify-between pt-1">
-        <h2 className="text-[17px] font-bold text-foreground">
+        <h2 className="tnum text-[17px] font-bold text-foreground">
           {filteredRules.length} rule{filteredRules.length === 1 ? "" : "s"}
         </h2>
         {filteredRules.length !== rawRules.length ? (
-          <span className="text-xs text-foreground-muted">
+          <span className="tnum text-xs text-foreground-muted">
             Filtered from {rawRules.length} total
           </span>
         ) : null}
@@ -449,76 +422,78 @@ export function CategoryRuleManager({
           description="Add your first rule above. Next time you import a CSV, matching rows get a category suggested automatically."
         />
       ) : viewMode === "grouped" ? (
-        <div className="space-y-5">
-          {groupedRules.map((group) => {
+        <AnimatedList className="space-y-5">
+          {groupedRules.map((group, index) => {
             const cat = group.category;
             const categoryName = cat?.name ?? "Unavailable Category";
             const kind = cat?.kind ?? "expense";
 
             return (
-              <div
-                key={cat?.id ?? "unavailable"}
-                className="rounded-2xl border border-border/80 bg-surface-muted/30 p-4 sm:p-5 shadow-xs"
-              >
-                {/* Category Header */}
-                <div className="mb-3.5 flex items-center justify-between border-b border-border/60 pb-3">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      style={dotStyle(cat?.color)}
-                      className={`grid h-7 w-7 place-items-center overflow-hidden rounded-xl text-xs ${
-                        cat?.color === undefined ? "bg-accent text-accent-foreground" : "text-white"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <IconGlyph value={cat === undefined ? "?" : glyphFor(cat)} size={14} />
-                    </span>
-                    <div>
-                      <span className="text-sm font-bold text-foreground">{categoryName}</span>
+              <AnimatedListItem key={cat?.id ?? "unavailable"} index={index}>
+                <div className="glass-card rounded-3xl p-4.5 sm:p-5">
+                  {/* Category Header */}
+                  <div className="mb-3.5 flex items-center justify-between border-b border-line pb-3">
+                    <div className="flex items-center gap-2.5">
                       <span
-                        className={`ml-2 rounded-full border px-2 py-0.5 text-2xs font-extrabold uppercase ${
-                          kind === "income"
-                            ? "border-income/30 bg-income/10 text-income"
-                            : "border-expense/30 bg-expense/10 text-expense"
+                        style={dotStyle(cat?.color)}
+                        className={`grid h-7 w-7 place-items-center overflow-hidden rounded-xl text-xs ${
+                          cat?.color === undefined
+                            ? "bg-accent text-accent-foreground"
+                            : "text-white"
                         }`}
+                        aria-hidden="true"
                       >
-                        {kind}
+                        <IconGlyph value={cat === undefined ? "?" : glyphFor(cat)} size={14} />
                       </span>
+                      <div>
+                        <span className="text-sm font-bold text-foreground">{categoryName}</span>
+                        <span
+                          className={`ml-2 rounded-full border px-2 py-0.5 text-2xs font-extrabold uppercase ${
+                            kind === "income"
+                              ? "border-income/30 bg-income/10 text-income"
+                              : "border-expense/30 bg-expense/10 text-expense"
+                          }`}
+                        >
+                          {kind}
+                        </span>
+                      </div>
                     </div>
+
+                    <span className="tnum rounded-full border border-line bg-surface-muted/45 px-2.5 py-0.5 font-mono text-xs font-bold text-foreground-muted">
+                      {group.rules.length} {group.rules.length === 1 ? "rule" : "rules"}
+                    </span>
                   </div>
 
-                  <span className="rounded-full bg-surface-elevated px-2.5 py-0.5 text-xs font-mono font-bold text-foreground-muted border border-border/60">
-                    {group.rules.length} {group.rules.length === 1 ? "rule" : "rules"}
-                  </span>
+                  {/* Group Rules */}
+                  <div className="space-y-2.5">
+                    {group.rules.map((rule) => (
+                      <RuleRow
+                        key={rule.id}
+                        rule={rule}
+                        category={cat}
+                        onTestPattern={(pat) => setSandboxSeed(pat)}
+                        onDelete={(target) => setDeletingRule(target)}
+                      />
+                    ))}
+                  </div>
                 </div>
-
-                {/* Group Rules */}
-                <div className="space-y-2.5">
-                  {group.rules.map((rule) => (
-                    <RuleRow
-                      key={rule.id}
-                      rule={rule}
-                      category={cat}
-                      onTestPattern={(pat) => setSandboxSeed(pat)}
-                      onDelete={(target) => setDeletingRule(target)}
-                    />
-                  ))}
-                </div>
-              </div>
+              </AnimatedListItem>
             );
           })}
-        </div>
+        </AnimatedList>
       ) : (
-        <div className="flex flex-col gap-2.5">
-          {filteredRules.map((rule) => (
-            <RuleRow
-              key={rule.id}
-              rule={rule}
-              category={rawCategories.find((category) => category.id === rule.categoryId)}
-              onTestPattern={(pat) => setSandboxSeed(pat)}
-              onDelete={(target) => setDeletingRule(target)}
-            />
+        <AnimatedList className="flex flex-col gap-2.5">
+          {filteredRules.map((rule, index) => (
+            <AnimatedListItem key={rule.id} index={index}>
+              <RuleRow
+                rule={rule}
+                category={rawCategories.find((category) => category.id === rule.categoryId)}
+                onTestPattern={(pat) => setSandboxSeed(pat)}
+                onDelete={(target) => setDeletingRule(target)}
+              />
+            </AnimatedListItem>
           ))}
-        </div>
+        </AnimatedList>
       )}
 
       {/* Delete Rule Confirmation Dialog */}

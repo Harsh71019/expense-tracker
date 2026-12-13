@@ -1,6 +1,7 @@
 import type { Account } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Money, SignedMoney } from "@/components/ui/money";
 
 type BalanceCardProps = Readonly<{ accounts: Account[] }>;
@@ -16,7 +17,12 @@ export function BalanceCard({ accounts }: BalanceCardProps): ReactNode {
     .reduce((sum, account) => sum + account.balanceMinor, 0);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-surface-elevated p-7">
+    <SpotlightCard
+      spotlightColor="var(--color-accent)"
+      spotlightSize={480}
+      hoverable={false}
+      className="p-7"
+    >
       <span
         className="pointer-events-none absolute -top-20 -right-12 h-64 w-64 rounded-full bg-accent-glow blur-3xl"
         aria-hidden="true"
@@ -28,19 +34,19 @@ export function BalanceCard({ accounts }: BalanceCardProps): ReactNode {
         <div className="mt-2.5">
           <SignedMoney minor={total} size="hero" />
         </div>
-        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1">
-          <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-income">
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3.5 py-1.5 font-mono text-xs font-semibold text-income backdrop-blur-sm">
             <span aria-hidden="true">▲</span>
             <Money minor={assets} size="sm" className="text-income" />
             assets
           </span>
-          <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-expense">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3.5 py-1.5 font-mono text-xs font-semibold text-expense backdrop-blur-sm">
             <span aria-hidden="true">▼</span>
             <Money minor={Math.abs(liabilities)} size="sm" className="text-expense" />
             owed
           </span>
         </div>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

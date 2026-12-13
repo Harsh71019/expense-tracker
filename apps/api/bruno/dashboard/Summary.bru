@@ -1,0 +1,15 @@
+meta {
+  name: Summary
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/v1/dashboard/summary
+  body: none
+}
+
+docs {
+  [LEGACY] Account balance totals: totalBalanceMinor, activeAccountCount,
+  assetsMinor, and liabilitiesMinor across active accounts.
+}

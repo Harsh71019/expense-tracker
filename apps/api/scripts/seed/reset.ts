@@ -14,6 +14,8 @@ import {
   importBatches,
   monthlyRollups,
   notificationOutbox,
+  receivableEvents,
+  receivables,
   recurringRules,
   stagedRows,
   transactions,
@@ -42,6 +44,9 @@ export async function resetUser(db: DrizzleDb, userId: string): Promise<void> {
       .from(importBatches)
       .where(eq(importBatches.userId, userId));
     await tx.delete(stagedRows).where(inArray(stagedRows.batchId, batchIds));
+
+    await tx.delete(receivableEvents).where(eq(receivableEvents.userId, userId));
+    await tx.delete(receivables).where(eq(receivables.userId, userId));
 
     await tx.delete(transactions).where(eq(transactions.userId, userId));
     await tx.delete(assetValuations).where(eq(assetValuations.userId, userId));

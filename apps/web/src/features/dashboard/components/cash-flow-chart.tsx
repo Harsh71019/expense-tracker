@@ -1,22 +1,27 @@
 "use client";
 
-import type { CashflowBucket } from "@treasury-ops/shared";
+import { type CashflowBucket } from "@treasury-ops/shared";
 import { useId } from "react";
 import type { ReactNode } from "react";
-
 import {
-  CASH_FLOW_DIMENSIONS,
-  cashFlowMax,
-  cashFlowPoints,
-  cashFlowSeriesPaths
-} from "../model/cash-flow-path";
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from "recharts";
+
+import { ChartTooltip, formatChartAxisMinor } from "@/components/charts";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 type CashFlowChartProps = Readonly<{ buckets: readonly CashflowBucket[] }>;
 
 export function CashFlowChart({ buckets }: CashFlowChartProps): ReactNode {
-  const expenseGradientId = useId();
-  const incomeGradientId = useId();
-  const { width, height } = CASH_FLOW_DIMENSIONS;
+  const { privacyMode } = usePrivacy();
+  const incomeGradId = useId();
+  const expenseGradId = useId();
 
   if (buckets.length === 0) {
     return (
@@ -24,91 +29,105 @@ export function CashFlowChart({ buckets }: CashFlowChartProps): ReactNode {
     );
   }
 
-  const max = cashFlowMax(buckets.flatMap((bucket) => [bucket.incomeMinor, bucket.expenseMinor]));
-  const incomePoints = cashFlowPoints(
-    buckets.map((bucket) => bucket.incomeMinor),
-    max
-  );
-  const expensePoints = cashFlowPoints(
-    buckets.map((bucket) => bucket.expenseMinor),
-    max
-  );
-  const income = cashFlowSeriesPaths(incomePoints);
-  const expense = cashFlowSeriesPaths(expensePoints);
+  const data = buckets.map((bucket) => ({
+    label: bucket.label,
+    incomeMinor: bucket.incomeMinor,
+    expenseMinor: bucket.expenseMinor
+  }));
 
   return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      width="100%"
-      height={height}
-      preserveAspectRatio="none"
-      className="block"
+    <div
       role="img"
       aria-label="Income versus spending over time"
+      className="h-[248px] w-full min-w-0"
     >
-      <defs>
-        <linearGradient id={expenseGradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--color-expense)" stopOpacity={0.26} />
-          <stop offset="100%" stopColor="var(--color-expense)" stopOpacity={0} />
-        </linearGradient>
-        <linearGradient id={incomeGradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--color-income)" stopOpacity={0.26} />
-          <stop offset="100%" stopColor="var(--color-income)" stopOpacity={0} />
-        </linearGradient>
-      </defs>
-      <path d={expense.area} fill={`url(#${expenseGradientId})`} />
-      <path
-        d={expense.line}
-        fill="none"
-        stroke="var(--color-expense)"
-        strokeWidth={2.5}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <path d={income.area} fill={`url(#${incomeGradientId})`} />
-      <path
-        d={income.line}
-        fill="none"
-        stroke="var(--color-income)"
-        strokeWidth={2.5}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      {expensePoints.map(([x, y], index) => (
-        <circle
-          key={`expense-${index}-${buckets[index]?.label ?? ""}`}
-          cx={x}
-          cy={y}
-          r={3}
-          fill="var(--color-expense)"
-        />
-      ))}
-      {incomePoints.map(([x, y], index) => (
-        <circle
-          key={`income-${index}-${buckets[index]?.label ?? ""}`}
-          cx={x}
-          cy={y}
-          r={3}
-          fill="var(--color-income)"
-        />
-      ))}
-      {buckets.map((bucket, index) => {
-        const point = incomePoints[index];
-        if (point === undefined) return null;
-        return (
-          <text
-            key={`cashflow-label-${bucket.label}-${index}`}
-            x={point[0]}
-            y={height - 8}
-            fill="var(--color-foreground-muted)"
-            fontSize={11}
-            fontFamily="JetBrains Mono, monospace"
-            textAnchor="middle"
-          >
-            {bucket.label}
-          </text>
-        );
-      })}
-    </svg>
+      <ResponsiveContainer
+        width="100%"
+        height="100%"
+        initialDimension={{ width: 640, height: 248 }}
+      >
+        <AreaChart data={data} margin={{ top: 10, right: 20, left: 4, bottom: 0 }}>
+          <defs>
+            <linearGradient id={incomeGradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--color-income)" stopOpacity={0.32} />
+              <stop offset="100%" stopColor="var(--color-income)" stopOpacity={0.01} />
+            </linearGradient>
+            <linearGradient id={expenseGradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--color-expense)" stopOpacity={0.28} />
+              <stop offset="100%" stopColor="var(--color-expense)" stopOpacity={0.01} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--color-grid)" />
+          <XAxis
+            dataKey="label"
+            axisLine={false}
+            tickLine={false}
+            tickMargin={10}
+            tick={{
+              fill: "var(--color-foreground-muted)",
+              fontSize: 11,
+              fontFamily: "var(--font-mono)"
+            }}
+          />
+          <YAxis
+            axisLine={false}
+            tickLine={false}
+            width={68}
+            tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
+            tick={{
+              fill: "var(--color-foreground-muted)",
+              fontSize: 11,
+              fontFamily: "var(--font-mono)"
+            }}
+          />
+          <Tooltip
+            cursor={{ stroke: "var(--color-line-strong)", strokeWidth: 1, strokeDasharray: "3 3" }}
+            content={<ChartTooltip showNetDelta={true} />}
+          />
+          <Area
+            type="monotone"
+            dataKey="expenseMinor"
+            name="Spending"
+            stroke="var(--color-expense)"
+            strokeWidth={2.25}
+            fill={`url(#${expenseGradId})`}
+            dot={{
+              r: 3,
+              fill: "var(--color-surface-elevated)",
+              stroke: "var(--color-expense)",
+              strokeWidth: 2
+            }}
+            activeDot={{
+              r: 5,
+              fill: "var(--color-expense)",
+              stroke: "var(--color-surface-elevated)",
+              strokeWidth: 2
+            }}
+            isAnimationActive={false}
+          />
+          <Area
+            type="monotone"
+            dataKey="incomeMinor"
+            name="Income"
+            stroke="var(--color-income)"
+            strokeWidth={2.25}
+            fill={`url(#${incomeGradId})`}
+            dot={{
+              r: 3,
+              fill: "var(--color-surface-elevated)",
+              stroke: "var(--color-income)",
+              strokeWidth: 2
+            }}
+            activeDot={{
+              r: 5,
+              fill: "var(--color-income)",
+              stroke: "var(--color-surface-elevated)",
+              strokeWidth: 2
+            }}
+            isAnimationActive={false}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
   );
 }

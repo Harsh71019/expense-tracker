@@ -3,6 +3,7 @@
 import { formatMinor, type MonthlySpending } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { CountUp, SpotlightCard } from "@/components/bits";
 import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 import { DailySpendingChart } from "./daily-spending-chart";
@@ -27,16 +28,20 @@ export function MonthlySpendingPanel({
   const daysElapsed = spending.daily.filter(
     (bucket) => bucket.date.getTime() <= spending.asOf.getTime()
   ).length;
-  const visibleTotal = privacyMode ? "₹ ••••••" : formatMinor(spending.totalMinor);
 
   return (
-    <section
+    <SpotlightCard
+      as="section"
       aria-labelledby="monthly-spending-heading"
-      className="overflow-hidden rounded-2xl border border-border bg-surface-elevated"
+      spotlightColor="var(--color-expense)"
+      spotlightSize={480}
+      hoverable={true}
+      className="overflow-hidden"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border px-5 py-5 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-5 py-5 sm:px-6">
         <div>
-          <p className="font-mono text-2xs font-semibold tracking-[1.4px] text-accent">
+          <p className="inline-flex items-center gap-2 font-mono text-2xs font-semibold tracking-[0.14em] text-accent uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
             {monthFormatter.format(firstDay).toUpperCase()} · LIVE LEDGER
           </p>
           <h2
@@ -50,27 +55,31 @@ export function MonthlySpendingPanel({
             {asOfFormatter.format(spending.asOf)}.
           </p>
         </div>
-        <p className="font-mono text-2xs tracking-[1px] text-foreground-muted">
+        <p className="rounded-full border border-line bg-surface-muted/70 px-3 py-1 font-mono text-2xs tracking-[0.08em] text-foreground-muted">
           {daysElapsed} OF {spending.daily.length} DAYS ELAPSED
         </p>
       </div>
 
       <div className="grid lg:grid-cols-[minmax(220px,0.42fr)_minmax(0,1fr)]">
-        <aside className="relative overflow-hidden border-b border-border bg-surface-muted/55 p-6 lg:border-r lg:border-b-0">
+        <aside className="relative overflow-hidden border-b border-line bg-surface-muted/35 p-6 lg:border-r lg:border-b-0">
           <div
-            className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-expense/10 blur-3xl"
+            className="absolute -top-12 -right-12 h-36 w-36 rounded-full bg-expense/12 blur-3xl"
             aria-hidden="true"
           />
-          <p className="relative font-mono text-2xs font-semibold tracking-[1.4px] text-foreground-muted">
+          <p className="relative font-mono text-2xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">
             TOTAL SPEND · MONTH TO DATE
           </p>
-          <p className="relative mt-4 break-words font-mono text-[clamp(1.8rem,4vw,2.7rem)] font-bold tracking-[-0.05em] text-foreground">
-            {visibleTotal}
+          <p className="tnum relative mt-4 break-words font-mono text-[clamp(1.8rem,4vw,2.7rem)] font-bold tracking-[-0.04em] text-foreground">
+            {privacyMode ? (
+              "₹ ••••••"
+            ) : (
+              <CountUp value={spending.totalMinor} format={(v) => formatMinor(Math.round(v))} />
+            )}
           </p>
           <p className="relative mt-3 text-sm text-foreground-muted">
             Posted expenses through {asOfFormatter.format(spending.asOf)}.
           </p>
-          <div className="relative mt-7 flex items-center gap-2 border-t border-border pt-4 font-mono text-2xs text-foreground-muted">
+          <div className="relative mt-7 flex items-center gap-2 border-t border-line pt-4 font-mono text-2xs text-foreground-muted">
             <span className="h-2 w-2 rounded-full bg-expense" aria-hidden="true" />
             CURRENT MONTH · IST
           </div>
@@ -93,7 +102,7 @@ export function MonthlySpendingPanel({
         </div>
       </div>
 
-      <div className="border-t border-border px-5 py-5 sm:px-6">
+      <div className="border-t border-line px-5 py-5 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-foreground">Daily spending</h3>
@@ -111,6 +120,6 @@ export function MonthlySpendingPanel({
           />
         </div>
       </div>
-    </section>
+    </SpotlightCard>
   );
 }

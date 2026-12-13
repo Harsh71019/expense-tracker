@@ -1,0 +1,25 @@
+meta {
+  name: Salary Pulse
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/v1/dashboard/salary-pulse?period={{currentMonth}}
+  body: none
+}
+
+params:query {
+  period: {{currentMonth}}
+}
+
+script:pre-request {
+  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  bru.setVar("currentMonth", ist.toISOString().slice(0, 7));
+}
+
+docs {
+  [NEW] Monthly salary pulse for the hero bento card: configured/actual salary,
+  spent, invested, saved, remaining commitments, free-to-spend, and daily safe
+  spend rate for the requested IST period ("YYYY-MM", optional).
+}

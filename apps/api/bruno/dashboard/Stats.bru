@@ -1,0 +1,24 @@
+meta {
+  name: Stats
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/v1/dashboard/stats?period={{currentMonth}}
+  body: none
+}
+
+params:query {
+  period: {{currentMonth}}
+}
+
+script:pre-request {
+  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  bru.setVar("currentMonth", ist.toISOString().slice(0, 7));
+}
+
+docs {
+  [LEGACY] Four KPI stat cards (spent, income, savingsRate, netWorth) with
+  MoM delta % and 6-month trend arrays for the requested IST period ("YYYY-MM").
+}

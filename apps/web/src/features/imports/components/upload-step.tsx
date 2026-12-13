@@ -93,7 +93,7 @@ export function UploadStep({
   }
 
   return (
-    <div className="mt-5.5 animate-fade-in rounded-[18px] border border-border bg-surface-elevated p-4 sm:p-6.5">
+    <div className="mt-5.5 animate-fade-in glass-card rounded-3xl p-5 sm:p-6.5">
       <div className="mt-0 mb-2 block text-xs font-semibold text-foreground">
         Which account is this statement for?
       </div>
@@ -119,7 +119,7 @@ export function UploadStep({
             id="statement-month"
             type="month"
             onChange={(event) => selectMonth(event.target.value)}
-            className="min-h-11 w-full rounded-[11px] border border-border bg-surface-muted px-3.5 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+            className="tnum min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
           />
         </div>
         <div>
@@ -134,7 +134,7 @@ export function UploadStep({
             type="date"
             value={periodFrom}
             onChange={(event) => onPeriodChange(event.target.value, periodThrough)}
-            className="min-h-11 w-full rounded-[11px] border border-border bg-surface-muted px-3.5 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+            className="tnum min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
           />
         </div>
         <div>
@@ -150,7 +150,7 @@ export function UploadStep({
             min={periodFrom}
             value={periodThrough}
             onChange={(event) => onPeriodChange(periodFrom, event.target.value)}
-            className="min-h-11 w-full rounded-[11px] border border-border bg-surface-muted px-3.5 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+            className="tnum min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
           />
         </div>
       </div>
@@ -167,8 +167,8 @@ export function UploadStep({
       </label>
       <label
         htmlFor="import-file"
-        className={`flex cursor-pointer flex-col items-center rounded-[14px] border-[1.5px] border-dashed p-6 text-center transition-colors focus-within:ring-2 focus-within:ring-accent sm:p-10 ${
-          isDragging ? "border-accent bg-accent-glow" : "border-border bg-surface-muted"
+        className={`flex cursor-pointer flex-col items-center rounded-2xl border-[1.5px] border-dashed p-6 text-center transition-colors focus-within:ring-2 focus-within:ring-accent sm:p-10 ${
+          isDragging ? "border-accent bg-accent-glow" : "border-line-strong bg-surface-muted/45"
         }`}
         onDragEnter={() => setIsDragging(true)}
         onDragLeave={() => setIsDragging(false)}
@@ -195,13 +195,13 @@ export function UploadStep({
       </label>
 
       {file === undefined ? null : (
-        <div className="mt-4.5 flex items-center gap-3.5 rounded-xl border border-border bg-surface-muted px-4 py-3.5">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-accent-glow font-mono text-2xs font-bold text-accent">
+        <div className="mt-4.5 flex items-center gap-3.5 rounded-2xl border border-line bg-surface-muted/45 px-4 py-3.5">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-accent-glow font-mono text-2xs font-bold text-accent">
             CSV
           </div>
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-semibold text-foreground">{file.name}</div>
-            <div className="mt-0.5 font-mono text-xs text-foreground-muted">
+            <div className="tnum mt-0.5 font-mono text-xs text-foreground-muted">
               {formatSize(file.size)} · ready to map
             </div>
           </div>
@@ -209,7 +209,7 @@ export function UploadStep({
             type="button"
             onClick={() => onFileChange(undefined)}
             aria-label="Remove file"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border bg-surface text-sm text-foreground-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-surface-elevated/80 text-sm text-foreground-muted hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             ✕
           </button>

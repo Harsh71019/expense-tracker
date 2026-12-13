@@ -10,6 +10,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { AnimatedList, AnimatedListItem, CountUp } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -85,39 +86,49 @@ export function ReceivableManager({
       />
 
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-        <StatCard padding="sm">
+        <StatCard padding="sm" spotlightColor="var(--color-warning)">
           <StatCardLabel>Outstanding</StatCardLabel>
-          <StatCardValue>{formatMinor(totalOutstandingMinor)}</StatCardValue>
+          <StatCardValue>
+            <CountUp value={totalOutstandingMinor} format={(v) => formatMinor(Math.round(v))} />
+          </StatCardValue>
         </StatCard>
-        <StatCard padding="sm">
+        <StatCard padding="sm" spotlightColor="var(--color-income)">
           <StatCardLabel>Returned</StatCardLabel>
-          <StatCardValue>{formatMinor(totalReturnedMinor)}</StatCardValue>
+          <StatCardValue>
+            <CountUp value={totalReturnedMinor} format={(v) => formatMinor(Math.round(v))} />
+          </StatCardValue>
         </StatCard>
-        <StatCard padding="sm">
+        <StatCard padding="sm" spotlightColor="var(--color-accent)">
           <StatCardLabel>Active debts</StatCardLabel>
-          <StatCardValue>{activeCount}</StatCardValue>
+          <StatCardValue>
+            <CountUp value={activeCount} />
+          </StatCardValue>
         </StatCard>
-        <StatCard padding="sm">
+        <StatCard padding="sm" spotlightColor="var(--color-expense)">
           <StatCardLabel>Overdue</StatCardLabel>
           {dueCount > 0 ? (
-            <StatCardValue className="text-expense">{dueCount}</StatCardValue>
+            <StatCardValue className="text-expense">
+              <CountUp value={dueCount} />
+            </StatCardValue>
           ) : (
-            <StatCardValue>{dueCount}</StatCardValue>
+            <StatCardValue>
+              <CountUp value={dueCount} />
+            </StatCardValue>
           )}
         </StatCard>
       </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto">
+      <div className="inline-flex items-center gap-1 overflow-x-auto rounded-full border border-line bg-surface-muted/45 p-1">
         {STATUS_TABS.map((tab) => (
           <button
             key={tab}
             type="button"
             aria-pressed={status === tab}
             onClick={() => setStatus(tab)}
-            className={`inline-flex min-h-10 shrink-0 items-center rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`inline-flex min-h-9 shrink-0 items-center rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               status === tab
-                ? "border-accent bg-accent-glow text-accent shadow-xs"
-                : "border-border/70 bg-surface-elevated/50 text-foreground-muted hover:border-accent/40 hover:text-foreground"
+                ? "bg-surface-elevated text-accent shadow-xs"
+                : "text-foreground-muted hover:text-foreground"
             }`}
           >
             {STATUS_TAB_LABEL[tab]}
@@ -136,11 +147,13 @@ export function ReceivableManager({
           }
         />
       ) : (
-        <div className="grid gap-4.5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((receivable) => (
-            <ReceivableCard key={receivable.id} receivable={receivable} />
+        <AnimatedList className="grid gap-4.5 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((receivable, index) => (
+            <AnimatedListItem key={receivable.id} index={index} className="h-full">
+              <ReceivableCard receivable={receivable} />
+            </AnimatedListItem>
           ))}
-        </div>
+        </AnimatedList>
       )}
 
       {createOpen ? <CreateReceivableSheet onClose={() => setCreateOpen(false)} /> : null}

@@ -1,0 +1,18 @@
+meta {
+  name: Recent Activity
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/v1/dashboard/recent-activity?limit=8
+  body: none
+}
+
+params:query {
+  limit: 8
+}
+
+docs {
+  Latest non-reversed transactions across all accounts (limit 1..50, default 10).
+}

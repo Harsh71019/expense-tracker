@@ -3,6 +3,7 @@
 import type { SpendingWarningAnalysis } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
+import { SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 
 import { formatShortDate, formatWarningTimestamp } from "../model/presentation";
@@ -23,11 +24,20 @@ export function AnalysisStatus({
 }>): ReactNode {
   if (hasLoadError && analysis === undefined) {
     return (
-      <section
+      <SpotlightCard
+        as="section"
         aria-labelledby="spending-warnings-status-heading"
-        className="rounded-xl border border-border bg-surface-muted p-4"
+        spotlightColor="var(--color-expense)"
+        spotlightSize={420}
+        className="border-expense/35 bg-expense/5 p-5"
       >
-        <h2 id="spending-warnings-status-heading" className="text-sm font-semibold text-foreground">
+        <p className="font-mono text-2xs font-semibold tracking-[0.14em] text-expense uppercase">
+          Reader unavailable
+        </p>
+        <h2
+          id="spending-warnings-status-heading"
+          className="mt-1 text-sm font-semibold text-foreground"
+        >
           Could not load spending patterns
         </h2>
         <p className="mt-1 text-sm text-foreground-muted">
@@ -36,7 +46,7 @@ export function AnalysisStatus({
         <Button type="button" variant="secondary" className="mt-3" onClick={onRetry}>
           Retry
         </Button>
-      </section>
+      </SpotlightCard>
     );
   }
 
@@ -46,11 +56,20 @@ export function AnalysisStatus({
 
   if (analysis.status === "learning" || analysis.status === "unavailable") {
     return (
-      <section
+      <SpotlightCard
+        as="section"
         aria-labelledby="spending-warnings-status-heading"
-        className="rounded-xl border border-border bg-surface-muted p-4"
+        spotlightColor="var(--color-accent)"
+        spotlightSize={420}
+        className="p-5"
       >
-        <h2 id="spending-warnings-status-heading" className="text-sm font-semibold text-foreground">
+        <p className="font-mono text-2xs font-semibold tracking-[0.14em] text-accent uppercase">
+          Baseline calibration
+        </p>
+        <h2
+          id="spending-warnings-status-heading"
+          className="mt-1 text-sm font-semibold text-foreground"
+        >
           Learning your patterns
         </h2>
         <p className="mt-1 text-sm text-foreground-muted">
@@ -62,17 +81,26 @@ export function AnalysisStatus({
                   : ""
               }.`}
         </p>
-      </section>
+      </SpotlightCard>
     );
   }
 
   if (analysis.status === "stale") {
     return (
-      <section
+      <SpotlightCard
+        as="section"
         aria-labelledby="spending-warnings-status-heading"
-        className="rounded-xl border border-border bg-surface-muted p-4"
+        spotlightColor="var(--color-warning)"
+        spotlightSize={420}
+        className="border-warning/35 p-5"
       >
-        <h2 id="spending-warnings-status-heading" className="text-sm font-semibold text-foreground">
+        <p className="font-mono text-2xs font-semibold tracking-[0.14em] text-warning uppercase">
+          Cached snapshot
+        </p>
+        <h2
+          id="spending-warnings-status-heading"
+          className="mt-1 text-sm font-semibold text-foreground"
+        >
           Analysis is delayed
         </h2>
         <p className="mt-1 text-sm text-foreground-muted">
@@ -80,25 +108,37 @@ export function AnalysisStatus({
             ? "Showing the most recent results available."
             : `Last checked ${formatWarningTimestamp(analysis.computedAt)}. Showing the most recent results.`}
         </p>
-      </section>
+      </SpotlightCard>
     );
   }
 
   return (
-    <section
+    <SpotlightCard
+      as="section"
       aria-labelledby="spending-warnings-status-heading"
-      className="rounded-xl border border-border bg-surface-muted p-4"
+      spotlightColor="var(--color-income)"
+      spotlightSize={420}
+      className="p-5"
     >
-      <h2 id="spending-warnings-status-heading" className="text-sm font-semibold text-foreground">
+      <div className="flex items-center gap-2">
+        <span className="live-dot text-income" aria-hidden="true" />
+        <p className="font-mono text-2xs font-semibold tracking-[0.14em] text-income uppercase">
+          Detector active
+        </p>
+      </div>
+      <h2
+        id="spending-warnings-status-heading"
+        className="mt-1.5 text-sm font-semibold text-foreground"
+      >
         {analysis.sourceThrough === undefined
           ? "Compared through your latest posted expenses"
           : `Compared through ${formatShortDate(analysis.sourceThrough)}`}
       </h2>
       {analysis.computedAt === undefined ? null : (
-        <p className="mt-1 text-sm text-foreground-muted">
+        <p className="tnum mt-1 text-sm text-foreground-muted">
           Last checked {formatWarningTimestamp(analysis.computedAt)}
         </p>
       )}
-    </section>
+    </SpotlightCard>
   );
 }

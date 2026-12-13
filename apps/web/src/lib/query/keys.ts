@@ -133,5 +133,13 @@ export const qk = {
     [...dashboardRoot, "top-spending", range, limit] as const,
   recurringForecast: (range: DashboardRange) =>
     [...dashboardRoot, "recurring-forecast", range] as const,
-  investments: () => [...dashboardRoot, "investments"] as const
+  investments: () => [...dashboardRoot, "investments"] as const,
+  salaryPulse: (period?: string) =>
+    [...dashboardRoot, "salary-pulse", period ?? "current"] as const,
+  cardsOverview: (period?: string) =>
+    [...dashboardRoot, "cards-overview", period ?? "current"] as const,
+  monthlyPace: (period?: string) =>
+    [...dashboardRoot, "monthly-pace", period ?? "current"] as const,
+  investmentPulse: (period?: string) =>
+    [...dashboardRoot, "investment-pulse", period ?? "current"] as const
 } as const;

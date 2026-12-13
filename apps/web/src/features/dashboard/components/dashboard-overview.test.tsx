@@ -1,540 +1,232 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type {
-  CashflowResponse,
-  DashboardInvestments,
-  DashboardStats,
-  EssentialBurnResponse,
-  MonthlySpending,
+  CardsOverview,
+  InvestmentPulse,
+  MonthlyPace,
+  RecentActivityItem,
   RecurringForecast,
-  SafetyEvaluation,
+  SalaryPulse,
   SpendMix,
   TopSpendingItem
 } from "@treasury-ops/shared";
 import { describe, expect, it, vi } from "vitest";
 
+import { PrivacyProvider } from "@/lib/privacy/privacy-context";
+
 import { DashboardOverview } from "./dashboard-overview";
 
-const mocks = vi.hoisted(() => ({
-  useStats: vi.fn(),
-  useMonthlySpending: vi.fn(),
-  useInvestments: vi.fn(),
-  useCashflow: vi.fn(),
-  useSpendMix: vi.fn(),
-  useTopSpending: vi.fn(),
-  useRecurringForecast: vi.fn()
-}));
-vi.mock("../hooks/use-stats", () => ({ useStats: mocks.useStats }));
-vi.mock("../hooks/use-monthly-spending", () => ({
-  useMonthlySpending: mocks.useMonthlySpending
-}));
-vi.mock("../hooks/use-investments", () => ({ useInvestments: mocks.useInvestments }));
-vi.mock("../hooks/use-cashflow", () => ({ useCashflow: mocks.useCashflow }));
-vi.mock("../hooks/use-spend-mix", () => ({ useSpendMix: mocks.useSpendMix }));
-vi.mock("../hooks/use-top-spending", () => ({ useTopSpending: mocks.useTopSpending }));
-vi.mock("../hooks/use-recurring-forecast", () => ({
-  useRecurringForecast: mocks.useRecurringForecast
-}));
-vi.mock("@/features/reports/components/pie-chart", () => ({
-  PieChart: () => <svg role="img" aria-label="pie" />
-}));
-vi.mock("@/features/financial-profile", () => ({
-  DataReadinessPanel: ({
-    initialDiagnostic,
-    showAction
-  }: {
-    initialDiagnostic: unknown;
-    showAction?: boolean;
-  }) =>
-    initialDiagnostic ? (
-      <div>
-        Copilot Data Readiness
-        {showAction ? <span>Action Visible</span> : <span>Action Hidden</span>}
-      </div>
-    ) : null
-}));
-vi.mock("@/features/financial-safety", () => ({
-  EssentialBurnCard: ({ initialData }: { initialData: unknown }) =>
-    initialData ? <div>Essential Monthly Burn Card</div> : null,
-  SafetyStatusPanel: ({ initialData }: { initialData: unknown }) =>
-    initialData ? <div>Safety Status Panel</div> : null
-}));
+vi.mock("recharts", async () => {
+  const actual = await vi.importActual<typeof import("recharts")>("recharts");
+  return {
+    ...actual,
+    ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
+      <div data-testid="recharts-container">{children}</div>
+    )
+  };
+});
 
-const stats: DashboardStats = {
-  period: "2026-07",
-  spent: { valueMinor: 100, deltaPct: -5, trend: [120, 110, 100] },
-  income: { valueMinor: 500, deltaPct: 5, trend: [480, 490, 500] },
-  savingsRate: { valuePct: 30, deltaPct: 2, trend: [28, 29, 30] },
-  netWorth: { valueMinor: 10_000, deltaPct: 1, trend: [9900, 9950, 10000] }
+const salaryPulse: SalaryPulse = {
+  period: "2026-12",
+  daysInMonth: 31,
+  daysElapsed: 13,
+  daysRemaining: 18,
+  salarySource: "configured",
+  salaryMinor: 10_000_000,
+  actualIncomeMinor: 10_000_000,
+  spentMinor: 4_000_000,
+  investedMinor: 2_500_000,
+  savedMinor: 6_000_000,
+  leftOfSalaryMinor: 3_500_000,
+  committedRemainingMinor: 500_000,
+  freeToSpendMinor: 3_000_000,
+  dailySafeSpendMinor: 166_666,
+  savingsRatePct: 60,
+  investedRatePct: 25,
+  spentRatePct: 40,
+  deltas: {
+    spentDeltaPct: -10,
+    investedDeltaPct: 15,
+    savedDeltaPct: 12
+  }
 };
-const cashflow: CashflowResponse = { range: "6M", buckets: [] };
-const monthlySpending: MonthlySpending = {
-  period: "2026-07",
-  asOf: new Date("2026-07-15T06:00:00.000Z"),
-  totalMinor: 6_000,
-  daily: [{ date: new Date("2026-06-30T18:30:00.000Z"), amountMinor: 6_000 }],
-  weekly: [
+
+const cardsOverview: CardsOverview = {
+  period: "2026-12",
+  totalCardSpendMinor: 1_500_000,
+  totalUnpaidBillsMinor: 600_000,
+  trendMonths: ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"],
+  cards: [
     {
-      startAt: new Date("2026-06-30T18:30:00.000Z"),
-      endAt: new Date("2026-07-06T18:30:00.000Z"),
-      amountMinor: 6_000
+      accountId: "123e4567-e89b-42d3-a456-426614174001",
+      name: "HDFC Regalia",
+      balanceMinor: -1_500_000,
+      spentThisMonthMinor: 1_500_000,
+      prevMonthSpentMinor: 1_200_000,
+      deltaPct: 25,
+      txnCount: 7,
+      dailySeries: [
+        { date: new Date("2026-12-01T00:00:00.000Z"), amountMinor: 500_000 },
+        { date: new Date("2026-12-05T00:00:00.000Z"), amountMinor: 1_000_000 }
+      ],
+      monthlyTrend: [
+        { month: "2026-07", amountMinor: 800_000 },
+        { month: "2026-08", amountMinor: 900_000 },
+        { month: "2026-09", amountMinor: 1_100_000 },
+        { month: "2026-10", amountMinor: 1_000_000 },
+        { month: "2026-11", amountMinor: 1_200_000 },
+        { month: "2026-12", amountMinor: 1_500_000 }
+      ],
+      statementDay: 15,
+      dueDay: 5,
+      latestBill: {
+        billId: "223e4567-e89b-42d3-a456-426614174001",
+        amountDueMinor: 1_000_000,
+        paidMinor: 400_000,
+        remainingMinor: 600_000,
+        dueDate: new Date("2026-12-25T00:00:00.000Z"),
+        paymentStatus: "partial"
+      }
     }
   ]
 };
+
+const monthlyPace: MonthlyPace = {
+  period: "2026-12",
+  previousPeriod: "2026-11",
+  daysInMonth: 31,
+  daysElapsed: 13,
+  currentTotalMinor: 4_000_000,
+  previousTotalMinor: 5_000_000,
+  previousSamePointMinor: 3_500_000,
+  paceDeltaPct: 14.3,
+  points: [
+    {
+      day: 1,
+      date: new Date("2026-12-01T00:00:00.000Z"),
+      dailyMinor: 200_000,
+      cumulativeMinor: 200_000,
+      previousCumulativeMinor: 150_000
+    }
+  ]
+};
+
+const investmentPulse: InvestmentPulse = {
+  period: "2026-12",
+  investedThisMonthMinor: 2_500_000,
+  totalPortfolioMinor: 25_000_000,
+  totalReturnPct: 12.5,
+  monthly: [
+    { month: "2026-07", investedMinor: 2_000_000 },
+    { month: "2026-08", investedMinor: 2_000_000 },
+    { month: "2026-09", investedMinor: 2_000_000 },
+    { month: "2026-10", investedMinor: 2_000_000 },
+    { month: "2026-11", investedMinor: 2_000_000 },
+    { month: "2026-12", investedMinor: 2_500_000 }
+  ],
+  allocation: [
+    { kind: "investment", valueMinor: 15_000_000, pct: 60, count: 2 },
+    { kind: "fixed_deposit", valueMinor: 10_000_000, pct: 40, count: 1 }
+  ]
+};
+
 const spendMix: SpendMix = {
   range: "1M",
-  totalMinor: 0,
-  essential: { amountMinor: 0, pct: 0 },
-  lifestyle: { amountMinor: 0, pct: 0 },
+  totalMinor: 4_000_000,
+  essential: { amountMinor: 2_500_000, pct: 62.5 },
+  lifestyle: { amountMinor: 1_500_000, pct: 37.5 },
   uncategorized: { amountMinor: 0, pct: 0 }
 };
-const topSpending: TopSpendingItem[] = [];
+
+const topSpending: TopSpendingItem[] = [
+  {
+    categoryId: "323e4567-e89b-42d3-a456-426614174001",
+    name: "Groceries",
+    isArchived: false,
+    amountMinor: 1_200_000,
+    directAmountMinor: 1_200_000,
+    txnCount: 8,
+    children: []
+  }
+];
+
 const recurringForecast: RecurringForecast = {
   range: "1M",
   inMinor: 0,
-  outMinor: 0,
-  netMinor: 0,
-  upcoming: []
+  outMinor: 500_000,
+  netMinor: -500_000,
+  upcoming: [
+    {
+      ruleId: "423e4567-e89b-42d3-a456-426614174001",
+      name: "Broadband",
+      type: "expense",
+      amountMinor: 500_000,
+      nextRunAt: new Date("2026-12-20T00:00:00.000Z")
+    }
+  ]
 };
-const investments: DashboardInvestments = { items: [] };
 
-function setup(overrideStats: DashboardStats | null = stats): void {
-  mocks.useStats.mockReturnValue({ data: overrideStats });
-  mocks.useMonthlySpending.mockReturnValue({ data: monthlySpending });
-  mocks.useInvestments.mockReturnValue({ data: investments });
-  mocks.useCashflow.mockReturnValue({ data: undefined });
-  mocks.useSpendMix.mockReturnValue({ data: undefined });
-  mocks.useTopSpending.mockReturnValue({ data: undefined });
-  mocks.useRecurringForecast.mockReturnValue({ data: undefined });
+const recentActivity: RecentActivityItem[] = [
+  {
+    id: "523e4567-e89b-42d3-a456-426614174001",
+    accountId: "123e4567-e89b-42d3-a456-426614174001",
+    accountName: "HDFC Regalia",
+    type: "expense",
+    amountMinor: 250_000,
+    description: "Swiggy Instamart",
+    occurredAt: new Date("2026-12-12T00:00:00.000Z"),
+    tags: []
+  }
+];
+
+function renderDashboard(): ReturnType<typeof render> {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <PrivacyProvider>
+        <DashboardOverview
+          initialPeriod="2026-12"
+          initialSalaryPulse={salaryPulse}
+          initialCardsOverview={cardsOverview}
+          initialMonthlyPace={monthlyPace}
+          initialInvestmentPulse={investmentPulse}
+          initialSpendMix={spendMix}
+          initialTopSpending={topSpending}
+          initialRecurringForecast={recurringForecast}
+          initialRecentActivity={recentActivity}
+        />
+      </PrivacyProvider>
+    </QueryClientProvider>
+  );
 }
 
-describe("DashboardOverview", () => {
-  it("renders the page title and every panel", () => {
-    setup();
-    render(
-      <DashboardOverview
-        initialStats={stats}
-        initialMonthlySpending={monthlySpending}
-        initialCashflow={cashflow}
-        initialSpendMix={spendMix}
-        initialTopSpending={topSpending}
-        initialRecurringForecast={recurringForecast}
-        initialInvestments={investments}
-        initialBudgets={null}
-      />
-    );
+describe("DashboardOverview (redesigned)", () => {
+  it("renders salary pulse, cards pulse, monthly pace, breakdown, investments, and activity without safety panels", () => {
+    renderDashboard();
 
-    expect(screen.getByRole("heading", { name: "Financial overview" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Cash flow" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "This month's spending rhythm" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Spend mix" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Top spending" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Recurring commitments" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Investments & deposits" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Monthly budgets" })).toBeVisible();
-    expect(screen.getByText(`SPENT · ${stats.period}`)).toBeVisible();
+    expect(screen.getByRole("heading", { name: /December 2026/i })).toBeInTheDocument();
+    expect(screen.getByText(/Monthly Salary Pulse/i)).toBeInTheDocument();
+    expect(screen.getByText(/left of current salary/i)).toBeInTheDocument();
+    expect(screen.getByText(/Card-wise spending/i)).toBeInTheDocument();
+    expect(screen.getByText("HDFC Regalia")).toBeInTheDocument();
+    expect(screen.getByText(/Monthly burn pace/i)).toBeInTheDocument();
+    expect(screen.getByText(/Spend mix & top categories/i)).toBeInTheDocument();
+    expect(screen.getByText("Groceries")).toBeInTheDocument();
+    expect(screen.getByText(/Investments pulse/i)).toBeInTheDocument();
+    expect(screen.getByText("Swiggy Instamart")).toBeInTheDocument();
+
+    // Safety link exists, but safety panels are moved to /safety
+    expect(screen.getByRole("link", { name: /Safety/i })).toHaveAttribute("href", "/safety");
+    expect(screen.queryByText(/Essential Burn/i)).not.toBeInTheDocument();
   });
 
-  it("omits the stat cards when stats could not be loaded", () => {
-    setup(null);
-    render(
-      <DashboardOverview
-        initialStats={null}
-        initialMonthlySpending={monthlySpending}
-        initialCashflow={cashflow}
-        initialSpendMix={spendMix}
-        initialTopSpending={topSpending}
-        initialRecurringForecast={recurringForecast}
-        initialInvestments={investments}
-        initialBudgets={null}
-      />
-    );
+  it("switches between Recent and Upcoming tabs in the activity panel", async () => {
+    const user = userEvent.setup();
+    renderDashboard();
 
-    expect(screen.queryByText(/SPENT ·/)).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Financial overview" })).toBeVisible();
-  });
-
-  it("renders DataReadinessPanel when initialDiagnostic is provided", () => {
-    setup();
-    const diagnostic = {
-      computedAt: new Date("2026-08-18T10:00:00.000Z"),
-      sourceThrough: new Date("2026-08-18T10:00:00.000Z"),
-      formulaVersion: 1,
-      policyVersion: 1,
-      overallStatus: "setup_required" as const,
-      readyCount: 1,
-      totalRequiredCount: 4,
-      availableCapabilities: [],
-      unavailableCapabilities: [],
-      nextAction: "configure_salary" as const,
-      items: [],
-      limitations: []
-    };
-
-    render(
-      <DashboardOverview
-        initialStats={stats}
-        initialMonthlySpending={monthlySpending}
-        initialCashflow={cashflow}
-        initialSpendMix={spendMix}
-        initialTopSpending={topSpending}
-        initialRecurringForecast={recurringForecast}
-        initialInvestments={investments}
-        initialBudgets={null}
-        initialDiagnostic={diagnostic}
-      />
-    );
-
-    expect(screen.getByText("Copilot Data Readiness")).toBeVisible();
-  });
-
-  it("renders EssentialBurnCard when initialEssentialBurn is provided", () => {
-    setup();
-    const essentialBurn: EssentialBurnResponse = {
-      computedAt: new Date("2026-08-18T10:00:00.000Z"),
-      asOf: new Date("2026-08-18T10:00:00.000Z"),
-      sourceThrough: new Date("2026-08-18T10:00:00.000Z"),
-      formulaVersion: 1,
-      timezone: "Asia/Kolkata",
-      requiredCompleteMonths: 3,
-      observedCompleteMonthCount: 3,
-      averageMonthlyEssentialMinor: 50_000,
-      quality: "complete",
-      completeMonths: [],
-      currentPartialMonth: {
-        month: "2026-08",
-        essentialTotalMinor: 0,
-        eligibleExpenseTransactionCount: 0,
-        essentialTransactionCount: 0,
-        excludedFromBaseline: true
-      },
-      classification: {
-        eligibleExpenseTransactionCount: 0,
-        essentialExpenseTransactionCount: 0,
-        lifestyleExpenseTransactionCount: 0,
-        uncategorizedExpenseCount: 0,
-        uncategorizedExpenseMinor: 0,
-        ungroupedExpenseCount: 0,
-        ungroupedExpenseMinor: 0,
-        categorizedExpenseMinor: 0,
-        unclassifiedExpenseMinor: 0,
-        coverageRatioBps: 10000,
-        currentCategoryMetadataInUse: true
-      },
-      limitations: []
-    };
-
-    render(
-      <DashboardOverview
-        initialStats={stats}
-        initialMonthlySpending={monthlySpending}
-        initialCashflow={cashflow}
-        initialSpendMix={spendMix}
-        initialTopSpending={topSpending}
-        initialRecurringForecast={recurringForecast}
-        initialInvestments={investments}
-        initialBudgets={null}
-        initialEssentialBurn={essentialBurn}
-      />
-    );
-
-    expect(screen.getByText("Essential Monthly Burn Card")).toBeVisible();
-  });
-
-  it("renders SafetyStatusPanel when initialSafetyEvaluation is provided", () => {
-    setup();
-    const safetyEvaluation: SafetyEvaluation = {
-      evaluationId: null,
-      snapshotStatus: "live",
-      computedAt: new Date("2026-08-18T10:00:00.000Z"),
-      asOf: new Date("2026-08-18T10:00:00.000Z"),
-      sourceThrough: new Date("2026-08-01T00:00:00.000Z"),
-      formulaVersion: 1,
-      policyVersion: 1,
-      inputFingerprint: "fp",
-      quality: "complete",
-      currentStage: "building_fortress",
-      nextAction: "configure_reserves",
-      runway: {
-        availability: "available",
-        unavailableReason: null,
-        tier: "healthy",
-        runwayBasisPoints: 45_000,
-        runwayDays: 135,
-        eligibleReserveMinor: 4_50_000_00,
-        essentialBurnMinor: 1_00_000_00,
-        observedCompleteMonthCount: 3,
-        policyDaysPerMonth: 30,
-        criticalThresholdBasisPoints: 30_000,
-        fortifiedThresholdBasisPoints: 60_000
-      },
-      target: {
-        policyTargetMinor: 6_00_000_00,
-        userTargetMinor: null,
-        effectiveTargetMinor: 6_00_000_00,
-        targetSource: "policy",
-        targetMonths: 6,
-        currentGapMinor: 1_50_000_00,
-        currentSurplusMinor: 0
-      },
-      checks: [],
-      limitations: [],
-      essentialBurnEvidence: {
-        averageMonthlyEssentialMinor: 1_00_000_00,
-        observedCompleteMonthCount: 3,
-        quality: "complete"
-      },
-      reserveEvidence: {
-        totalEligibleMinor: 4_50_000_00,
-        instantMinor: 3_00_000_00,
-        tPlusOneMinor: 1_50_000_00,
-        lockedMinor: 0,
-        staleExcludedMinor: 0,
-        currentlyEligibleSourceCount: 2,
-        configuredSourceCount: 2
-      },
-      protectionEvidence: {
-        termCoverState: "complete",
-        healthCoverState: "complete",
-        incomeBasis: "annual_ctc",
-        incomeBasisQuality: "confirmed",
-        termBenchmarkMinor: 10_000_000_00,
-        healthBenchmarkMinor: 1_000_000_00
-      },
-      debtEvidence: {
-        activeDebtCount: 0,
-        highCostDebtCount: 0
-      }
-    };
-
-    render(
-      <DashboardOverview
-        initialStats={stats}
-        initialMonthlySpending={monthlySpending}
-        initialCashflow={cashflow}
-        initialSpendMix={spendMix}
-        initialTopSpending={topSpending}
-        initialRecurringForecast={recurringForecast}
-        initialInvestments={investments}
-        initialBudgets={null}
-        initialSafetyEvaluation={safetyEvaluation}
-      />
-    );
-
-    expect(screen.getByText("Safety Status Panel")).toBeVisible();
-  });
-
-  it("suppresses DataReadinessPanel action when initialSafetyEvaluation has an actionable nextAction", () => {
-    setup();
-    const diagnostic = {
-      computedAt: new Date("2026-08-18T10:00:00.000Z"),
-      sourceThrough: new Date("2026-08-18T10:00:00.000Z"),
-      formulaVersion: 1,
-      policyVersion: 1,
-      overallStatus: "setup_required" as const,
-      readyCount: 1,
-      totalRequiredCount: 4,
-      availableCapabilities: [],
-      unavailableCapabilities: [],
-      nextAction: "configure_salary" as const,
-      items: [],
-      limitations: []
-    };
-    const safetyEvaluation: SafetyEvaluation = {
-      evaluationId: null,
-      snapshotStatus: "live",
-      computedAt: new Date("2026-08-18T10:00:00.000Z"),
-      asOf: new Date("2026-08-18T10:00:00.000Z"),
-      sourceThrough: new Date("2026-08-01T00:00:00.000Z"),
-      formulaVersion: 1,
-      policyVersion: 1,
-      inputFingerprint: "fp",
-      quality: "complete",
-      currentStage: "building_fortress",
-      nextAction: "configure_reserves",
-      runway: {
-        availability: "available",
-        unavailableReason: null,
-        tier: "healthy",
-        runwayBasisPoints: 45_000,
-        runwayDays: 135,
-        eligibleReserveMinor: 4_50_000_00,
-        essentialBurnMinor: 1_00_000_00,
-        observedCompleteMonthCount: 3,
-        policyDaysPerMonth: 30,
-        criticalThresholdBasisPoints: 30_000,
-        fortifiedThresholdBasisPoints: 60_000
-      },
-      target: {
-        policyTargetMinor: 6_00_000_00,
-        userTargetMinor: null,
-        effectiveTargetMinor: 6_00_000_00,
-        targetSource: "policy",
-        targetMonths: 6,
-        currentGapMinor: 1_50_000_00,
-        currentSurplusMinor: 0
-      },
-      checks: [],
-      limitations: [],
-      essentialBurnEvidence: {
-        averageMonthlyEssentialMinor: 1_00_000_00,
-        observedCompleteMonthCount: 3,
-        quality: "complete"
-      },
-      reserveEvidence: {
-        totalEligibleMinor: 4_50_000_00,
-        instantMinor: 3_00_000_00,
-        tPlusOneMinor: 1_50_000_00,
-        lockedMinor: 0,
-        staleExcludedMinor: 0,
-        currentlyEligibleSourceCount: 2,
-        configuredSourceCount: 2
-      },
-      protectionEvidence: {
-        termCoverState: "complete",
-        healthCoverState: "complete",
-        incomeBasis: "annual_ctc",
-        incomeBasisQuality: "confirmed",
-        termBenchmarkMinor: 10_000_000_00,
-        healthBenchmarkMinor: 1_000_000_00
-      },
-      debtEvidence: {
-        activeDebtCount: 0,
-        highCostDebtCount: 0
-      }
-    };
-
-    render(
-      <DashboardOverview
-        initialStats={stats}
-        initialMonthlySpending={monthlySpending}
-        initialCashflow={cashflow}
-        initialSpendMix={spendMix}
-        initialTopSpending={topSpending}
-        initialRecurringForecast={recurringForecast}
-        initialInvestments={investments}
-        initialBudgets={null}
-        initialDiagnostic={diagnostic}
-        initialSafetyEvaluation={safetyEvaluation}
-      />
-    );
-
-    expect(screen.getByText("Action Hidden")).toBeVisible();
-    expect(screen.queryByText("Action Visible")).not.toBeInTheDocument();
-  });
-
-  it("shows DataReadinessPanel action when initialSafetyEvaluation is missing or nextAction is none", () => {
-    setup();
-    const diagnostic = {
-      computedAt: new Date("2026-08-18T10:00:00.000Z"),
-      sourceThrough: new Date("2026-08-18T10:00:00.000Z"),
-      formulaVersion: 1,
-      policyVersion: 1,
-      overallStatus: "setup_required" as const,
-      readyCount: 1,
-      totalRequiredCount: 4,
-      availableCapabilities: [],
-      unavailableCapabilities: [],
-      nextAction: "configure_salary" as const,
-      items: [],
-      limitations: []
-    };
-
-    const { rerender } = render(
-      <DashboardOverview
-        initialStats={stats}
-        initialMonthlySpending={monthlySpending}
-        initialCashflow={cashflow}
-        initialSpendMix={spendMix}
-        initialTopSpending={topSpending}
-        initialRecurringForecast={recurringForecast}
-        initialInvestments={investments}
-        initialBudgets={null}
-        initialDiagnostic={diagnostic}
-        initialSafetyEvaluation={null}
-      />
-    );
-
-    expect(screen.getByText("Action Visible")).toBeVisible();
-
-    const noneSafetyEvaluation: SafetyEvaluation = {
-      evaluationId: null,
-      snapshotStatus: "live",
-      computedAt: new Date("2026-08-18T10:00:00.000Z"),
-      asOf: new Date("2026-08-18T10:00:00.000Z"),
-      sourceThrough: new Date("2026-08-01T00:00:00.000Z"),
-      formulaVersion: 1,
-      policyVersion: 1,
-      inputFingerprint: "fp",
-      quality: "complete",
-      currentStage: "building_fortress",
-      nextAction: "none",
-      runway: {
-        availability: "available",
-        unavailableReason: null,
-        tier: "healthy",
-        runwayBasisPoints: 45_000,
-        runwayDays: 135,
-        eligibleReserveMinor: 4_50_000_00,
-        essentialBurnMinor: 1_00_000_00,
-        observedCompleteMonthCount: 3,
-        policyDaysPerMonth: 30,
-        criticalThresholdBasisPoints: 30_000,
-        fortifiedThresholdBasisPoints: 60_000
-      },
-      target: {
-        policyTargetMinor: 6_00_000_00,
-        userTargetMinor: null,
-        effectiveTargetMinor: 6_00_000_00,
-        targetSource: "policy",
-        targetMonths: 6,
-        currentGapMinor: 1_50_000_00,
-        currentSurplusMinor: 0
-      },
-      checks: [],
-      limitations: [],
-      essentialBurnEvidence: {
-        averageMonthlyEssentialMinor: 1_00_000_00,
-        observedCompleteMonthCount: 3,
-        quality: "complete"
-      },
-      reserveEvidence: {
-        totalEligibleMinor: 4_50_000_00,
-        instantMinor: 3_00_000_00,
-        tPlusOneMinor: 1_50_000_00,
-        lockedMinor: 0,
-        staleExcludedMinor: 0,
-        currentlyEligibleSourceCount: 2,
-        configuredSourceCount: 2
-      },
-      protectionEvidence: {
-        termCoverState: "complete",
-        healthCoverState: "complete",
-        incomeBasis: "annual_ctc",
-        incomeBasisQuality: "confirmed",
-        termBenchmarkMinor: 10_000_000_00,
-        healthBenchmarkMinor: 1_000_000_00
-      },
-      debtEvidence: {
-        activeDebtCount: 0,
-        highCostDebtCount: 0
-      }
-    };
-
-    rerender(
-      <DashboardOverview
-        initialStats={stats}
-        initialMonthlySpending={monthlySpending}
-        initialCashflow={cashflow}
-        initialSpendMix={spendMix}
-        initialTopSpending={topSpending}
-        initialRecurringForecast={recurringForecast}
-        initialInvestments={investments}
-        initialBudgets={null}
-        initialDiagnostic={diagnostic}
-        initialSafetyEvaluation={noneSafetyEvaluation}
-      />
-    );
-
-    expect(screen.getByText("Action Visible")).toBeVisible();
+    expect(screen.getByText("Swiggy Instamart")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Upcoming" }));
+    expect(screen.getByText("Broadband")).toBeInTheDocument();
   });
 });

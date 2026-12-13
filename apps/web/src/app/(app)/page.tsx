@@ -1,63 +1,65 @@
+import type { Month } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
-import { getBudgetPage } from "@/features/budgets/server/get-budgets";
 import {
   DashboardOverview,
-  DEFAULT_CASHFLOW_RANGE,
   DEFAULT_PANEL_RANGE,
   TOP_SPENDING_LIMIT,
-  getCashflow,
-  getInvestments,
-  getMonthlySpending,
+  getCardsOverview,
+  getInvestmentPulse,
+  getMonthlyPace,
+  getRecentActivity,
   getRecurringForecast,
+  getSalaryPulse,
   getSpendMix,
-  getStats,
   getTopSpending
 } from "@/features/dashboard";
-import { getFinancialDiagnostic } from "@/features/financial-profile/server/get-financial-diagnostic";
-import { getEssentialBurn } from "@/features/financial-safety/server/get-essential-burn";
-import { getSafetyEvaluation } from "@/features/financial-safety/server/get-safety-evaluation";
+
+function currentISTMonth(): Month {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit"
+  }).formatToParts(new Date());
+  const year = parts.find((part) => part.type === "year")?.value ?? "2026";
+  const month = parts.find((part) => part.type === "month")?.value ?? "01";
+  return `${year}-${month}`;
+}
 
 export default async function DashboardPage(): Promise<ReactNode> {
+  const initialPeriod = currentISTMonth();
+
   const [
-    stats,
-    monthlySpending,
-    cashflow,
+    salaryPulse,
+    cardsOverview,
+    monthlyPace,
+    investmentPulse,
     spendMix,
     topSpending,
     recurringForecast,
-    investments,
-    budgets,
-    diagnostic,
-    essentialBurn,
-    safetyEvaluation
+    recentActivity
   ] = await Promise.all([
-    getStats(),
-    getMonthlySpending(),
-    getCashflow(DEFAULT_CASHFLOW_RANGE),
+    getSalaryPulse(initialPeriod),
+    getCardsOverview(initialPeriod),
+    getMonthlyPace(initialPeriod),
+    getInvestmentPulse(initialPeriod),
     getSpendMix(DEFAULT_PANEL_RANGE),
     getTopSpending(DEFAULT_PANEL_RANGE, TOP_SPENDING_LIMIT),
     getRecurringForecast(DEFAULT_PANEL_RANGE),
-    getInvestments(),
-    getBudgetPage(false, 200),
-    getFinancialDiagnostic(),
-    getEssentialBurn(),
-    getSafetyEvaluation()
+    getRecentActivity(8)
   ]);
 
   return (
     <DashboardOverview
-      initialStats={stats}
-      initialMonthlySpending={monthlySpending}
-      initialCashflow={cashflow}
+      initialPeriod={initialPeriod}
+      initialSalaryPulse={salaryPulse}
+      initialCardsOverview={cardsOverview}
+      initialMonthlyPace={monthlyPace}
+      initialInvestmentPulse={investmentPulse}
       initialSpendMix={spendMix}
       initialTopSpending={topSpending}
       initialRecurringForecast={recurringForecast}
-      initialInvestments={investments}
-      initialBudgets={budgets}
-      initialDiagnostic={diagnostic}
-      initialEssentialBurn={essentialBurn}
-      initialSafetyEvaluation={safetyEvaluation}
+      initialRecentActivity={recentActivity}
     />
   );
 }

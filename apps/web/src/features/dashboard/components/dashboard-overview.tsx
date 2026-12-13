@@ -1,161 +1,168 @@
 "use client";
 
-import {
-  formatSignedCompactMinor,
-  type BudgetPage,
-  type CashflowResponse,
-  type DashboardInvestments,
-  type DashboardStats,
-  type EssentialBurnResponse,
-  type FinancialDiagnostic,
-  type MonthlySpending,
-  type RecurringForecast,
-  type SafetyEvaluation,
-  type SpendMix,
-  type TopSpendingItem
+import type {
+  CardsOverview,
+  InvestmentPulse,
+  Month,
+  MonthlyPace,
+  RecentActivityItem,
+  RecurringForecast,
+  SalaryPulse,
+  SpendMix,
+  TopSpendingItem
 } from "@treasury-ops/shared";
-import { ArrowUpRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
-import { BlurText, ShinyText, SpotlightCard } from "@/components/bits";
-import { BudgetDashboardPanel } from "@/features/budgets";
-import { DataReadinessPanel } from "@/features/financial-profile";
-import { EssentialBurnCard, SafetyStatusPanel } from "@/features/financial-safety";
-import { usePrivacy } from "@/lib/privacy/privacy-context";
+import { useCardsOverview } from "../hooks/use-cards-overview";
+import { useInvestmentPulse } from "../hooks/use-investment-pulse";
+import { useMonthlyPace } from "../hooks/use-monthly-pace";
+import { useRecentActivity } from "../hooks/use-recent-activity";
+import { useSalaryPulse } from "../hooks/use-salary-pulse";
+import { ActivityCommitmentsPanel } from "./activity-commitments-panel";
+import { CardsPulsePanel } from "./cards-pulse-panel";
+import { InvestmentPulsePanel } from "./investment-pulse-panel";
+import { MonthBreakdownPanel } from "./month-breakdown-panel";
+import { MonthlyPacePanel } from "./monthly-pace-panel";
+import { SalaryPulseHero } from "./salary-pulse-hero";
 
-import { useInvestments } from "../hooks/use-investments";
-import { useMonthlySpending } from "../hooks/use-monthly-spending";
-import { useStats } from "../hooks/use-stats";
-import { DEFAULT_CASHFLOW_RANGE, DEFAULT_PANEL_RANGE } from "../model/defaults";
-import { CashFlowPanel } from "./cash-flow-panel";
-import { InvestmentsPanel } from "./investments-panel";
-import { MonthlySpendingPanel } from "./monthly-spending-panel";
-import { RecurringPanel } from "./recurring-panel";
-import { SpendMixPanel } from "./spend-mix-panel";
-import { StatCards } from "./stat-cards";
-import { TopSpendingPanel } from "./top-spending-panel";
+function shiftMonth(month: Month, delta: number): Month {
+  const [yPart, mPart] = month.split("-");
+  const date = new Date(Date.UTC(Number(yPart), Number(mPart) - 1 + delta, 1));
+  const year = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  return `${year}-${m}`;
+}
 
-type DashboardOverviewProps = Readonly<{
-  initialStats: DashboardStats | null;
-  initialMonthlySpending: MonthlySpending | null;
-  initialCashflow: CashflowResponse;
+function formatMonthHeading(month: Month): string {
+  const [yPart, mPart] = month.split("-");
+  const date = new Date(Date.UTC(Number(yPart), Number(mPart) - 1, 1));
+  return new Intl.DateTimeFormat("en-IN", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC"
+  }).format(date);
+}
+
+export type DashboardOverviewProps = Readonly<{
+  initialPeriod: Month;
+  initialSalaryPulse: SalaryPulse | null;
+  initialCardsOverview: CardsOverview | null;
+  initialMonthlyPace: MonthlyPace | null;
+  initialInvestmentPulse: InvestmentPulse | null;
   initialSpendMix: SpendMix;
   initialTopSpending: TopSpendingItem[];
   initialRecurringForecast: RecurringForecast;
-  initialInvestments: DashboardInvestments;
-  initialBudgets: BudgetPage | null;
-  initialDiagnostic?: FinancialDiagnostic | null;
-  initialEssentialBurn?: EssentialBurnResponse | null;
-  initialSafetyEvaluation?: SafetyEvaluation | null;
+  initialRecentActivity: RecentActivityItem[];
 }>;
 
 export function DashboardOverview({
-  initialStats,
-  initialMonthlySpending,
-  initialCashflow,
+  initialPeriod,
+  initialSalaryPulse,
+  initialCardsOverview,
+  initialMonthlyPace,
+  initialInvestmentPulse,
   initialSpendMix,
   initialTopSpending,
   initialRecurringForecast,
-  initialInvestments,
-  initialBudgets,
-  initialDiagnostic = null,
-  initialEssentialBurn = null,
-  initialSafetyEvaluation = null
+  initialRecentActivity
 }: DashboardOverviewProps): ReactNode {
-  const { privacyMode } = usePrivacy();
-  const statsQuery = useStats(initialStats);
-  const monthlySpendingQuery = useMonthlySpending(initialMonthlySpending);
-  const investmentsQuery = useInvestments(initialInvestments);
-  const stats = statsQuery.data ?? initialStats;
-  const monthlySpending = monthlySpendingQuery.data ?? initialMonthlySpending;
-  const investments = investmentsQuery.data ?? initialInvestments;
+  const [period, setPeriod] = useState<Month>(initialPeriod);
+  const isCurrentMonth = period === initialPeriod;
 
-  const statusLine =
-    stats === null
-      ? "Live cash flow, spending distribution, and upcoming commitments"
-      : privacyMode
-        ? `${stats.period} · Privacy mode active`
-        : stats.savingsRate.valuePct !== null
-          ? `${formatSignedCompactMinor(stats.spent.valueMinor)} spent in ${stats.period} · ${Math.round(stats.savingsRate.valuePct)}% savings rate`
-          : `${formatSignedCompactMinor(stats.spent.valueMinor)} spent in ${stats.period}`;
+  const salaryPulseQuery = useSalaryPulse(period, initialSalaryPulse);
+  const cardsOverviewQuery = useCardsOverview(period, initialCardsOverview);
+  const monthlyPaceQuery = useMonthlyPace(period, initialMonthlyPace);
+  const investmentPulseQuery = useInvestmentPulse(period, initialInvestmentPulse);
+  const recentActivityQuery = useRecentActivity(8, initialRecentActivity);
+
+  const salaryPulse = salaryPulseQuery.data ?? (isCurrentMonth ? initialSalaryPulse : null);
+  const cardsOverview = cardsOverviewQuery.data ?? (isCurrentMonth ? initialCardsOverview : null);
+  const monthlyPace = monthlyPaceQuery.data ?? (isCurrentMonth ? initialMonthlyPace : null);
+  const investmentPulse =
+    investmentPulseQuery.data ?? (isCurrentMonth ? initialInvestmentPulse : null);
+  const recentActivity = recentActivityQuery.data ?? initialRecentActivity;
 
   return (
-    <section className="flex flex-col gap-6 pt-4">
-      {/* Editorial Hero inspired by commute-tracker */}
-      <header className="grid gap-6 pb-2 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-        <div>
-          <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-            <BlurText text="Financial overview" />
-          </h1>
-          <div className="mt-4 flex items-center gap-3">
-            <span className="live-dot text-income" aria-hidden="true" />
-            <ShinyText text={statusLine} className="text-lg font-medium sm:text-xl" />
+    <section className="flex flex-col gap-6 pt-2">
+      {/* Compact Top Control Bar */}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center gap-1 rounded-full border border-line bg-panel px-1.5 py-1 shadow-sm backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => setPeriod((current) => shiftMonth(current, -1))}
+              aria-label="Previous month"
+              className="grid h-7 w-7 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <h1 className="min-w-[136px] px-2 text-center text-sm font-semibold tracking-tight text-foreground sm:text-base">
+              {formatMonthHeading(period)}
+            </h1>
+            <button
+              type="button"
+              onClick={() => setPeriod((current) => shiftMonth(current, 1))}
+              disabled={isCurrentMonth}
+              aria-label="Next month"
+              className="grid h-7 w-7 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
-          <p className="mt-1.5 text-sm text-foreground-muted">
-            Live cash flow, spending distribution, and upcoming commitments.
-          </p>
+
+          {salaryPulse !== null ? (
+            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-muted/50 px-3 py-1 font-mono text-2xs text-foreground-muted">
+              <span className="live-dot text-income" aria-hidden="true" />
+              <span>
+                Day {salaryPulse.daysElapsed} of {salaryPulse.daysInMonth}
+                {salaryPulse.daysRemaining > 0
+                  ? ` · ${salaryPulse.daysRemaining}d left`
+                  : " · Closed"}
+              </span>
+            </div>
+          ) : null}
         </div>
 
-        <SpotlightCard
-          spotlightColor="var(--color-chart-1)"
-          className="flex items-center justify-between gap-4 p-4 sm:p-5"
-        >
-          <div className="min-w-0">
-            <p className="font-mono text-2xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">
-              Quick jump
-            </p>
-            <p className="mt-1 text-sm font-medium text-foreground">
-              Explore full ledger or monthly breakdown
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/transactions"
-              className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-elevated px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent/50"
-            >
-              Ledger
-              <ArrowUpRight className="h-3.5 w-3.5 text-foreground-muted" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/reports"
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-muted/70 px-3.5 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:text-foreground"
-            >
-              Reports
-            </Link>
-          </div>
-        </SpotlightCard>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/safety"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-income" aria-hidden="true" />
+            Safety
+          </Link>
+          <Link
+            href="/transactions"
+            className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-elevated px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent"
+          >
+            Ledger
+          </Link>
+        </div>
       </header>
 
-      <SafetyStatusPanel initialData={initialSafetyEvaluation} />
+      {/* Row 1: Salary & Monthly Money Pulse */}
+      {salaryPulse !== null ? <SalaryPulseHero pulse={salaryPulse} /> : null}
 
-      <DataReadinessPanel
-        initialDiagnostic={initialDiagnostic}
-        showAction={!initialSafetyEvaluation || initialSafetyEvaluation.nextAction === "none"}
-      />
+      {/* Row 2: All Credit Cards Overview & Graphs */}
+      {cardsOverview !== null ? <CardsPulsePanel overview={cardsOverview} /> : null}
 
-      <EssentialBurnCard initialData={initialEssentialBurn} />
-
-      {stats === null ? null : <StatCards stats={stats} />}
-
-      {monthlySpending === null ? null : <MonthlySpendingPanel spending={monthlySpending} />}
-
-      <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <CashFlowPanel initialCashflow={initialCashflow} initialRange={DEFAULT_CASHFLOW_RANGE} />
-        <SpendMixPanel initialSpendMix={initialSpendMix} initialRange={DEFAULT_PANEL_RANGE} />
-      </div>
-
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <TopSpendingPanel initialItems={initialTopSpending} initialRange={DEFAULT_PANEL_RANGE} />
-        <RecurringPanel
-          initialForecast={initialRecurringForecast}
-          initialRange={DEFAULT_PANEL_RANGE}
+      {/* Row 3: Monthly Burn Pace + Spend Mix & Top Categories */}
+      <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+        {monthlyPace !== null ? <MonthlyPacePanel pace={monthlyPace} /> : null}
+        <MonthBreakdownPanel
+          spendMix={initialSpendMix}
+          topSpending={initialTopSpending}
+          salaryMinor={salaryPulse?.salaryMinor ?? 0}
         />
       </div>
 
-      <BudgetDashboardPanel page={initialBudgets} />
-
-      <InvestmentsPanel investments={investments} />
+      {/* Row 4: Investments Pulse + Live Activity & Upcoming Commitments */}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        {investmentPulse !== null ? <InvestmentPulsePanel pulse={investmentPulse} /> : null}
+        <ActivityCommitmentsPanel recent={recentActivity} recurring={initialRecurringForecast} />
+      </div>
     </section>
   );
 }

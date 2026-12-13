@@ -17,21 +17,26 @@ function clampPct(value: number): number {
   return Math.min(100, value);
 }
 
+function formatSignedExactMinor(minor: number): string {
+  const rounded = Math.round(minor);
+  return `${rounded < 0 ? "−" : ""}${formatMinor(Math.abs(rounded))}`;
+}
+
 export function SalaryPulseHero({ pulse }: SalaryPulseHeroProps): ReactNode {
   const { privacyMode } = usePrivacy();
 
-  const fmt = (minor: number): string => (privacyMode ? "₹ ••••••" : formatMinor(minor));
+  const fmt = (minor: number): string => (privacyMode ? "₹ ••••••" : formatSignedExactMinor(minor));
   const fmtCompact = (minor: number): string =>
     privacyMode ? "₹ ••••" : formatSignedCompactMinor(minor);
 
-  const base =
-    pulse.salaryMinor > 0 ? pulse.salaryMinor : Math.max(1, pulse.spentMinor + pulse.investedMinor);
+  const base = Math.max(1, pulse.salaryMinor, pulse.spentMinor + pulse.investedMinor);
   const spentWidth = clampPct((pulse.spentMinor / base) * 100);
   const investedWidth = clampPct((pulse.investedMinor / base) * 100);
   const committedWidth = clampPct(
     (Math.min(pulse.committedRemainingMinor, Math.max(0, pulse.leftOfSalaryMinor)) / base) * 100
   );
   const freeWidth = clampPct(100 - spentWidth - investedWidth - committedWidth);
+  const isOverSalary = pulse.leftOfSalaryMinor < 0;
 
   const salaryLabel =
     pulse.salarySource === "configured"
@@ -50,18 +55,24 @@ export function SalaryPulseHero({ pulse }: SalaryPulseHeroProps): ReactNode {
               Monthly Salary Pulse
             </p>
             <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="tnum text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              <span
+                className={`tnum text-3xl font-bold tracking-tight sm:text-4xl ${
+                  isOverSalary ? "text-expense" : "text-foreground"
+                }`}
+              >
                 {privacyMode ? (
                   "₹ ••••••"
                 ) : (
                   <CountUp
-                    value={pulse.leftOfSalaryMinor}
-                    format={(value) => formatMinor(Math.round(value))}
+                    value={Math.abs(pulse.leftOfSalaryMinor)}
+                    format={(value) =>
+                      `${isOverSalary ? "−" : ""}${formatMinor(Math.round(value))}`
+                    }
                   />
                 )}
               </span>
               <span className="text-sm font-medium text-foreground-muted">
-                left of current salary
+                {isOverSalary ? "over current salary" : "left of current salary"}
               </span>
             </div>
             <p className="mt-1 text-sm text-foreground-muted">

@@ -233,4 +233,43 @@ describe("DashboardOverview (redesigned)", () => {
     await user.click(screen.getByRole("button", { name: "Upcoming" }));
     expect(screen.getByText("Broadband")).toBeInTheDocument();
   });
+
+  it("renders overspent past months with negative leftOfSalaryMinor without crashing", () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const overspentPulse: SalaryPulse = {
+      ...salaryPulse,
+      period: "2026-11",
+      daysInMonth: 30,
+      daysElapsed: 30,
+      daysRemaining: 0,
+      spentMinor: 15_000_000,
+      investedMinor: 1_350_000,
+      savedMinor: -5_000_000,
+      leftOfSalaryMinor: -6_350_000,
+      committedRemainingMinor: 0,
+      freeToSpendMinor: -6_350_000,
+      dailySafeSpendMinor: 0,
+      savingsRatePct: -50
+    };
+
+    render(
+      <QueryClientProvider client={client}>
+        <PrivacyProvider>
+          <DashboardOverview
+            initialPeriod="2026-11"
+            initialSalaryPulse={overspentPulse}
+            initialCardsOverview={cardsOverview}
+            initialMonthlyPace={monthlyPace}
+            initialInvestmentPulse={investmentPulse}
+            initialSpendMix={spendMix}
+            initialTopSpending={topSpending}
+            initialRecurringForecast={recurringForecast}
+            initialRecentActivity={recentActivity}
+          />
+        </PrivacyProvider>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText(/over current salary/i)).toBeInTheDocument();
+  });
 });

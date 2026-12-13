@@ -28,6 +28,7 @@ import {
   Sparkles,
   Target,
   TrendingUp,
+  Trophy,
   Upload
 } from "lucide-react";
 import Link from "next/link";
@@ -40,6 +41,7 @@ import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { KeyboardShortcutsDialog } from "@/components/ui/keyboard-shortcuts-dialog";
 import { CreateTxnSheet } from "@/features/transactions/components/create-txn-sheet";
+import type { AuroraStops } from "@/lib/aurora";
 import { usePrivacy } from "@/lib/privacy/privacy-context";
 import type { Theme } from "@/lib/theme";
 
@@ -49,6 +51,7 @@ const SIDEBAR_COMPACT_KEY = "treasury-ops-sidebar-compact";
 
 const LINK_ICONS: Record<string, ReactNode> = {
   "/": <Compass className="h-4 w-4" />,
+  "/lifetime": <Trophy className="h-4 w-4" />,
   "/insights": <Sparkles className="h-4 w-4" />,
   "/reports": <BarChart3 className="h-4 w-4" />,
   "/transactions": <Receipt className="h-4 w-4" />,
@@ -86,10 +89,11 @@ const SIDEBAR_GROUPS: readonly LineSidebarGroup[] = APP_HUBS.map((hub) => ({
 export type AppShellProps = Readonly<{
   email: string;
   theme: Theme | null;
+  auroraStops?: AuroraStops;
   children: ReactNode;
 }>;
 
-export function AppShell({ email, theme, children }: AppShellProps): ReactNode {
+export function AppShell({ email, theme, auroraStops, children }: AppShellProps): ReactNode {
   const pathname = usePathname() ?? "/";
   const hub = hubForPathname(pathname);
   const { privacyMode, togglePrivacyMode } = usePrivacy();
@@ -168,7 +172,7 @@ export function AppShell({ email, theme, children }: AppShellProps): ReactNode {
       >
         <Aurora
           key={isLight ? "light" : "dark"}
-          colorStops={hub.aurora}
+          colorStops={auroraStops ?? hub.aurora}
           amplitude={0.9}
           blend={0.6}
           speed={0.5}

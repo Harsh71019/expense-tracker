@@ -3,12 +3,18 @@ import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { getSession } from "@/lib/api/session";
+import { resolveAuroraStops } from "@/lib/aurora";
+import { getStoredAurora } from "@/lib/aurora-server";
 import { getStoredTheme } from "@/lib/theme-server";
 
 export default async function AppLayout({
   children
 }: Readonly<{ children: ReactNode }>): Promise<ReactNode> {
-  const [session, theme] = await Promise.all([getSession(), getStoredTheme()]);
+  const [session, theme, aurora] = await Promise.all([
+    getSession(),
+    getStoredTheme(),
+    getStoredAurora()
+  ]);
   if (session === null) {
     redirect("/login");
   }
@@ -21,7 +27,7 @@ export default async function AppLayout({
       >
         Skip to content
       </a>
-      <AppShell email={session.user.email} theme={theme}>
+      <AppShell email={session.user.email} theme={theme} auroraStops={resolveAuroraStops(aurora)}>
         {children}
       </AppShell>
     </>

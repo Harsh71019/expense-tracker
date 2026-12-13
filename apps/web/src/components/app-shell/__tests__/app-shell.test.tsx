@@ -11,8 +11,13 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() })
 }));
 
+const auroraPropsSpy = vi.hoisted(() => vi.fn());
+
 vi.mock("@/components/bits", () => ({
-  Aurora: () => null,
+  Aurora: (props: Record<string, unknown>) => {
+    auroraPropsSpy(props);
+    return null;
+  },
   LineSidebar: () => <nav aria-label="Primary navigation" />
 }));
 
@@ -32,6 +37,7 @@ vi.mock("@/components/ui/keyboard-shortcuts-dialog", () => ({
 describe("AppShell", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    auroraPropsSpy.mockClear();
   });
 
   it("omits theme and visibility toggles from the sidebar and renders the visibility button outside it", async () => {
@@ -66,5 +72,25 @@ describe("AppShell", () => {
       expect(desktopVisibilityButton).toHaveAttribute("aria-label", "Show amounts");
       expect(desktopVisibilityButton).toHaveAttribute("aria-pressed", "true");
     }
+  });
+
+  it("passes custom auroraStops to the Aurora backdrop", () => {
+    render(
+      <PrivacyProvider>
+        <AppShell
+          email="harsh@example.com"
+          theme="dark"
+          auroraStops={["#f97316", "#ec4899", "#8b5cf6"]}
+        >
+          <p>Content</p>
+        </AppShell>
+      </PrivacyProvider>
+    );
+
+    expect(auroraPropsSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        colorStops: ["#f97316", "#ec4899", "#8b5cf6"]
+      })
+    );
   });
 });

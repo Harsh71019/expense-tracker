@@ -21,6 +21,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/lib/api/session", () => ({ getSession: async () => mocks.session }));
 vi.mock("@/lib/theme-server", () => ({ getStoredTheme: async () => "light" }));
+vi.mock("@/lib/aurora-server", () => ({ getStoredAurora: async () => ({ kind: "default" }) }));
 vi.mock("@/components/mobile-bottom-nav", () => ({
   MobileBottomNav: () => <nav>Mobile navigation</nav>
 }));

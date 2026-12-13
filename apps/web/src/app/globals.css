@@ -9,6 +9,7 @@
   --color-surface: #f6f7fb;
   --color-surface-muted: #edf0f7;
   --color-surface-elevated: #ffffff;
+  --panel-base: #ffffff;
   --color-panel: rgba(255, 255, 255, 0.84);
   --color-border: rgba(15, 23, 42, 0.1);
   --color-line: rgba(15, 23, 42, 0.08);
@@ -156,6 +157,7 @@
     --color-surface: #06070b;
     --color-surface-muted: #0b0c10;
     --color-surface-elevated: #16171d;
+    --panel-base: #111111;
     --color-panel: #111111;
     --color-border: rgba(255, 255, 255, 0.08);
     --color-line: rgba(255, 255, 255, 0.08);
@@ -192,6 +194,7 @@
   --color-surface: #f6f7fb;
   --color-surface-muted: #edf0f7;
   --color-surface-elevated: #ffffff;
+  --panel-base: #ffffff;
   --color-panel: rgba(255, 255, 255, 0.84);
   --color-border: rgba(15, 23, 42, 0.1);
   --color-line: rgba(15, 23, 42, 0.08);
@@ -226,6 +229,7 @@
   --color-surface: #06070b;
   --color-surface-muted: #0b0c10;
   --color-surface-elevated: #16171d;
+  --panel-base: #111111;
   --color-panel: #111111;
   --color-border: rgba(255, 255, 255, 0.08);
   --color-line: rgba(255, 255, 255, 0.08);
@@ -329,6 +333,10 @@
   --color-accent-strong: var(--accent-choice-dark-strong);
   --color-accent-foreground: var(--accent-choice-dark-foreground);
   --color-accent-glow: var(--accent-choice-dark-glow);
+}
+
+:root[data-card-opacity] {
+  --color-panel: color-mix(in srgb, var(--panel-base) var(--card-opacity, 85%), transparent);
 }
 
 body {
@@ -480,6 +488,91 @@ body,
   border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-line));
   box-shadow: var(--shadow-panel), var(--shadow-glow);
   transform: translateY(-1px);
+}
+
+/* Modern Web Guidance: Brand-consistent native range slider */
+.range-slider {
+  --slider-track-size: 0.5rem;
+  --slider-thumb-size: 1.25rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: var(--color-line-strong);
+  --slider-fill-color: var(--color-accent);
+  --slider-thumb-color: var(--color-accent);
+  --slider-direction: to right;
+  --slider-progress: calc(
+    progress(var(--control-value, 85), var(--attr-min, 35), var(--attr-max, 100)) * 100%
+  );
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  .range-slider {
+    --slider-progress: calc(
+      (var(--control-value, 85) - var(--attr-min, 35)) /
+      (var(--attr-max, 100) - var(--attr-min, 35)) * 100%
+    );
+  }
+}
+
+.range-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border: 2px solid var(--color-surface);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.range-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+.range-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+.range-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid var(--color-surface);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.range-slider:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
 }
 
 .tnum {

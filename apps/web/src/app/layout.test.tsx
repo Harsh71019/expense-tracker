@@ -11,7 +11,12 @@ const mocks = vi.hoisted(
       | { kind: "default" }
       | { kind: "preset"; preset: "ocean" }
       | { kind: "custom"; color: "#1d4ed8" };
-  } => ({ theme: "dark", accent: { kind: "preset", preset: "ocean" } })
+    cardOpacity: { kind: "default" } | { kind: "custom"; value: number };
+  } => ({
+    theme: "dark",
+    accent: { kind: "preset", preset: "ocean" },
+    cardOpacity: { kind: "default" }
+  })
 );
 
 vi.mock("next/font/google", () => ({
@@ -21,6 +26,9 @@ vi.mock("next/font/google", () => ({
 
 vi.mock("../lib/theme-server", () => ({ getStoredTheme: async () => mocks.theme }));
 vi.mock("../lib/accent-server", () => ({ getStoredAccent: async () => mocks.accent }));
+vi.mock("../lib/card-opacity-server", () => ({
+  getStoredCardOpacity: async () => mocks.cardOpacity
+}));
 vi.mock("../components/ui/sonner", () => ({
   Toaster: ({ theme }: Readonly<{ theme?: string }>): ReactNode => (
     <div aria-label="Application notifications" data-toaster-theme={theme} />
@@ -59,11 +67,14 @@ describe("RootLayout", () => {
 
   it("applies validated custom properties before rendering", async () => {
     mocks.accent = { kind: "custom", color: "#1d4ed8" };
+    mocks.cardOpacity = { kind: "custom", value: 65 };
     render(await RootLayout({ children: <p>Custom accent</p> }));
 
     expect(document.documentElement).toHaveAttribute("data-accent", "custom");
     expect(document.documentElement.style.getPropertyValue("--accent-choice-light")).toBe(
       "#1d4ed8"
     );
+    expect(document.documentElement).toHaveAttribute("data-card-opacity", "custom");
+    expect(document.documentElement.style.getPropertyValue("--card-opacity")).toBe("65%");
   });
 });

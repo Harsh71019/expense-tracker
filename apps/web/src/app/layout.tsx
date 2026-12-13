@@ -1,10 +1,12 @@
 import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import "./globals.css";
 import { accentChoiceStyle, accentDataAttribute } from "../lib/accent-style";
 import { getStoredAccent } from "../lib/accent-server";
+import { cardOpacityDataAttribute, cardOpacityStyle } from "../lib/card-opacity";
+import { getStoredCardOpacity } from "../lib/card-opacity-server";
 import { getStoredTheme } from "../lib/theme-server";
 import { QueryProvider } from "../lib/query/provider";
 import { Toaster } from "../components/ui/sonner";
@@ -39,14 +41,25 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children
 }: Readonly<{ children: ReactNode }>): Promise<ReactNode> {
-  const [theme, accent] = await Promise.all([getStoredTheme(), getStoredAccent()]);
+  const [theme, accent, cardOpacity] = await Promise.all([
+    getStoredTheme(),
+    getStoredAccent(),
+    getStoredCardOpacity()
+  ]);
+  const accentStyle = accentChoiceStyle(accent);
+  const opacityStyle = cardOpacityStyle(cardOpacity);
+  const htmlStyle: CSSProperties | undefined =
+    accentStyle === undefined && opacityStyle === undefined
+      ? undefined
+      : { ...accentStyle, ...opacityStyle };
 
   return (
     <html
       lang="en-IN"
       data-theme={theme ?? undefined}
       data-accent={accentDataAttribute(accent)}
-      style={accentChoiceStyle(accent)}
+      data-card-opacity={cardOpacityDataAttribute(cardOpacity)}
+      style={htmlStyle}
       className={`${bricolage.variable} ${geistMono.variable}`}
     >
       {/* ColorZilla injects cz-shortcut-listen on body before React hydrates. */}

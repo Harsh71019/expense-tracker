@@ -12,6 +12,7 @@ import {
   getRecurringForecast,
   getSalaryPulse,
   getSpendMix,
+  getSpendingQuotes,
   getTopSpending
 } from "@/features/dashboard";
 
@@ -37,7 +38,8 @@ export default async function DashboardPage(): Promise<ReactNode> {
     spendMix,
     topSpending,
     recurringForecast,
-    recentActivity
+    recentActivity,
+    spendingQuotes
   ] = await Promise.all([
     getSalaryPulse(initialPeriod),
     getCardsOverview(initialPeriod),
@@ -46,7 +48,8 @@ export default async function DashboardPage(): Promise<ReactNode> {
     getSpendMix(DEFAULT_PANEL_RANGE),
     getTopSpending(DEFAULT_PANEL_RANGE, TOP_SPENDING_LIMIT),
     getRecurringForecast(DEFAULT_PANEL_RANGE),
-    getRecentActivity(8)
+    getRecentActivity(8),
+    getSpendingQuotes(initialPeriod)
   ]);
 
   return (
@@ -60,6 +63,7 @@ export default async function DashboardPage(): Promise<ReactNode> {
       initialTopSpending={topSpending}
       initialRecurringForecast={recurringForecast}
       initialRecentActivity={recentActivity}
+      initialSpendingQuotes={spendingQuotes}
     />
   );
 }

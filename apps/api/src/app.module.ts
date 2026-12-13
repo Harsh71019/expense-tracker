@@ -53,6 +53,7 @@ import { OpenApiModule } from "./openapi/openapi.module.js";
 import { PendingTransactionsModule } from "./pending-transactions/pending-transactions.module.js";
 import { RecurringModule } from "./recurring/recurring.module.js";
 import { RecurringDetectionModule } from "./recurring-detection/recurring-detection.module.js";
+import { RetirementModule } from "./retirement/retirement.module.js";
 import { SpendingChangeDetectionModule } from "./spending-change-detection/spending-change-detection.module.js";
 import { TransactionReconciliationHookModule } from "./recurring/transaction-reconciliation-hook.module.js";
 import { ReceivablesModule } from "./receivables/receivables.module.js";
@@ -129,6 +130,7 @@ function isUnthrottledPath(context: ExecutionContext): boolean {
     PendingTransactionsModule,
     BudgetsModule,
     DashboardModule,
+    RetirementModule,
     OpenApiModule,
     LoggerModule.forRootAsync({
       inject: [RuntimeConfigService, LoggingContextService],

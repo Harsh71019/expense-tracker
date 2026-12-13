@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MonthlySpendingSchema } from "./dashboard.js";
+import { MonthlySpendingSchema, SpendingQuotesResponseSchema } from "./dashboard.js";
 
 describe("MonthlySpendingSchema", () => {
   it("parses month-to-date spending and coerces bucket timestamps", () => {
@@ -33,5 +33,40 @@ describe("MonthlySpendingSchema", () => {
         weekly: []
       })
     ).toThrow();
+  });
+
+  it("validates spending quotes response contract", () => {
+    const parsed = SpendingQuotesResponseSchema.parse({
+      featured: {
+        id: "buffett-after-saving",
+        quote: "Do not save what is left after spending, but spend what is left after saving.",
+        author: "Warren Buffett",
+        category: "budgeting",
+        actionTip: "Transfer your monthly savings on payday before discretionary spending begins.",
+        estimatedMonthlyImpactNote: "Protects 15–30% of salary automatically."
+      },
+      quotes: [
+        {
+          id: "buffett-after-saving",
+          quote: "Do not save what is left after spending, but spend what is left after saving.",
+          author: "Warren Buffett",
+          category: "budgeting",
+          actionTip:
+            "Transfer your monthly savings on payday before discretionary spending begins.",
+          estimatedMonthlyImpactNote: "Protects 15–30% of salary automatically."
+        }
+      ],
+      context: {
+        dateKey: "2026-12-14",
+        topDrainCategory: "Dining",
+        topDrainMinor: 12_000_00,
+        savingsRatePct: 28.5,
+        sampleMonthlyCutMinor: 1_200_00,
+        sampleTenYearCorpusMinor: 276_046_00
+      }
+    });
+
+    expect(parsed.featured.author).toBe("Warren Buffett");
+    expect(parsed.context.sampleMonthlyCutMinor).toBe(1_200_00);
   });
 });

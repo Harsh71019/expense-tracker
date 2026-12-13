@@ -220,8 +220,12 @@ describe("DashboardOverview (redesigned)", () => {
     expect(screen.getByText(/Investments pulse/i)).toBeInTheDocument();
     expect(screen.getByText("Swiggy Instamart")).toBeInTheDocument();
 
-    // Safety link exists, but safety panels are moved to /safety
+    // Safety and Retirement links exist, and safety panels are moved to /safety
     expect(screen.getByRole("link", { name: /Safety/i })).toHaveAttribute("href", "/safety");
+    expect(screen.getByRole("link", { name: /Retirement/i })).toHaveAttribute(
+      "href",
+      "/retirement"
+    );
     expect(screen.queryByText(/Essential Burn/i)).not.toBeInTheDocument();
   });
 

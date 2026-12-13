@@ -48,8 +48,11 @@ import {
   ReceivableMutationResultSchema,
   ReceivablePageSchema,
   ReceivableSchema,
+  RetirementBaselineSchema,
+  RetirementSimulateResponseSchema,
   ReverseAssetPositionEventResultSchema,
-  ReverseAssetFundingResultSchema
+  ReverseAssetFundingResultSchema,
+  SpendingQuotesResponseSchema
 } from "@treasury-ops/shared";
 import { GenericContainer } from "testcontainers";
 import type { StartedTestContainer } from "testcontainers";
@@ -1875,6 +1878,67 @@ describe("production HTTP composition", () => {
     expect(currentPosition.quantityMicroUnits).toBe(1_000_000);
   });
 
+  it("serves dashboard spending quotes and retirement baseline/simulation endpoints", async () => {
+    const quotesResponse = await fetch(`${baseUrl}/api/v1/dashboard/spending-quotes`, {
+      headers: { cookie: sessionA }
+    });
+    expect(quotesResponse.status).toBe(200);
+    const quotes = await parseResponse(quotesResponse, SpendingQuotesResponseSchema);
+    expect(quotes.quotes.length).toBeGreaterThanOrEqual(5);
+    expect(quotes.context.sampleMonthlyCutMinor).toBeGreaterThan(0);
+
+    const baselineResponse = await fetch(`${baseUrl}/api/v1/retirement/baseline`, {
+      headers: { cookie: sessionA }
+    });
+    expect(baselineResponse.status).toBe(200);
+    expect(baselineResponse.headers.get("cache-control")).toBe("no-store");
+    const baseline = await parseResponse(baselineResponse, RetirementBaselineSchema);
+    expect(baseline.presets.length).toBeGreaterThanOrEqual(3);
+
+    // Session B baseline remains isolated from session A's accounts/assets
+    const baselineBResponse = await fetch(`${baseUrl}/api/v1/retirement/baseline`, {
+      headers: { cookie: sessionB }
+    });
+    expect(baselineBResponse.status).toBe(200);
+    const baselineB = await parseResponse(baselineBResponse, RetirementBaselineSchema);
+    expect(baselineB.currentInvestedCorpusMinor).toBe(0);
+
+    const simulateResponse = await fetch(`${baseUrl}/api/v1/retirement/simulate`, {
+      method: "POST",
+      headers: { ...JSON_HEADERS, cookie: sessionA },
+      body: JSON.stringify({
+        netMonthlySalaryMinor: 150_000_00,
+        monthlySavingsMinor: 45_000_00,
+        currentCorpusMinor: 500_000_00,
+        horizonYears: 20,
+        expectedReturnBps: 1_200,
+        inflationBps: 600,
+        annualStepUpBps: 500,
+        passiveYieldBps: 400,
+        targetMonthlyExpenseMinor: 50_000_00,
+        customMilestones: [
+          {
+            id: "e2e-pc",
+            name: "Custom RTX PC",
+            category: "tech",
+            priceMinor: 25_000_000
+          }
+        ]
+      })
+    });
+    expect(simulateResponse.status).toBe(200);
+    expect(simulateResponse.headers.get("cache-control")).toBe("no-store");
+    const simulation = await parseResponse(simulateResponse, RetirementSimulateResponseSchema);
+    expect(simulation.yearlySeries).toHaveLength(20);
+    expect(simulation.savingsRateMatrix.length).toBe(6);
+    expect(simulation.milestones.some((item) => item.id === "e2e-pc" && item.isCustom)).toBe(true);
+    expect(simulation.purchasingPowerSummary).toHaveLength(3);
+    expect(simulation.summary.finalCorpusNominalMinor).toBeGreaterThan(
+      simulation.summary.totalContributedMinor
+    );
+    expect(simulation.summary.monthlyPassiveIncomeNominalMinor).toBeGreaterThan(0);
+  });
+
   it("automatically probes every secured OpenAPI operation for an auth boundary", async () => {
     const spec = new OpenApiController().getSpec();
     const securedOperations = Object.entries(spec.paths ?? {}).flatMap(([path, pathItem]) =>
@@ -1895,7 +1959,10 @@ describe("production HTTP composition", () => {
         { method: "get", path: "/v1/financial-profile/debts" },
         { method: "post", path: "/v1/financial-profile/debts" },
         { method: "patch", path: "/v1/financial-profile/debts/{debtId}" },
-        { method: "post", path: "/v1/category-recommendations/query" }
+        { method: "post", path: "/v1/category-recommendations/query" },
+        { method: "get", path: "/v1/dashboard/spending-quotes" },
+        { method: "get", path: "/v1/retirement/baseline" },
+        { method: "post", path: "/v1/retirement/simulate" }
       ])
     );
 

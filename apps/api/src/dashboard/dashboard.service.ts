@@ -36,6 +36,7 @@ import {
   type SalaryPulse,
   type SalaryPulseSource,
   type SpendMix,
+  type SpendingQuotesResponse,
   type TopSpendingItem,
   type WeeklySpendingBucket,
   sumMinorAmounts
@@ -69,6 +70,7 @@ import {
   startOfISTDay
 } from "./dashboard-date.js";
 import { DashboardRepository } from "./dashboard.repository.js";
+import { buildSpendingQuotesResponse } from "./spending-quotes.js";
 
 const TREND_MONTHS = 6;
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -1170,6 +1172,24 @@ export class DashboardService {
         biggestSingleExpense
       }
     };
+  }
+
+  async getSpendingQuotes(
+    userId: string,
+    period: Month | undefined
+  ): Promise<SpendingQuotesResponse> {
+    const [salaryPulse, topSpending] = await Promise.all([
+      this.getSalaryPulse(userId, period),
+      this.getTopSpending(userId, "1M", 1)
+    ]);
+    const topDrain = topSpending[0] ?? null;
+
+    return buildSpendingQuotesResponse({
+      now: new Date(),
+      topDrainCategory: topDrain?.name ?? null,
+      topDrainMinor: topDrain?.amountMinor ?? 0,
+      savingsRatePct: salaryPulse.savingsRatePct
+    });
   }
 
   private async netWorthMinorAsOf(userId: string, asOf: Date): Promise<number> {

@@ -504,6 +504,10 @@ export {
   SalaryPulseSourceSchema,
   SpendMixQuerySchema,
   SpendMixSchema,
+  SpendingQuoteCategorySchema,
+  SpendingQuoteItemSchema,
+  SpendingQuotesContextSchema,
+  SpendingQuotesResponseSchema,
   TopSpendingItemSchema,
   TopSpendingQuerySchema,
   WeeklySpendingBucketSchema
@@ -551,6 +555,10 @@ export type {
   SalaryPulseSource,
   SpendMix,
   SpendMixQuery,
+  SpendingQuoteCategory,
+  SpendingQuoteItem,
+  SpendingQuotesContext,
+  SpendingQuotesResponse,
   TopSpendingItem,
   TopSpendingQuery,
   WeeklySpendingBucket
@@ -1479,3 +1487,42 @@ export type {
   RecurringOverviewSummary,
   RecurringUpcomingItem
 } from "./recurring-overview.js";
+export {
+  MAX_RETIREMENT_HORIZON_YEARS,
+  MAX_RETIREMENT_INFLATION_BPS,
+  MAX_RETIREMENT_PASSIVE_YIELD_BPS,
+  MAX_RETIREMENT_RETURN_BPS,
+  MAX_RETIREMENT_STEP_UP_BPS,
+  MIN_RETIREMENT_HORIZON_YEARS,
+  MIN_RETIREMENT_PASSIVE_YIELD_BPS,
+  RetirementAssumptionsSchema,
+  RetirementBaselineSchema,
+  RetirementCustomMilestoneSchema,
+  RetirementMilestoneCategorySchema,
+  RetirementMilestoneResultSchema,
+  RetirementPresetIdSchema,
+  RetirementPresetSchema,
+  RetirementPurchasingPowerTierSchema,
+  RetirementRateComparisonSchema,
+  RetirementSalarySourceSchema,
+  RetirementSimulateRequestSchema,
+  RetirementSimulateResponseSchema,
+  RetirementSummarySchema,
+  RetirementYearPointSchema
+} from "./retirement.js";
+export type {
+  RetirementAssumptions,
+  RetirementBaseline,
+  RetirementCustomMilestone,
+  RetirementMilestoneCategory,
+  RetirementMilestoneResult,
+  RetirementPreset,
+  RetirementPresetId,
+  RetirementPurchasingPowerTier,
+  RetirementRateComparison,
+  RetirementSalarySource,
+  RetirementSimulateRequest,
+  RetirementSimulateResponse,
+  RetirementSummary,
+  RetirementYearPoint
+} from "./retirement.js";

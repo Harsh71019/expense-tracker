@@ -86,7 +86,11 @@ import {
   UpdateEmiInstallmentSchema,
   UpdateEmiPlanSchema,
   MonthlySpendingSchema,
+  RetirementBaselineSchema,
+  RetirementSimulateRequestSchema,
+  RetirementSimulateResponseSchema,
   SalaryPulseSchema,
+  SpendingQuotesResponseSchema,
   ExportCsvQuerySchema,
   ExportPreviewSchema,
   ListTransactionsQuerySchema,
@@ -399,6 +403,11 @@ const CardsOverview = CardsOverviewSchema.meta({ id: "CardsOverview" });
 const MonthlyPace = MonthlyPaceSchema.meta({ id: "MonthlyPace" });
 const InvestmentPulse = InvestmentPulseSchema.meta({ id: "InvestmentPulse" });
 const LifetimeStats = LifetimeStatsSchema.meta({ id: "LifetimeStats" });
+const SpendingQuotesResponse = SpendingQuotesResponseSchema.meta({ id: "SpendingQuotesResponse" });
+const RetirementBaseline = RetirementBaselineSchema.meta({ id: "RetirementBaseline" });
+const RetirementSimulateResponse = RetirementSimulateResponseSchema.meta({
+  id: "RetirementSimulateResponse"
+});
 const CreditCardBill = CreditCardBillSchema.meta({ id: "CreditCardBill" });
 const BillPage = BillPageSchema.meta({ id: "BillPage" });
 const BillsOverview = BillsOverviewSchema.meta({ id: "BillsOverview" });
@@ -2607,6 +2616,47 @@ registry.registerPath({
       description:
         "All-time lifetime earnings, salary progression, freelance income, yearly breakdown, top categories, and records",
       ...json(LifetimeStats)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/dashboard/spending-quotes",
+  security: secured,
+  request: { query: DashboardPeriodQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Daily curated spending-reduction quotes paired with personalized top-drain compounding context",
+      ...json(SpendingQuotesResponse)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/retirement/baseline",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Salary, current invested corpus, essential burn, and suggested simulation defaults for retirement planning",
+      ...json(RetirementBaseline)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "post",
+  path: "/v1/retirement/simulate",
+  security: secured,
+  request: { body: json(RetirementSimulateRequestSchema) },
+  responses: {
+    200: {
+      description:
+        "Projected corpus growth, passive income, financial independence horizon, and savings-rate comparison matrix",
+      ...json(RetirementSimulateResponse)
     },
     ...problemResponses
   }

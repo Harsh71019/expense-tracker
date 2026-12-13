@@ -9,9 +9,10 @@ import type {
   RecurringForecast,
   SalaryPulse,
   SpendMix,
+  SpendingQuotesResponse,
   TopSpendingItem
 } from "@treasury-ops/shared";
-import { ChevronLeft, ChevronRight, ShieldCheck, Trophy } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, ShieldCheck, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
@@ -20,6 +21,7 @@ import { useInvestmentPulse } from "../hooks/use-investment-pulse";
 import { useMonthlyPace } from "../hooks/use-monthly-pace";
 import { useRecentActivity } from "../hooks/use-recent-activity";
 import { useSalaryPulse } from "../hooks/use-salary-pulse";
+import { useSpendingQuotes } from "../hooks/use-spending-quotes";
 import { ActivityCommitmentsPanel } from "./activity-commitments-panel";
 import { CardsPulsePanel } from "./cards-pulse-panel";
 import { InvestmentPulsePanel } from "./investment-pulse-panel";
@@ -27,6 +29,7 @@ import { MonthBreakdownPanel } from "./month-breakdown-panel";
 import { MonthlyPacePanel } from "./monthly-pace-panel";
 import { SalaryAccountabilityCards } from "./salary-accountability-cards";
 import { SalaryPulseHero } from "./salary-pulse-hero";
+import { SpendingQuotesPanel } from "./spending-quotes-panel";
 
 function shiftMonth(month: Month, delta: number): Month {
   const [yPart, mPart] = month.split("-");
@@ -56,6 +59,7 @@ export type DashboardOverviewProps = Readonly<{
   initialTopSpending: TopSpendingItem[];
   initialRecurringForecast: RecurringForecast;
   initialRecentActivity: RecentActivityItem[];
+  initialSpendingQuotes?: SpendingQuotesResponse | null;
 }>;
 
 export function DashboardOverview({
@@ -67,7 +71,8 @@ export function DashboardOverview({
   initialSpendMix,
   initialTopSpending,
   initialRecurringForecast,
-  initialRecentActivity
+  initialRecentActivity,
+  initialSpendingQuotes = null
 }: DashboardOverviewProps): ReactNode {
   const [period, setPeriod] = useState<Month>(initialPeriod);
   const isCurrentMonth = period === initialPeriod;
@@ -77,6 +82,7 @@ export function DashboardOverview({
   const monthlyPaceQuery = useMonthlyPace(period, initialMonthlyPace);
   const investmentPulseQuery = useInvestmentPulse(period, initialInvestmentPulse);
   const recentActivityQuery = useRecentActivity(8, initialRecentActivity);
+  const spendingQuotesQuery = useSpendingQuotes(period, initialSpendingQuotes);
 
   const salaryPulse = salaryPulseQuery.data ?? (isCurrentMonth ? initialSalaryPulse : null);
   const cardsOverview = cardsOverviewQuery.data ?? (isCurrentMonth ? initialCardsOverview : null);
@@ -84,6 +90,8 @@ export function DashboardOverview({
   const investmentPulse =
     investmentPulseQuery.data ?? (isCurrentMonth ? initialInvestmentPulse : null);
   const recentActivity = recentActivityQuery.data ?? initialRecentActivity;
+  const spendingQuotes =
+    spendingQuotesQuery.data ?? (isCurrentMonth ? initialSpendingQuotes : null);
 
   return (
     <section className="flex flex-col gap-6 pt-2">
@@ -126,7 +134,14 @@ export function DashboardOverview({
           ) : null}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/retirement"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+          >
+            <Compass className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            Retirement
+          </Link>
           <Link
             href="/lifetime"
             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
@@ -161,6 +176,9 @@ export function DashboardOverview({
 
       {/* Row 1: Salary & Monthly Money Pulse */}
       {salaryPulse !== null ? <SalaryPulseHero pulse={salaryPulse} /> : null}
+
+      {/* Row 1b: Spending Discipline & Daily Quotes */}
+      {spendingQuotes !== null ? <SpendingQuotesPanel data={spendingQuotes} /> : null}
 
       {/* Row 2: All Credit Cards Overview & Graphs */}
       {cardsOverview !== null ? <CardsPulsePanel overview={cardsOverview} /> : null}

@@ -62,6 +62,7 @@ const LINK_ICONS: Record<string, ReactNode> = {
   "/debts-given": <HandCoins className="h-4 w-4" />,
   "/budgets": <PiggyBank className="h-4 w-4" />,
   "/goals": <Target className="h-4 w-4" />,
+  "/retirement": <Sparkles className="h-4 w-4" />,
   "/cash-flow": <TrendingUp className="h-4 w-4" />,
   "/spending-warnings": <AlertTriangle className="h-4 w-4" />,
   "/safety": <ShieldCheck className="h-4 w-4" />,

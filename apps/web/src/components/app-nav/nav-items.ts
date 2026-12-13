@@ -19,6 +19,7 @@ export const mainNavItems: readonly NavItem[] = [
   { href: "/assets", label: "Assets", icon: "◈" },
   { href: "/debts-given", label: "Debt Given", icon: "⇄" },
   { href: "/goals", label: "Goals", icon: "◎" },
+  { href: "/retirement", label: "Retirement", icon: "✺" },
   { href: "/budgets", label: "Budgets", icon: "◫" },
   { href: "/reports", label: "Reports", icon: "◔" },
   { href: "/spending-warnings", label: "Patterns", icon: "△" },

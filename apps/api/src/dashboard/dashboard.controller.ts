@@ -20,6 +20,7 @@ import {
   type RecurringForecast,
   type SalaryPulse,
   type SpendMix,
+  type SpendingQuotesResponse,
   type TopSpendingItem
 } from "@treasury-ops/shared";
 
@@ -136,5 +137,14 @@ export class DashboardController {
   @Get("lifetime-stats")
   getLifetimeStats(@CurrentUser() user: AuthenticatedUser): Promise<LifetimeStats> {
     return this.dashboard.getLifetimeStats(user.id);
+  }
+
+  @Get("spending-quotes")
+  getSpendingQuotes(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<SpendingQuotesResponse> {
+    const { period } = DashboardPeriodQuerySchema.parse(query);
+    return this.dashboard.getSpendingQuotes(user.id, period);
   }
 }

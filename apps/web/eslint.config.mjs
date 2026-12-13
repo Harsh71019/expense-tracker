@@ -20,7 +20,6 @@ export default [
   },
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/lib/toast.ts", "src/components/ui/sonner/sonner.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",

@@ -28,7 +28,9 @@ test.describe("frontend toast notifications", () => {
     "Runs against the deterministic in-memory API."
   );
 
-  test("announces and dismisses successful operation feedback", async ({ page }) => {
+  test("announces, logs in notification center, and dismisses operation feedback", async ({
+    page
+  }) => {
     await signIn(page);
     await page.context().addCookies([
       {
@@ -51,16 +53,28 @@ test.describe("frontend toast notifications", () => {
     const notifications = page.getByLabel("Application notifications");
     await expect(notifications.getByText("Transaction recorded in ledger")).toBeVisible();
     const operationToast = notifications
-      .locator("[data-sonner-toast]")
+      .locator("[data-swipe-toast]")
       .filter({ hasText: "Transaction recorded in ledger" });
-    const toaster = page.locator("[data-sonner-toaster]");
-    await expect(toaster).toHaveAttribute("data-sonner-theme", "dark");
-    await expect(toaster).toHaveAttribute("style", /--info-text: var\(--color-accent\)/);
+    await expect(operationToast.locator("[data-swipe-fuse]")).toBeVisible();
+
+    const toaster = page.locator("[data-swipe-toaster]");
+    await expect(toaster).toHaveAttribute("data-theme", "dark");
     await expect
       .poll(() => operationToast.evaluate((element) => getComputedStyle(element).backgroundColor))
       .not.toBe("rgb(255, 255, 255)");
+
     await notifications.getByRole("button", { name: "Dismiss notification" }).click();
     await expect(notifications.getByText("Transaction recorded in ledger")).toBeHidden();
+
+    await page
+      .getByRole("button", { name: /Notifications/ })
+      .first()
+      .click();
+    await expect(
+      page
+        .getByRole("dialog", { name: "Notifications" })
+        .getByText("Transaction recorded in ledger")
+    ).toBeVisible();
   });
 
   test("uses a light toast surface when the system theme is light", async ({ page }) => {
@@ -71,12 +85,9 @@ test.describe("frontend toast notifications", () => {
     const notifications = page.getByLabel("Application notifications");
     await expect(notifications.getByText("Transaction recorded in ledger")).toBeVisible();
     const operationToast = notifications
-      .locator("[data-sonner-toast]")
+      .locator("[data-swipe-toast]")
       .filter({ hasText: "Transaction recorded in ledger" });
-    await expect(page.locator("[data-sonner-toaster]")).toHaveAttribute(
-      "data-sonner-theme",
-      "light"
-    );
+    await expect(page.locator("[data-swipe-toaster]")).toHaveAttribute("data-theme", "light");
     await expect
       .poll(() => operationToast.evaluate((element) => getComputedStyle(element).backgroundColor))
       .not.toBe("rgb(0, 0, 0)");

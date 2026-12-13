@@ -149,6 +149,15 @@
       background-position: -120% 0%;
     }
   }
+
+  @keyframes swipe-toast-fuse {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
 }
 
 /* Dark follows system preference by default — obsidian glass palette inspired by commute-tracker. */

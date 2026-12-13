@@ -18,7 +18,8 @@ vi.mock("@/components/bits", () => ({
     auroraPropsSpy(props);
     return null;
   },
-  LineSidebar: () => <nav aria-label="Primary navigation" />
+  LineSidebar: () => <nav aria-label="Primary navigation" />,
+  NotificationCenter: () => <button type="button" aria-label="Notifications" />
 }));
 
 vi.mock("@/components/mobile-bottom-nav", () => ({

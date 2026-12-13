@@ -274,6 +274,10 @@ export class DashboardRepository {
         investedMinor: sql<string>`coalesce(sum(${assetFundings.amountMinor}), 0)::bigint`
       })
       .from(assetFundings)
+      .innerJoin(
+        transactions,
+        and(eq(transactions.userId, userId), eq(transactions.id, assetFundings.transactionId))
+      )
       .where(
         and(
           eq(assetFundings.userId, userId),

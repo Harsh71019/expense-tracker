@@ -1,7 +1,8 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import type { KeyboardEvent, ReactNode } from "react";
+import { useId, type KeyboardEvent, type ReactNode } from "react";
 
 import { SETTINGS_TABS, settingsTabHref } from "./settings-tabs";
 import type { SettingsTab } from "./settings-tabs";
@@ -23,6 +24,9 @@ function destinationIndex(key: string, currentIndex: number): number | null {
 }
 
 export function SettingsTabList({ activeTab }: Readonly<{ activeTab: SettingsTab }>): ReactNode {
+  const layoutId = useId();
+  const reduced = useReducedMotion();
+
   function moveFocus(event: KeyboardEvent<HTMLAnchorElement>, currentIndex: number): void {
     const nextIndex = destinationIndex(event.key, currentIndex);
     if (nextIndex === null) {
@@ -39,7 +43,7 @@ export function SettingsTabList({ activeTab }: Readonly<{ activeTab: SettingsTab
     <div
       role="tablist"
       aria-label="Settings sections"
-      className="glass-card inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1"
+      className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-line bg-surface-muted/80 p-1 backdrop-blur-sm"
     >
       {SETTINGS_TABS.map((tab, index) => {
         const active = tab.id === activeTab;
@@ -54,13 +58,23 @@ export function SettingsTabList({ activeTab }: Readonly<{ activeTab: SettingsTab
             tabIndex={active ? 0 : -1}
             scroll={false}
             onKeyDown={(event) => moveFocus(event, index)}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-sm ${
-              active
-                ? "border border-line-strong bg-surface-elevated text-foreground shadow-sm"
-                : "border border-transparent text-foreground-muted hover:text-foreground"
+            className={`relative z-0 shrink-0 rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
             }`}
           >
-            {tab.label}
+            {active ? (
+              <motion.span
+                layoutId={layoutId}
+                transition={
+                  reduced
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 460, damping: 34, mass: 0.8 }
+                }
+                className="absolute inset-0 -z-10 rounded-full border border-line-strong bg-surface-elevated shadow-sm"
+                aria-hidden="true"
+              />
+            ) : null}
+            <span className="relative z-10">{tab.label}</span>
           </Link>
         );
       })}

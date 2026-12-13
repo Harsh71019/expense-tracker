@@ -1,11 +1,12 @@
 "use client";
 
 import { UpdateTransactionSchema, type Transaction } from "@treasury-ops/shared";
+import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
-import { SpotlightCard } from "@/components/bits";
+import { BorderGlow, SpotlightCard } from "@/components/bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -104,28 +105,59 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
 
   return (
     <section className="space-y-6">
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{transaction.description}</h1>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Badge variant={transaction.status === "posted" ? "success" : "reversed"}>
-              {transaction.status}
-            </Badge>
-            <Badge variant="pending">{sourceLabel(transaction.source)}</Badge>
-            {isTransfer ? <Badge variant="success">transfer</Badge> : null}
-            {transaction.assetFunding === undefined ? null : (
-              <Badge variant="success">investment funding</Badge>
-            )}
-            <PaymentRailBadge rail={transaction.paymentRail} />
+      <BorderGlow
+        glowColor={
+          transaction.type === "income"
+            ? "var(--color-income)"
+            : transaction.status === "reversed"
+              ? "var(--color-warning)"
+              : "var(--color-accent)"
+        }
+      >
+        <header className="flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-start sm:p-6">
+          <div className="min-w-0">
+            <p className="font-mono text-2xs font-semibold tracking-[0.18em] text-accent uppercase">
+              Ledger receipt · Immutable entry
+            </p>
+            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-foreground">
+              {transaction.description}
+            </h1>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Badge variant={transaction.status === "posted" ? "success" : "reversed"}>
+                {transaction.status}
+              </Badge>
+              <Badge variant="pending">{sourceLabel(transaction.source)}</Badge>
+              {isTransfer ? <Badge variant="success">transfer</Badge> : null}
+              {transaction.assetFunding === undefined ? null : (
+                <Badge variant="success">investment funding</Badge>
+              )}
+              <PaymentRailBadge rail={transaction.paymentRail} />
+            </div>
           </div>
-        </div>
-        <Money minor={transaction.amountMinor} variant={transaction.type} signed size="lg" />
-      </header>
+
+          <div className="flex shrink-0 flex-col items-start gap-1.5 sm:items-end">
+            <Money minor={transaction.amountMinor} variant={transaction.type} signed size="hero" />
+            <span className="font-mono text-2xs text-foreground-muted">
+              {dateTime.format(transaction.occurredAt)}
+            </span>
+          </div>
+        </header>
+      </BorderGlow>
 
       {/* Forensic Ledger Facts */}
       <SpotlightCard as="section" spotlightColor="var(--color-accent)" className="p-5 sm:p-6">
-        <h2 className="font-bold">Ledger facts</h2>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="font-mono text-2xs font-semibold tracking-[0.14em] text-accent uppercase">
+              Forensic record
+            </p>
+            <h2 className="mt-0.5 text-base font-bold text-foreground">Ledger facts</h2>
+          </div>
+          <span className="rounded-full border border-line bg-surface-muted/60 px-2.5 py-0.5 font-mono text-2xs text-foreground-muted">
+            {transaction.id.slice(0, 8)}…
+          </span>
+        </div>
+        <dl className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           <Fact label="Account" value={accountName} />
           <Fact label="Category" value={categoryName} />
           <Fact label="Type" value={transaction.type} />
@@ -165,8 +197,16 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
       transaction.assetFunding ||
       transaction.reversalOf ||
       transaction.reversedBy ? (
-        <section className="glass-card rounded-3xl p-5 sm:p-6">
-          <h2 className="font-bold">Linked ledger subsystems</h2>
+        <SpotlightCard
+          as="section"
+          spotlightColor="var(--color-income)"
+          hoverable={false}
+          className="p-5 sm:p-6"
+        >
+          <p className="font-mono text-2xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">
+            Cross-module audit
+          </p>
+          <h2 className="mt-0.5 text-base font-bold text-foreground">Linked ledger subsystems</h2>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
             {transaction.recurringRuleId ? (
               <Link
@@ -250,12 +290,17 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
               </Link>
             ) : null}
           </div>
-        </section>
+        </SpotlightCard>
       ) : null}
 
       {isTransfer ? (
-        <section className="glass-card rounded-3xl border-accent/30 bg-accent/5 p-5 sm:p-6">
-          <h2 className="font-bold">Linked transfer leg</h2>
+        <SpotlightCard
+          as="section"
+          spotlightColor="var(--color-accent)"
+          hoverable={false}
+          className="border-accent/30 bg-accent/5 p-5 sm:p-6"
+        >
+          <h2 className="text-base font-bold text-foreground">Linked transfer leg</h2>
           <p className="mt-2 text-sm text-foreground-muted">
             Metadata cannot be edited on one leg. Reverse the whole transfer group to correct its
             monetary record.
@@ -273,12 +318,15 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
               {reverseTransfer.isPending ? "Reversing transfer…" : "Reverse whole transfer"}
             </Button>
           ) : null}
-        </section>
+        </SpotlightCard>
       ) : (
-        <section className="glass-card space-y-4 rounded-3xl p-5 sm:p-6">
-          <div className="flex justify-between gap-3">
+        <SpotlightCard as="section" hoverable={false} className="space-y-4 p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="font-bold">Metadata</h2>
+              <p className="font-mono text-2xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">
+                Corrections &amp; annotations
+              </p>
+              <h2 className="mt-0.5 text-base font-bold text-foreground">Metadata</h2>
               <p className="mt-1 text-sm text-foreground-muted">
                 Amount, type, account, and occurrence date are immutable.
               </p>
@@ -346,7 +394,7 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
               </Button>
             ) : null}
           </div>
-        </section>
+        </SpotlightCard>
       )}
       {linkingRecurring ? (
         <LinkRecurringOccurrenceDialog
@@ -361,18 +409,23 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
           onClose={() => setLinkingBillPayment(false)}
         />
       ) : null}
-      <p className="text-xs text-foreground-muted">
-        Money corrections create compensating entries. Ledger amounts are never edited or deleted.
-      </p>
+      <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface-muted/45 px-4 py-3 text-xs text-foreground-muted">
+        <ShieldCheck className="h-4 w-4 shrink-0 text-income" aria-hidden="true" />
+        <span>
+          Money corrections create compensating entries. Ledger amounts are never edited or deleted.
+        </span>
+      </div>
     </section>
   );
 }
 
 function Fact({ label, value }: { label: string; value: string }): ReactNode {
   return (
-    <div>
-      <dt className="text-xs text-foreground-muted">{label}</dt>
-      <dd className="mt-1 break-words font-medium">{value}</dd>
+    <div className="rounded-xl border border-line bg-surface-muted/35 px-3.5 py-2.5">
+      <dt className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
+        {label}
+      </dt>
+      <dd className="mt-1 break-words text-sm font-medium text-foreground">{value}</dd>
     </div>
   );
 }

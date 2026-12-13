@@ -154,17 +154,17 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
 
 ### Priority D — Detail Sub-Pages, Settings & Utility Routes
 
-- [ ] **`/accounts/[accountId]`** (`apps/web/src/app/(app)/accounts/[accountId]/page.tsx`, `apps/web/src/features/accounts/components/account-detail.tsx`)
+- [x] **`/accounts/[accountId]`** (`apps/web/src/app/(app)/accounts/[accountId]/page.tsx`, `apps/web/src/features/accounts/components/account-detail.tsx`)
   - *Note:* `/accounts` was revamped in `d7afc2e`, but `account-detail.tsx` still uses the older layout/StatCard mix — align its header, `RubberSegment` range switcher, and KPI strip with `AccountsWorkspace`.
-- [ ] **`/transactions/[transactionId]`** (`apps/web/src/app/(app)/transactions/[transactionId]/page.tsx`, `apps/web/src/features/transactions/components/txn-detail.tsx`)
+- [x] **`/transactions/[transactionId]`** (`apps/web/src/app/(app)/transactions/[transactionId]/page.tsx`, `apps/web/src/features/transactions/components/txn-detail.tsx`)
   - *Note:* Align receipt/audit/reversal layout into a clean glass bento detail view.
-- [ ] **`/settings`** (`apps/web/src/app/(app)/settings/page.tsx`, `apps/web/src/app/(app)/settings/settings-tab-list.tsx`)
+- [x] **`/settings`** (`apps/web/src/app/(app)/settings/page.tsx`, `apps/web/src/app/(app)/settings/settings-tab-list.tsx`)
   - *Note:* Replace `PageHeader` + plain tab bar with compact bar + `RubberSegment` / `GooeyNav` + bento cards across Profile, Appearance, Income, Protection, Reserves, API Keys.
-- [ ] **`/settings/api-keys`** (`apps/web/src/app/(app)/settings/api-keys/page.tsx`, `apps/web/src/features/api-keys/components/api-key-manager.tsx`)
+- [x] **`/settings/api-keys`** (`apps/web/src/app/(app)/settings/api-keys/page.tsx`, `apps/web/src/features/api-keys/components/api-key-manager.tsx`)
   - *Note:* Legacy `PageHeader` + list; align with `/settings` Developer Access bento.
-- [ ] **`/onboarding`** (`apps/web/src/app/(app)/onboarding/page.tsx`)
+- [x] **`/onboarding`** (`apps/web/src/app/(app)/onboarding/page.tsx`)
   - *Note:* Legacy `Breadcrumbs` + `PageHeader` + wizard; upgrade to glass diagnostic stepper + readiness score hero.
-- [ ] **`/more`** (`apps/web/src/app/(app)/more/page.tsx`)
+- [x] **`/more`** (`apps/web/src/app/(app)/more/page.tsx`)
   - *Note:* Plain grid of `mainNavItems`; group by the 5 `APP_HUBS` (`Overview`, `Money`, `Plan`, `Wealth`, `Tools`) using `SpotlightCard`s.
 
 ---

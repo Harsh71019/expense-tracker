@@ -1,13 +1,14 @@
 "use client";
 
 import type { ApiKey, CreateApiKey, UpdateApiKey } from "@treasury-ops/shared";
-import { useState } from "react";
+import { KeyRound, ShieldAlert, ShieldCheck } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { toast } from "@/lib/toast";
 
-import { AnimatedList, AnimatedListItem } from "@/components/bits";
+import { AnimatedList, AnimatedListItem, BorderGlow, SpotlightCard } from "@/components/bits";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 
 import {
   useApiKeys,
@@ -36,8 +37,12 @@ export function ApiKeyManager({
   const [revealedKey, setRevealedKey] = useState<string>();
   const [activeTab, setActiveTab] = useState<TabId>("keys");
   const [searchQuery, setSearchQuery] = useState("");
+  const tabLayoutId = useId();
+  const reduced = useReducedMotion();
 
   const rawItems = apiKeys.data ?? initialApiKeys;
+  const activeCount = rawItems.filter((item) => item.enabled).length;
+  const inactiveCount = rawItems.length - activeCount;
   let items = rawItems;
   if (searchQuery.trim() !== "") {
     const q = searchQuery.toLowerCase().trim();
@@ -74,14 +79,62 @@ export function ApiKeyManager({
 
   return (
     <section className="space-y-6">
-      <PageHeader
-        eyebrow="Ledger · Automation"
-        title="API keys"
-        description="Scoped, revocable credentials for external automation — e.g. n8n creating transactions from parsed bank emails. Each key only reaches the routes its scopes explicitly allow."
-      />
+      <BorderGlow glowColor="var(--color-chart-4)">
+        <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+          <div>
+            <p className="font-mono text-2xs font-semibold tracking-[0.18em] text-accent uppercase">
+              Developer Access · Automation
+            </p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              API keys
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm text-foreground-muted">
+              Scoped, revocable credentials for external automation — e.g. n8n creating transactions
+              from parsed bank emails. Each key only reaches the routes its scopes explicitly allow.
+            </p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-line bg-surface-muted/60 px-3 py-1 font-mono text-2xs text-foreground-muted sm:self-end">
+            <span className="live-dot text-income" aria-hidden="true" />
+            {activeCount} active
+          </span>
+        </div>
+      </BorderGlow>
 
-      <div
-        className={`glass-card mb-5 flex flex-wrap items-center gap-3.5 rounded-3xl p-4 transition-all duration-200 ${
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        <SpotlightCard spotlightColor="var(--color-accent)" className="flex flex-col gap-2 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-2xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">
+              Total credentials
+            </span>
+            <KeyRound className="h-4 w-4 text-accent" aria-hidden="true" />
+          </div>
+          <p className="tnum text-2xl font-bold tracking-tight text-foreground">
+            {rawItems.length}
+          </p>
+        </SpotlightCard>
+        <SpotlightCard spotlightColor="var(--color-income)" className="flex flex-col gap-2 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-2xs font-semibold tracking-[0.14em] text-income uppercase">
+              Active tokens
+            </span>
+            <ShieldCheck className="h-4 w-4 text-income" aria-hidden="true" />
+          </div>
+          <p className="tnum text-2xl font-bold tracking-tight text-income">{activeCount}</p>
+        </SpotlightCard>
+        <SpotlightCard spotlightColor="var(--color-warning)" className="flex flex-col gap-2 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-2xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">
+              Disabled / inactive
+            </span>
+            <ShieldAlert className="h-4 w-4 text-warning" aria-hidden="true" />
+          </div>
+          <p className="tnum text-2xl font-bold tracking-tight text-foreground">{inactiveCount}</p>
+        </SpotlightCard>
+      </div>
+
+      <SpotlightCard
+        hoverable={false}
+        className={`flex flex-wrap items-center gap-3.5 p-4 transition-all duration-200 ${
           searchQuery.trim() !== "" ? "border-accent/40 shadow-sm" : ""
         }`}
       >
@@ -127,18 +180,28 @@ export function ApiKeyManager({
                 aria-controls={`api-keys-panel-${tab.id}`}
                 tabIndex={active ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
-                className={`min-h-9 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  active
-                    ? "border border-line-strong bg-surface-elevated text-foreground shadow-sm"
-                    : "border border-transparent text-foreground-muted hover:text-foreground"
+                className={`relative z-0 min-h-9 rounded-full px-4 font-mono text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
                 }`}
               >
-                {tab.label}
+                {active ? (
+                  <motion.span
+                    layoutId={tabLayoutId}
+                    transition={
+                      reduced
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 460, damping: 34, mass: 0.8 }
+                    }
+                    className="absolute inset-0 -z-10 rounded-full border border-line-strong bg-surface-elevated shadow-sm"
+                    aria-hidden="true"
+                  />
+                ) : null}
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </SpotlightCard>
 
       {activeTab === "keys" ? (
         <div

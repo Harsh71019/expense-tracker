@@ -53,4 +53,19 @@ describe("proxy", () => {
       expect(mockedGetSessionCookie).not.toHaveBeenCalled();
     }
   );
+
+  it.each(["/login", "/register"])(
+    "allows Next.js Server Action POSTs to %s (e.g. ThemeToggle)",
+    (path) => {
+      const response = proxy(
+        new NextRequest(`http://localhost:3000${path}`, {
+          method: "POST",
+          headers: { "next-action": "abc123" }
+        })
+      );
+
+      expect(response.headers.get("x-middleware-next")).toBe("1");
+      expect(mockedGetSessionCookie).not.toHaveBeenCalled();
+    }
+  );
 });

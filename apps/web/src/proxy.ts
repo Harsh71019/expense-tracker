@@ -7,7 +7,11 @@ import { isMockApiEnabled } from "./mocks/enabled";
 const PUBLIC_AUTH_PATHS = new Set(["/login", "/register"]);
 
 export function proxy(request: NextRequest): NextResponse {
-  if (request.method === "POST" && PUBLIC_AUTH_PATHS.has(request.nextUrl.pathname)) {
+  if (
+    request.method === "POST" &&
+    PUBLIC_AUTH_PATHS.has(request.nextUrl.pathname) &&
+    !request.headers.has("next-action")
+  ) {
     // /login and /register aren't prerendered, so Next.js silently 200s a stray
     // POST to the page route (e.g. a native form submission racing hydration)
     // instead of erroring -- it never reads the body, so nothing happens and

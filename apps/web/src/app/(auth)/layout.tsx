@@ -1,15 +1,21 @@
-import Image from "next/image";
+import { randomInt } from "node:crypto";
 import { IndianRupee } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Aurora, GradientText, SpotlightCard } from "@/components/bits";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { AuthHeroShowcase } from "@/features/auth/components/auth-hero-showcase";
+import { AUTH_HERO_SLIDES } from "@/features/auth/model/auth-hero-slides";
+import { resolveAuroraStops } from "@/lib/aurora";
+import { getStoredAurora } from "@/lib/aurora-server";
 import { getStoredTheme } from "@/lib/theme-server";
 
 export default async function AuthLayout({
   children
 }: Readonly<{ children: ReactNode }>): Promise<ReactNode> {
-  const theme = await getStoredTheme();
+  const [theme, aurora] = await Promise.all([getStoredTheme(), getStoredAurora()]);
+  const auroraStops = resolveAuroraStops(aurora);
+  const initialSlideIndex = randomInt(AUTH_HERO_SLIDES.length);
 
   return (
     <div className="relative isolate min-h-dvh overflow-hidden bg-surface lg:grid lg:grid-cols-2">
@@ -18,7 +24,8 @@ export default async function AuthLayout({
         aria-hidden="true"
       >
         <Aurora
-          colorStops={["#4f8dff", "#2dd4a0", "#9b7bff"]}
+          key={theme === "light" ? "light" : "dark"}
+          colorStops={auroraStops}
           amplitude={0.9}
           blend={0.6}
           speed={0.45}
@@ -67,27 +74,11 @@ export default async function AuthLayout({
         </div>
       </main>
 
-      <aside
-        className="relative m-3.5 hidden overflow-hidden rounded-3xl lg:block"
-        aria-hidden="true"
-      >
-        <Image
-          src="/images/login-ledger-hero.png"
-          alt=""
-          fill
-          priority
-          sizes="50vw"
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
-        <div className="absolute inset-x-8 bottom-8">
-          <p className="font-mono text-4xl leading-none font-bold text-accent">&ldquo;</p>
-          <p className="mt-3 max-w-md text-2xl leading-snug font-semibold tracking-tight text-white">
-            Every rupee accounted for. Clarity you can see at a glance.
-          </p>
-          <p className="mt-3 font-mono text-xs text-white/70">— Your money, organized</p>
-        </div>
-      </aside>
+      <AuthHeroShowcase
+        initialIndex={initialSlideIndex}
+        initialTheme={theme}
+        auroraStops={auroraStops}
+      />
     </div>
   );
 }

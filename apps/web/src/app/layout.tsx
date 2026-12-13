@@ -9,7 +9,7 @@ import { cardOpacityDataAttribute, cardOpacityStyle } from "../lib/card-opacity"
 import { getStoredCardOpacity } from "../lib/card-opacity-server";
 import { getStoredTheme } from "../lib/theme-server";
 import { QueryProvider } from "../lib/query/provider";
-import { Toaster } from "../components/ui/sonner";
+import { SwipeToaster } from "../components/bits";
 import { MockApiBoot } from "../mocks/MockApiBoot";
 
 import { PrivacyProvider } from "../lib/privacy/privacy-context";
@@ -67,7 +67,7 @@ export default async function RootLayout({
         <QueryProvider>
           <PrivacyProvider>
             {children}
-            <Toaster theme={theme ?? "system"} />
+            <SwipeToaster theme={theme ?? "system"} />
             <MockApiBoot />
           </PrivacyProvider>
         </QueryProvider>

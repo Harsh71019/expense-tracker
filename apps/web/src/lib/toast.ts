@@ -1,57 +1,79 @@
 import type { ReactNode } from "react";
-import { toast as sonnerToast, type ExternalToast } from "sonner";
 
-type ToastId = string | number;
-type ToastTitle = ReactNode | (() => ReactNode);
+import {
+  dismissNotification,
+  pushNotification,
+  type NotificationContent,
+  type NotificationId,
+  type NotificationOptions
+} from "./notifications";
+
 type PromiseToastResult<T> = ReactNode | ((value: T) => ReactNode);
 type PromiseToastError = ReactNode | ((error: unknown) => ReactNode);
+
+export type ToastOptions = NotificationOptions;
 
 export type PromiseToastMessages<T> = Readonly<{
   loading: ReactNode;
   success: PromiseToastResult<T>;
   error: PromiseToastError;
   description?: PromiseToastResult<T>;
+  id?: NotificationId;
 }>;
-
-const DURATION_MS = {
-  success: 4_000,
-  info: 5_000,
-  warning: 7_000,
-  error: 8_000
-} as const;
-
-function withDuration(options: ExternalToast | undefined, duration: number): ExternalToast {
-  return { ...options, duration: options?.duration ?? duration };
-}
 
 /**
  * Application toast facade.
  *
- * Feature code uses this module instead of importing Sonner directly so
- * timing, accessibility, deduplication IDs, and a future vendor swap remain
+ * Feature code uses this module so timing, accessibility, deduplication IDs,
+ * React Bits SwipeToast popups, and the NotificationCenter action feed remain
  * centralized. Field validation stays inline beside its field; toasts are for
  * operation-level outcomes and background feedback.
  */
 export const toast = {
-  success(title: ToastTitle, options?: ExternalToast): ToastId {
-    return sonnerToast.success(title, withDuration(options, DURATION_MS.success));
+  success(title: NotificationContent, options?: ToastOptions): NotificationId {
+    return pushNotification("success", title, options);
   },
-  info(title: ToastTitle, options?: ExternalToast): ToastId {
-    return sonnerToast.info(title, withDuration(options, DURATION_MS.info));
+  info(title: NotificationContent, options?: ToastOptions): NotificationId {
+    return pushNotification("info", title, options);
   },
-  warning(title: ToastTitle, options?: ExternalToast): ToastId {
-    return sonnerToast.warning(title, withDuration(options, DURATION_MS.warning));
+  warning(title: NotificationContent, options?: ToastOptions): NotificationId {
+    return pushNotification("warning", title, options);
   },
-  error(title: ToastTitle, options?: ExternalToast): ToastId {
-    return sonnerToast.error(title, withDuration(options, DURATION_MS.error));
+  error(title: NotificationContent, options?: ToastOptions): NotificationId {
+    return pushNotification("error", title, options);
   },
-  loading(title: ToastTitle, options?: ExternalToast): ToastId {
-    return sonnerToast.loading(title, options);
+  loading(title: NotificationContent, options?: ToastOptions): NotificationId {
+    return pushNotification("loading", title, options);
   },
   promise<T>(task: Promise<T> | (() => Promise<T>), messages: PromiseToastMessages<T>): void {
-    void sonnerToast.promise(task, messages);
+    const id = pushNotification(
+      "loading",
+      messages.loading,
+      messages.id === undefined ? undefined : { id: messages.id }
+    );
+    const pending = typeof task === "function" ? task() : task;
+
+    void pending.then(
+      (value) => {
+        const title =
+          typeof messages.success === "function" ? messages.success(value) : messages.success;
+        const description =
+          typeof messages.description === "function"
+            ? messages.description(value)
+            : messages.description;
+        pushNotification("success", title, {
+          id,
+          ...(description === undefined ? {} : { description })
+        });
+      },
+      (caught: unknown) => {
+        const title =
+          typeof messages.error === "function" ? messages.error(caught) : messages.error;
+        pushNotification("error", title, { id });
+      }
+    );
   },
-  dismiss(id?: ToastId): ToastId {
-    return sonnerToast.dismiss(id);
+  dismiss(id?: NotificationId): NotificationId {
+    return dismissNotification(id);
   }
 } as const;

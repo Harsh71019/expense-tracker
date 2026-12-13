@@ -36,7 +36,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { Aurora, LineSidebar, type LineSidebarGroup } from "@/components/bits";
+import { Aurora, LineSidebar, NotificationCenter, type LineSidebarGroup } from "@/components/bits";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { KeyboardShortcutsDialog } from "@/components/ui/keyboard-shortcuts-dialog";
@@ -288,6 +288,7 @@ export function AppShell({ email, theme, auroraStops, children }: AppShellProps)
             </Link>
 
             <div className="flex items-center gap-1.5">
+              <NotificationCenter />
               <button
                 type="button"
                 onClick={() => setShowCommandPalette(true)}
@@ -317,7 +318,8 @@ export function AppShell({ email, theme, auroraStops, children }: AppShellProps)
           </header>
 
           {/* Desktop top-right utility bar */}
-          <div className="hidden items-center justify-end px-4 pt-4 sm:px-6 md:flex lg:px-8 xl:px-10">
+          <div className="hidden items-center justify-end gap-2 px-4 pt-4 sm:px-6 md:flex lg:px-8 xl:px-10">
+            <NotificationCenter />
             <button
               type="button"
               onClick={togglePrivacyMode}

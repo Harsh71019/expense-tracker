@@ -29,8 +29,8 @@ vi.mock("../lib/accent-server", () => ({ getStoredAccent: async () => mocks.acce
 vi.mock("../lib/card-opacity-server", () => ({
   getStoredCardOpacity: async () => mocks.cardOpacity
 }));
-vi.mock("../components/ui/sonner", () => ({
-  Toaster: ({ theme }: Readonly<{ theme?: string }>): ReactNode => (
+vi.mock("../components/bits", () => ({
+  SwipeToaster: ({ theme }: Readonly<{ theme?: string }>): ReactNode => (
     <div aria-label="Application notifications" data-toaster-theme={theme} />
   )
 }));

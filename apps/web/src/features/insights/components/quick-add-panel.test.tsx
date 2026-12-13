@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn(), pending: false }));
 vi.mock("@/features/quick-add", () => ({
   useCreateTxn: () => ({ mutateAsync: mocks.mutateAsync, isPending: mocks.pending })
 }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("@/lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const timestamp = new Date("2026-07-16T00:00:00.000Z");
 

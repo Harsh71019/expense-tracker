@@ -21,6 +21,8 @@ export interface NtfyNotification {
  * durability machinery, and there's no money-writing transaction to hang it
  * off of. A no-op when NTFY_URL/NTFY_TOPIC aren't configured.
  */
+const NTFY_TIMEOUT_MS = 5_000;
+
 @Injectable()
 export class NtfyOpsNotifierService {
   constructor(
@@ -46,7 +48,8 @@ export class NtfyOpsNotifierService {
       const response = await fetch(`${NTFY_URL}/${NTFY_TOPIC}`, {
         method: "POST",
         body: notification.message,
-        headers
+        headers,
+        signal: AbortSignal.timeout(NTFY_TIMEOUT_MS)
       });
       if (!response.ok) {
         this.logger.error(

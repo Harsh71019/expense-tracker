@@ -1,8 +1,11 @@
+import { randomUUID } from "node:crypto";
+
 import type { Job } from "bullmq";
 import { Worker } from "bullmq";
 import type { Logger } from "nestjs-pino";
 
 import { RuntimeConfigService } from "../../common/config/runtime-config.service.js";
+import { LoggingContextService } from "../../common/logging/logging-context.service.js";
 import { createQueueConnection } from "../../common/queue/queue-connection.js";
 import {
   COMPUTE_CASHFLOW_FORECAST_JOB_NAME,
@@ -11,24 +14,36 @@ import {
   type CashflowForecastJobData
 } from "./forecasting.queue.js";
 import { ForecastingService } from "./forecasting.service.js";
+
 export function startForecastingWorker(
   config: RuntimeConfigService,
   service: ForecastingService,
-  logger: Pick<Logger, "log" | "error">
+  logger: Pick<Logger, "log" | "error">,
+  context: LoggingContextService = new LoggingContextService()
 ): Worker<CashflowForecastJobData> {
   return new Worker(
     CASHFLOW_FORECAST_QUEUE_NAME,
     async (job: Job<CashflowForecastJobData>) => {
       const data = CashflowForecastJobDataSchema.parse(job.data);
-      const snapshot = await service.computeUser(data.userId, new Date(data.asOf));
-      logger.log(
+      return context.run(
         {
-          event: "forecast.computed",
-          model: snapshot.model,
-          horizonDays: snapshot.horizonDays,
-          rowsScanned: snapshot.resources.rowsScanned
+          reqId: job.id ?? randomUUID(),
+          jobId: job.id ?? data.userId,
+          jobName: job.name,
+          userId: data.userId
         },
-        "cash-flow forecast snapshot completed"
+        async () => {
+          const snapshot = await service.computeUser(data.userId, new Date(data.asOf));
+          logger.log(
+            {
+              event: "forecast.computed",
+              model: snapshot.model,
+              horizonDays: snapshot.horizonDays,
+              rowsScanned: snapshot.resources.rowsScanned
+            },
+            "cash-flow forecast snapshot completed"
+          );
+        }
       );
     },
     { connection: createQueueConnection(config.env.REDIS_URL) }

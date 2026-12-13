@@ -253,4 +253,23 @@ describe("ProblemJsonFilter", () => {
       code: "common.payload_too_large"
     });
   });
+
+  it("maps non-size MulterErrors to 400 common.malformed_request", () => {
+    // @ts-expect-error - mock Logger for unit testing
+    const filter = new ProblemJsonFilter(logger);
+    const { host, response } = mockHost("req-15");
+    const error = Object.assign(new Error("Too many files"), {
+      name: "MulterError",
+      code: "LIMIT_FILE_COUNT"
+    });
+
+    // @ts-expect-error - mock ArgumentsHost for unit testing
+    filter.catch(error, host);
+
+    expect(response.status).toHaveBeenCalledWith(400);
+    expect(response.send.mock.calls[0]?.[0]).toMatchObject({
+      code: "common.malformed_request",
+      retryable: false
+    });
+  });
 });

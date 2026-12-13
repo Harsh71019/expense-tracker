@@ -11,6 +11,8 @@ export class RuntimeConfigService {
   }
 
   trustedOrigins(): string[] {
-    return this.env.TRUSTED_ORIGINS.split(",").map((origin) => origin.trim());
+    return this.env.TRUSTED_ORIGINS.split(",")
+      .map((origin) => origin.trim())
+      .filter((origin) => origin.length > 0);
   }
 }

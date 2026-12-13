@@ -76,7 +76,12 @@ export const ErrorCodes = [
   "asset_market.quote_unavailable",
   "asset_market.tax_context_unsupported",
   "asset_market.disposal_context_insufficient",
-  "financial_safety.unsupported_reserve_source"
+  "financial_safety.unsupported_reserve_source",
+  "emi.invalid_account_type",
+  "emi.transaction_ineligible",
+  "emi.transaction_already_linked",
+  "emi.duplicate_installment_number",
+  "emi.installment_out_of_range"
 ] as const;
 
 export type ErrorCode = (typeof ErrorCodes)[number];

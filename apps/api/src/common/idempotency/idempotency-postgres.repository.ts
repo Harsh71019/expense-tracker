@@ -70,4 +70,13 @@ export class IdempotencyPostgresRepository {
       .delete(idempotencyRecords)
       .where(and(eq(idempotencyRecords.userId, userId), lt(idempotencyRecords.createdAt, cutoff)));
   }
+
+  /** Worker-only system cleanup of expired idempotency records across all tenants. */
+  async systemDeleteExpired(cutoff: Date): Promise<number> {
+    const deleted = await this.db
+      .delete(idempotencyRecords)
+      .where(lt(idempotencyRecords.createdAt, cutoff))
+      .returning({ key: idempotencyRecords.key });
+    return deleted.length;
+  }
 }

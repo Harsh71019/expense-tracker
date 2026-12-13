@@ -9483,6 +9483,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/emis": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["listEmiPlans"];
+    put?: never;
+    post: operations["createEmiPlan"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/emis/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getEmiSummary"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/emis/{emiId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getEmiPlan"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations["updateEmiPlan"];
+    trace?: never;
+  };
+  "/v1/emis/{emiId}/installments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["recordEmiInstallment"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/emis/{emiId}/installments/{installmentId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations["deleteEmiInstallment"];
+    options?: never;
+    head?: never;
+    patch: operations["updateEmiInstallment"];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9597,7 +9677,12 @@ export interface components {
         | "asset_market.quote_unavailable"
         | "asset_market.tax_context_unsupported"
         | "asset_market.disposal_context_insufficient"
-        | "financial_safety.unsupported_reserve_source";
+        | "financial_safety.unsupported_reserve_source"
+        | "emi.invalid_account_type"
+        | "emi.transaction_ineligible"
+        | "emi.transaction_already_linked"
+        | "emi.duplicate_installment_number"
+        | "emi.installment_out_of_range";
       reqId: string;
       /** Format: date-time */
       timestamp: string | null;
@@ -13976,6 +14061,609 @@ export interface components {
       /** Format: date-time */
       asOf: string | null;
     };
+    EmiPlanPage: {
+      items: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: uuid */
+        accountId: string;
+        accountName?: string;
+        name: string;
+        merchantName: string | null;
+        originalPrincipalMinor: number;
+        totalInstallments: number;
+        interestRateBps: number | null;
+        expectedMonthlyPrincipalMinor: number | null;
+        expectedMonthlyInterestMinor: number | null;
+        /** Format: date-time */
+        startDate: string | null;
+        /** Format: date-time */
+        firstInstallmentDate: string | null;
+        billingDay: number | null;
+        /** @enum {string} */
+        status: "active" | "completed" | "cancelled";
+        /** Format: uuid */
+        purchaseTransactionId: string | null;
+        /** Format: uuid */
+        conversionCreditTransactionId: string | null;
+        notes: string | null;
+        observedInstallmentsCount: number;
+        remainingInstallmentsCount: number;
+        billedPrincipalMinor: number;
+        billedInterestMinor: number;
+        remainingPrincipalMinor: number;
+        nextExpectedInstallment: {
+          installmentNumber: number;
+          /** Format: date-time */
+          expectedDate: string | null;
+          expectedPrincipalMinor: number;
+          expectedInterestMinor: number | null;
+          expectedTotalMinor: number;
+        } | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+      pageInfo: {
+        nextCursor: string | null;
+        hasMore: boolean;
+        limit: number;
+      };
+    };
+    EmiPlan: {
+      /** Format: uuid */
+      id: string;
+      userId: string;
+      /** Format: uuid */
+      accountId: string;
+      accountName?: string;
+      name: string;
+      merchantName: string | null;
+      originalPrincipalMinor: number;
+      totalInstallments: number;
+      interestRateBps: number | null;
+      expectedMonthlyPrincipalMinor: number | null;
+      expectedMonthlyInterestMinor: number | null;
+      /** Format: date-time */
+      startDate: string | null;
+      /** Format: date-time */
+      firstInstallmentDate: string | null;
+      billingDay: number | null;
+      /** @enum {string} */
+      status: "active" | "completed" | "cancelled";
+      /** Format: uuid */
+      purchaseTransactionId: string | null;
+      /** Format: uuid */
+      conversionCreditTransactionId: string | null;
+      notes: string | null;
+      observedInstallmentsCount: number;
+      remainingInstallmentsCount: number;
+      billedPrincipalMinor: number;
+      billedInterestMinor: number;
+      remainingPrincipalMinor: number;
+      nextExpectedInstallment: {
+        installmentNumber: number;
+        /** Format: date-time */
+        expectedDate: string | null;
+        expectedPrincipalMinor: number;
+        expectedInterestMinor: number | null;
+        expectedTotalMinor: number;
+      } | null;
+      /** Format: date-time */
+      createdAt: string | null;
+      /** Format: date-time */
+      updatedAt: string | null;
+    };
+    EmiSummary: {
+      totalActivePlans: number;
+      totalCompletedPlans: number;
+      totalCancelledPlans: number;
+      totalObservedInstallments: number;
+      totalOriginalPrincipalMinor: number;
+      totalBilledPrincipalMinor: number;
+      totalBilledInterestMinor: number;
+      totalRemainingPrincipalMinor: number;
+      upcomingInstallmentsCount: number;
+      nextExpectedTotalMinor: number;
+      byAccount: {
+        /** Format: uuid */
+        accountId: string;
+        accountName: string;
+        cardBalanceMinor: number;
+        activePlansCount: number;
+        completedPlansCount: number;
+        remainingPrincipalMinor: number;
+        nextExpectedInstallment: {
+          installmentNumber: number;
+          /** Format: date-time */
+          expectedDate: string | null;
+          expectedPrincipalMinor: number;
+          expectedInterestMinor: number | null;
+          expectedTotalMinor: number;
+        } | null;
+      }[];
+    };
+    EmiPlanDetail: {
+      plan: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: uuid */
+        accountId: string;
+        accountName?: string;
+        name: string;
+        merchantName: string | null;
+        originalPrincipalMinor: number;
+        totalInstallments: number;
+        interestRateBps: number | null;
+        expectedMonthlyPrincipalMinor: number | null;
+        expectedMonthlyInterestMinor: number | null;
+        /** Format: date-time */
+        startDate: string | null;
+        /** Format: date-time */
+        firstInstallmentDate: string | null;
+        billingDay: number | null;
+        /** @enum {string} */
+        status: "active" | "completed" | "cancelled";
+        /** Format: uuid */
+        purchaseTransactionId: string | null;
+        /** Format: uuid */
+        conversionCreditTransactionId: string | null;
+        notes: string | null;
+        observedInstallmentsCount: number;
+        remainingInstallmentsCount: number;
+        billedPrincipalMinor: number;
+        billedInterestMinor: number;
+        remainingPrincipalMinor: number;
+        nextExpectedInstallment: {
+          installmentNumber: number;
+          /** Format: date-time */
+          expectedDate: string | null;
+          expectedPrincipalMinor: number;
+          expectedInterestMinor: number | null;
+          expectedTotalMinor: number;
+        } | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      };
+      account: {
+        name: string;
+        /** @enum {string} */
+        type: "bank" | "credit_card" | "cash" | "wallet" | "investment";
+        openingBalanceMinor: number;
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** @enum {string} */
+        currency: "INR";
+        balanceMinor: number;
+        creditCardConfig?: {
+          statementDay: number;
+          dueDay: number;
+          /** Format: date-time */
+          nextStatementAt: string | null;
+        };
+        isArchived: boolean;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      };
+      purchaseTransaction: {
+        /** Format: uuid */
+        accountId: string;
+        /** Format: uuid */
+        categoryId?: string;
+        /** @enum {string} */
+        type: "expense" | "income";
+        amountMinor: number;
+        /** Format: date-time */
+        occurredAt: string | null;
+        description: string;
+        /** @default [] */
+        tags: string[];
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** @enum {string} */
+        currency: "INR";
+        /** @enum {string} */
+        source: "manual" | "csv_import" | "recurring" | "api";
+        /** @enum {string} */
+        status: "posted" | "reversed" | "reversal";
+        /** Format: uuid */
+        idempotencyKey?: string;
+        /** Format: uuid */
+        reversalOf?: string;
+        /** Format: uuid */
+        reversedBy?: string;
+        /** Format: uuid */
+        transferGroupId?: string;
+        /** Format: uuid */
+        billId?: string;
+        /** Format: uuid */
+        recurringRuleId?: string;
+        /** @enum {string} */
+        paymentRail: "upi" | "neft" | "rtgs" | "imps" | "nach" | "card" | "unknown";
+        counterpartyHandle: string | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+        assetFunding?: {
+          /** Format: uuid */
+          fundingId: string;
+          /** Format: uuid */
+          assetId: string;
+          assetName: string;
+          /** @enum {string} */
+          assetKind: "investment" | "fixed_deposit";
+          amountMinor: number;
+        };
+      } | null;
+      conversionCreditTransaction: {
+        /** Format: uuid */
+        accountId: string;
+        /** Format: uuid */
+        categoryId?: string;
+        /** @enum {string} */
+        type: "expense" | "income";
+        amountMinor: number;
+        /** Format: date-time */
+        occurredAt: string | null;
+        description: string;
+        /** @default [] */
+        tags: string[];
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** @enum {string} */
+        currency: "INR";
+        /** @enum {string} */
+        source: "manual" | "csv_import" | "recurring" | "api";
+        /** @enum {string} */
+        status: "posted" | "reversed" | "reversal";
+        /** Format: uuid */
+        idempotencyKey?: string;
+        /** Format: uuid */
+        reversalOf?: string;
+        /** Format: uuid */
+        reversedBy?: string;
+        /** Format: uuid */
+        transferGroupId?: string;
+        /** Format: uuid */
+        billId?: string;
+        /** Format: uuid */
+        recurringRuleId?: string;
+        /** @enum {string} */
+        paymentRail: "upi" | "neft" | "rtgs" | "imps" | "nach" | "card" | "unknown";
+        counterpartyHandle: string | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+        assetFunding?: {
+          /** Format: uuid */
+          fundingId: string;
+          /** Format: uuid */
+          assetId: string;
+          assetName: string;
+          /** @enum {string} */
+          assetKind: "investment" | "fixed_deposit";
+          amountMinor: number;
+        };
+      } | null;
+      installments: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: uuid */
+        emiPlanId: string;
+        installmentNumber: number;
+        /** Format: date-time */
+        billedAt: string | null;
+        principalMinor: number;
+        interestMinor: number;
+        totalMinor: number;
+        /** Format: uuid */
+        principalTransactionId: string | null;
+        /** Format: uuid */
+        interestTransactionId: string | null;
+        principalTransaction?: {
+          /** Format: uuid */
+          accountId: string;
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          type: "expense" | "income";
+          amountMinor: number;
+          /** Format: date-time */
+          occurredAt: string | null;
+          description: string;
+          /** @default [] */
+          tags: string[];
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** @enum {string} */
+          currency: "INR";
+          /** @enum {string} */
+          source: "manual" | "csv_import" | "recurring" | "api";
+          /** @enum {string} */
+          status: "posted" | "reversed" | "reversal";
+          /** Format: uuid */
+          idempotencyKey?: string;
+          /** Format: uuid */
+          reversalOf?: string;
+          /** Format: uuid */
+          reversedBy?: string;
+          /** Format: uuid */
+          transferGroupId?: string;
+          /** Format: uuid */
+          billId?: string;
+          /** Format: uuid */
+          recurringRuleId?: string;
+          /** @enum {string} */
+          paymentRail: "upi" | "neft" | "rtgs" | "imps" | "nach" | "card" | "unknown";
+          counterpartyHandle: string | null;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+          assetFunding?: {
+            /** Format: uuid */
+            fundingId: string;
+            /** Format: uuid */
+            assetId: string;
+            assetName: string;
+            /** @enum {string} */
+            assetKind: "investment" | "fixed_deposit";
+            amountMinor: number;
+          };
+        } | null;
+        interestTransaction?: {
+          /** Format: uuid */
+          accountId: string;
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          type: "expense" | "income";
+          amountMinor: number;
+          /** Format: date-time */
+          occurredAt: string | null;
+          description: string;
+          /** @default [] */
+          tags: string[];
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** @enum {string} */
+          currency: "INR";
+          /** @enum {string} */
+          source: "manual" | "csv_import" | "recurring" | "api";
+          /** @enum {string} */
+          status: "posted" | "reversed" | "reversal";
+          /** Format: uuid */
+          idempotencyKey?: string;
+          /** Format: uuid */
+          reversalOf?: string;
+          /** Format: uuid */
+          reversedBy?: string;
+          /** Format: uuid */
+          transferGroupId?: string;
+          /** Format: uuid */
+          billId?: string;
+          /** Format: uuid */
+          recurringRuleId?: string;
+          /** @enum {string} */
+          paymentRail: "upi" | "neft" | "rtgs" | "imps" | "nach" | "card" | "unknown";
+          counterpartyHandle: string | null;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+          assetFunding?: {
+            /** Format: uuid */
+            fundingId: string;
+            /** Format: uuid */
+            assetId: string;
+            assetName: string;
+            /** @enum {string} */
+            assetKind: "investment" | "fixed_deposit";
+            amountMinor: number;
+          };
+        } | null;
+        notes: string | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+      nextExpectedInstallment: {
+        installmentNumber: number;
+        /** Format: date-time */
+        expectedDate: string | null;
+        expectedPrincipalMinor: number;
+        expectedInterestMinor: number | null;
+        expectedTotalMinor: number;
+      } | null;
+    };
+    EmiInstallmentMutationResult: {
+      plan: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: uuid */
+        accountId: string;
+        accountName?: string;
+        name: string;
+        merchantName: string | null;
+        originalPrincipalMinor: number;
+        totalInstallments: number;
+        interestRateBps: number | null;
+        expectedMonthlyPrincipalMinor: number | null;
+        expectedMonthlyInterestMinor: number | null;
+        /** Format: date-time */
+        startDate: string | null;
+        /** Format: date-time */
+        firstInstallmentDate: string | null;
+        billingDay: number | null;
+        /** @enum {string} */
+        status: "active" | "completed" | "cancelled";
+        /** Format: uuid */
+        purchaseTransactionId: string | null;
+        /** Format: uuid */
+        conversionCreditTransactionId: string | null;
+        notes: string | null;
+        observedInstallmentsCount: number;
+        remainingInstallmentsCount: number;
+        billedPrincipalMinor: number;
+        billedInterestMinor: number;
+        remainingPrincipalMinor: number;
+        nextExpectedInstallment: {
+          installmentNumber: number;
+          /** Format: date-time */
+          expectedDate: string | null;
+          expectedPrincipalMinor: number;
+          expectedInterestMinor: number | null;
+          expectedTotalMinor: number;
+        } | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      };
+      installment: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: uuid */
+        emiPlanId: string;
+        installmentNumber: number;
+        /** Format: date-time */
+        billedAt: string | null;
+        principalMinor: number;
+        interestMinor: number;
+        totalMinor: number;
+        /** Format: uuid */
+        principalTransactionId: string | null;
+        /** Format: uuid */
+        interestTransactionId: string | null;
+        principalTransaction?: {
+          /** Format: uuid */
+          accountId: string;
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          type: "expense" | "income";
+          amountMinor: number;
+          /** Format: date-time */
+          occurredAt: string | null;
+          description: string;
+          /** @default [] */
+          tags: string[];
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** @enum {string} */
+          currency: "INR";
+          /** @enum {string} */
+          source: "manual" | "csv_import" | "recurring" | "api";
+          /** @enum {string} */
+          status: "posted" | "reversed" | "reversal";
+          /** Format: uuid */
+          idempotencyKey?: string;
+          /** Format: uuid */
+          reversalOf?: string;
+          /** Format: uuid */
+          reversedBy?: string;
+          /** Format: uuid */
+          transferGroupId?: string;
+          /** Format: uuid */
+          billId?: string;
+          /** Format: uuid */
+          recurringRuleId?: string;
+          /** @enum {string} */
+          paymentRail: "upi" | "neft" | "rtgs" | "imps" | "nach" | "card" | "unknown";
+          counterpartyHandle: string | null;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+          assetFunding?: {
+            /** Format: uuid */
+            fundingId: string;
+            /** Format: uuid */
+            assetId: string;
+            assetName: string;
+            /** @enum {string} */
+            assetKind: "investment" | "fixed_deposit";
+            amountMinor: number;
+          };
+        } | null;
+        interestTransaction?: {
+          /** Format: uuid */
+          accountId: string;
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          type: "expense" | "income";
+          amountMinor: number;
+          /** Format: date-time */
+          occurredAt: string | null;
+          description: string;
+          /** @default [] */
+          tags: string[];
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** @enum {string} */
+          currency: "INR";
+          /** @enum {string} */
+          source: "manual" | "csv_import" | "recurring" | "api";
+          /** @enum {string} */
+          status: "posted" | "reversed" | "reversal";
+          /** Format: uuid */
+          idempotencyKey?: string;
+          /** Format: uuid */
+          reversalOf?: string;
+          /** Format: uuid */
+          reversedBy?: string;
+          /** Format: uuid */
+          transferGroupId?: string;
+          /** Format: uuid */
+          billId?: string;
+          /** Format: uuid */
+          recurringRuleId?: string;
+          /** @enum {string} */
+          paymentRail: "upi" | "neft" | "rtgs" | "imps" | "nach" | "card" | "unknown";
+          counterpartyHandle: string | null;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+          assetFunding?: {
+            /** Format: uuid */
+            fundingId: string;
+            /** Format: uuid */
+            assetId: string;
+            assetName: string;
+            /** @enum {string} */
+            assetKind: "investment" | "fixed_deposit";
+            amountMinor: number;
+          };
+        } | null;
+        notes: string | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      };
+    };
   };
   responses: never;
   parameters: never;
@@ -17119,7 +17807,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T07:04:07.900Z
+           * @default 2026-12-13T08:25:56.795Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;
@@ -17990,6 +18678,613 @@ export interface operations {
         };
       };
       /** @description Batch not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Idempotency key was already used for different request intent */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  listEmiPlans: {
+    parameters: {
+      query?: {
+        accountId?: string;
+        status?: "active" | "completed" | "cancelled";
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Cursor-paginated list of EMI plans */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiPlanPage"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  createEmiPlan: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": {
+          /** Format: uuid */
+          accountId: string;
+          name: string;
+          merchantName?: string;
+          originalPrincipalMinor: number;
+          totalInstallments: number;
+          interestRateBps?: number;
+          expectedMonthlyPrincipalMinor?: number;
+          expectedMonthlyInterestMinor?: number;
+          /** Format: date-time */
+          startDate: string | null;
+          /** Format: date-time */
+          firstInstallmentDate?: string | null;
+          billingDay?: number;
+          /**
+           * @default active
+           * @enum {string}
+           */
+          status?: "active" | "completed" | "cancelled";
+          /** Format: uuid */
+          purchaseTransactionId?: string;
+          /** Format: uuid */
+          conversionCreditTransactionId?: string;
+          notes?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Idempotent replay of EMI plan creation */
+      200: {
+        headers: {
+          "Idempotency-Replayed": "true";
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiPlan"];
+        };
+      };
+      /** @description Created EMI plan */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiPlan"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Account or linked transaction not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Idempotency key was already used for different request intent */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getEmiSummary: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Aggregate EMI summary and per-card breakdown (remaining principal kept within card liability) */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiSummary"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getEmiPlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        emiId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description EMI plan detail with linked transactions, installment history, and next expected installment */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiPlanDetail"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description EMI plan not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  updateEmiPlan: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        emiId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": {
+          name?: string;
+          merchantName?: string | null;
+          originalPrincipalMinor?: number;
+          totalInstallments?: number;
+          interestRateBps?: number | null;
+          expectedMonthlyPrincipalMinor?: number | null;
+          expectedMonthlyInterestMinor?: number | null;
+          /** Format: date-time */
+          startDate?: string | null;
+          /** Format: date-time */
+          firstInstallmentDate?: string | null;
+          billingDay?: number | null;
+          /** @enum {string} */
+          status?: "active" | "completed" | "cancelled";
+          /** Format: uuid */
+          purchaseTransactionId?: string | null;
+          /** Format: uuid */
+          conversionCreditTransactionId?: string | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description Updated EMI plan */
+      200: {
+        headers: {
+          "Idempotency-Replayed"?: "true";
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiPlan"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description EMI plan or transaction not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Idempotency key was already used for different request intent */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  recordEmiInstallment: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        emiId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": {
+          installmentNumber: number;
+          /** Format: date-time */
+          billedAt?: string | null;
+          principalMinor?: number;
+          interestMinor?: number;
+          /** Format: uuid */
+          principalTransactionId?: string;
+          /** Format: uuid */
+          interestTransactionId?: string;
+          notes?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Idempotent replay of EMI installment creation */
+      200: {
+        headers: {
+          "Idempotency-Replayed": "true";
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiInstallmentMutationResult"];
+        };
+      };
+      /** @description Recorded billed EMI installment linked to principal and optional interest transactions */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiInstallmentMutationResult"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description EMI plan or linked transaction not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Idempotency key was already used for different request intent */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  deleteEmiInstallment: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        emiId: string;
+        installmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Removed EMI installment link (ledger transactions remain untouched) */
+      200: {
+        headers: {
+          "Idempotency-Replayed"?: "true";
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiPlan"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description EMI plan or installment not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Idempotency key was already used for different request intent */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  updateEmiInstallment: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        emiId: string;
+        installmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": {
+          /** Format: date-time */
+          billedAt?: string | null;
+          principalMinor?: number;
+          interestMinor?: number;
+          /** Format: uuid */
+          principalTransactionId?: string | null;
+          /** Format: uuid */
+          interestTransactionId?: string | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description Updated EMI installment link or metadata */
+      200: {
+        headers: {
+          "Idempotency-Replayed"?: "true";
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmiInstallmentMutationResult"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description EMI plan, installment, or transaction not found */
       404: {
         headers: {
           [name: string]: unknown;

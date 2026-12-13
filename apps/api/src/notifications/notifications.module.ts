@@ -1,6 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 
 import { NotificationOutboxRepository } from "./notification-outbox.repository.js";
+import { NotificationCleanupCron } from "./notification-cleanup.cron.js";
 import { NotificationsQueue } from "./notifications.queue.js";
 import { NotificationDeliveryService } from "./notification-delivery.service.js";
 import { NotificationSweepService } from "./notification-sweep.service.js";
@@ -21,6 +22,7 @@ import { LoggingNotificationAdapter } from "./logging-notification-adapter.js";
     NotificationDeliveryService,
     NotificationRecoveryService,
     NotificationSweepService,
+    NotificationCleanupCron,
     { provide: NOTIFICATION_ADAPTER, useClass: LoggingNotificationAdapter }
   ],
   exports: [

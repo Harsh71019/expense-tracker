@@ -20,15 +20,12 @@ async function bootstrap(): Promise<void> {
   }
   const app = await createHttpApp();
   const config = app.get(RuntimeConfigService);
-  await app.listen(config.env.API_PORT, "0.0.0.0");
+  const server = await app.listen(config.env.API_PORT, "0.0.0.0");
+  // Keep Node's keepAliveTimeout above nginx's default 60s upstream keepalive to avoid intermittent 502s.
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
 
   const logger = app.get(Logger);
-  logger.log({ event: LogEvent.ApiStarted, sha: config.env.GIT_SHA }, "api process started");
-  await app.get(NtfyOpsNotifierService).notify({
-    title: "🔄 TreasuryOps api started",
-    message: `sha=${config.env.GIT_SHA}`,
-    tags: ["arrows_counterclockwise"]
-  });
 
   let isShuttingDown = false;
   const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
@@ -52,6 +49,13 @@ async function bootstrap(): Promise<void> {
   };
   process.once("SIGTERM", () => void shutdown("SIGTERM"));
   process.once("SIGINT", () => void shutdown("SIGINT"));
+
+  logger.log({ event: LogEvent.ApiStarted, sha: config.env.GIT_SHA }, "api process started");
+  await app.get(NtfyOpsNotifierService).notify({
+    title: "🔄 TreasuryOps api started",
+    message: `sha=${config.env.GIT_SHA}`,
+    tags: ["arrows_counterclockwise"]
+  });
 }
 
 void bootstrap().catch((error: unknown) => {

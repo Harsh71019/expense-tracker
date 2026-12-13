@@ -318,4 +318,109 @@ describe("matchIncomingTransaction", () => {
       candidateTransactionIds: ["33333333-3333-4333-8333-333333333333"]
     });
   });
+
+  it("auto-matches USD/FX-varying subscriptions via shared distinctive merchant token within 15%", () => {
+    const result = matchIncomingTransaction(
+      {
+        accountId: ACCOUNT_ID,
+        type: "expense",
+        amountMinor: 224_371,
+        occurredAt: new Date("2026-10-17T00:00:00.000Z"),
+        description: "CARD/DR/ANTHROPIC* CLAUDE SUB"
+      },
+      [
+        candidate({
+          amountMinor: 200_000,
+          occurredAt: new Date("2026-10-16T00:00:00.000Z"),
+          templateDescription: "Claude AI"
+        })
+      ]
+    );
+    expect(result).toEqual({
+      outcome: "auto_matched",
+      recurringTransactionId: "33333333-3333-4333-8333-333333333333",
+      recurringRuleId: RULE_ID
+    });
+  });
+
+  it("flags strong merchant match outside 15% tolerance as amount_mismatch for review", () => {
+    const result = matchIncomingTransaction(
+      {
+        accountId: ACCOUNT_ID,
+        type: "expense",
+        amountMinor: 300_000,
+        occurredAt: new Date("2026-10-17T00:00:00.000Z"),
+        description: "CARD/DR/ANTHROPIC* CLAUDE SUB"
+      },
+      [
+        candidate({
+          amountMinor: 200_000,
+          occurredAt: new Date("2026-10-16T00:00:00.000Z"),
+          templateDescription: "Claude AI"
+        })
+      ]
+    );
+    expect(result).toEqual({
+      outcome: "amount_mismatch",
+      candidateTransactionIds: ["33333333-3333-4333-8333-333333333333"]
+    });
+  });
+
+  it("does not auto-match unrelated merchants that only share generic tokens like india or services", () => {
+    const result = matchIncomingTransaction(
+      {
+        accountId: ACCOUNT_ID,
+        type: "expense",
+        amountMinor: 210_000,
+        occurredAt: new Date("2026-10-17T00:00:00.000Z"),
+        description: "CARD/DR/ACME INDIA SERVICES"
+      },
+      [
+        candidate({
+          amountMinor: 200_000,
+          occurredAt: new Date("2026-10-16T00:00:00.000Z"),
+          templateDescription: "Zeta India Services"
+        })
+      ]
+    );
+    expect(result).toEqual({
+      outcome: "amount_mismatch",
+      candidateTransactionIds: ["33333333-3333-4333-8333-333333333333"]
+    });
+  });
+
+  it("flags two variable-amount strong counterparty matches as ambiguous", () => {
+    const result = matchIncomingTransaction(
+      {
+        accountId: ACCOUNT_ID,
+        type: "expense",
+        amountMinor: 224_371,
+        occurredAt: new Date("2026-10-17T00:00:00.000Z"),
+        description: "CARD/DR/ANTHROPIC* CLAUDE SUB"
+      },
+      [
+        candidate({
+          transactionId: "33333333-3333-4333-8333-333333333333",
+          ruleId: RULE_ID,
+          amountMinor: 200_000,
+          occurredAt: new Date("2026-10-16T00:00:00.000Z"),
+          templateDescription: "Claude AI"
+        }),
+        candidate({
+          transactionId: "44444444-4444-4444-8444-444444444444",
+          ruleId: OTHER_RULE_ID,
+          amountMinor: 210_000,
+          occurredAt: new Date("2026-10-16T00:00:00.000Z"),
+          templateDescription: "Claude Pro"
+        })
+      ]
+    );
+    expect(result).toEqual({
+      outcome: "ambiguous",
+      candidateTransactionIds: [
+        "33333333-3333-4333-8333-333333333333",
+        "44444444-4444-4444-8444-444444444444"
+      ]
+    });
+  });
 });

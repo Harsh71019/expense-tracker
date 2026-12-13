@@ -43,16 +43,20 @@ describe("ResponseBodyLoggingInterceptor", () => {
     expect(context.set).not.toHaveBeenCalled();
   });
 
-  it("skips capture entirely for auth routes", async () => {
+  it("skips capture entirely for auth and api-keys routes", async () => {
     const context = { set: vi.fn() };
     // @ts-expect-error - mock LoggingContextService
     const interceptor = new ResponseBodyLoggingInterceptor(context);
-    const body = { session: { token: "secret-session-token" } };
-    const executionContext = buildExecutionContext("/api/v1/auth/session");
-    const callHandler = buildCallHandler(body);
+    for (const [url, body] of [
+      ["/api/v1/auth/session", { session: { token: "secret-session-token" } }],
+      ["/api/v1/api-keys", { id: "k1", key: "ak_plaintext_secret" }]
+    ] as const) {
+      const executionContext = buildExecutionContext(url);
+      const callHandler = buildCallHandler(body);
 
-    // @ts-expect-error - mock ExecutionContext/CallHandler
-    await firstValueFrom(interceptor.intercept(executionContext, callHandler));
+      // @ts-expect-error - mock ExecutionContext/CallHandler
+      await firstValueFrom(interceptor.intercept(executionContext, callHandler));
+    }
 
     expect(context.set).not.toHaveBeenCalled();
   });

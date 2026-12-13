@@ -6,12 +6,11 @@ import { DATABASE_CONNECTION } from "../db/db.module.js";
 import type { DrizzleDb } from "../db/db.module.js";
 import { withTxn } from "../db/db-txn.js";
 import type { DbTx } from "../db/db-txn.js";
+import { DomainError } from "../errors/domain-error.js";
 import { IdempotencyConflictError } from "../errors/idempotency-conflict.error.js";
 import { IdempotencyPostgresRepository } from "./idempotency-postgres.repository.js";
 
 export type IdempotentResult<T> = Readonly<{ result: T; replayed: boolean }>;
-
-const IDEMPOTENCY_RETENTION_MS = 30 * 24 * 60 * 60 * 1_000;
 
 /**
  * Postgres-backed counterpart to IdempotencyService, coexisting with it
@@ -37,7 +36,6 @@ export class IdempotencyPostgresService {
     work: (tx: DbTx) => Promise<T>
   ): Promise<IdempotentResult<T>> {
     const requestFingerprint = fingerprintRequest(requestIntent);
-    await this.records.deleteExpired(userId, new Date(Date.now() - IDEMPOTENCY_RETENTION_MS));
     const existing = await this.records.find(userId, operation, key, resultSchema);
     if (existing !== null) return replay(existing, requestFingerprint);
     try {
@@ -49,13 +47,16 @@ export class IdempotencyPostgresService {
         return { result: created, replayed: false };
       });
     } catch (error) {
+      // Deterministic validation/permission/client errors cannot be caused by a concurrent
+      // winner's row lock; skip the 150ms replay polling loop and rethrow immediately.
+      if (isDeterministicNonRaceError(error)) {
+        throw error;
+      }
       // Under read committed (see db-txn.ts), a losing concurrent request's `work(tx)`
       // can fail for reasons other than a unique violation on the idempotency key itself
       // -- e.g. an idempotent archive's UPDATE blocks on the winner's row lock, then
       // unblocks to find the row already archived and 0 rows matched, surfacing as
-      // whatever "not found" error the domain operation raises for that case. Any
-      // failure here might just mean a concurrent identical request already finished,
-      // not a genuine error -- always check for that before propagating.
+      // whatever "not found" error the domain operation raises for that case.
       const replay = await this.findCommittedReplay(
         userId,
         operation,
@@ -127,4 +128,14 @@ function canonicalize(value: unknown): string {
 
 function waitForCommit(delayMs: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, delayMs));
+}
+
+function isDeterministicNonRaceError(error: unknown): boolean {
+  if (error instanceof z.ZodError) return true;
+  if (error instanceof DomainError) {
+    // 404 (row already archived/consumed) and 409 (conflict) can legitimately stem from
+    // a concurrent winner under read committed; 400/401/403/422 cannot.
+    return error.status !== 404 && error.status !== 409;
+  }
+  return false;
 }

@@ -8,9 +8,9 @@ import { LoggingContextService } from "./logging-context.service.js";
 
 const MAX_CAPTURED_RESPONSE_CHARS = 8_192;
 
-// Better Auth's own responses can carry session tokens/secrets in the body;
+// Better Auth and API-key creation responses can carry session tokens/plaintext keys;
 // the money-domain routes are what's actually useful to see here.
-const SKIPPED_PATH_PREFIXES = ["/api/v1/auth"];
+const SKIPPED_PATH_PREFIXES = ["/api/v1/auth", "/api/v1/api-keys"];
 
 @Injectable()
 export class ResponseBodyLoggingInterceptor implements NestInterceptor {

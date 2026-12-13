@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { AccountManager } from "@/features/accounts";
-import { getAccounts } from "@/features/accounts/server/get-accounts";
+import { AccountsWorkspace } from "@/features/accounts";
+import { getAccountsOverview } from "@/features/accounts/server/get-accounts-overview";
 
 export default async function AccountsPage(): Promise<ReactNode> {
-  return <AccountManager initialAccounts={await getAccounts()} />;
+  const initialOverview = await getAccountsOverview("30d", false);
+  return <AccountsWorkspace initialOverview={initialOverview} />;
 }

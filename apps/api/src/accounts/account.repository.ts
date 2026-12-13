@@ -167,6 +167,23 @@ export class AccountRepository {
     return rows.length === 1;
   }
 
+  async updateName(
+    userId: string,
+    accountId: AccountId,
+    name: string,
+    tx?: DbTx
+  ): Promise<Account | null> {
+    const executor = tx ?? this.db;
+    const [row] = await executor
+      .update(accounts)
+      .set({ name, updatedAt: new Date() })
+      .where(
+        and(eq(accounts.id, accountId), eq(accounts.userId, userId), eq(accounts.isArchived, false))
+      )
+      .returning();
+    return row === undefined ? null : toAccount(row);
+  }
+
   async archive(userId: string, accountId: AccountId, tx?: DbTx): Promise<boolean> {
     const executor = tx ?? this.db;
     const rows = await executor

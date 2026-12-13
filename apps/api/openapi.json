@@ -250,6 +250,310 @@
           "errors"
         ]
       },
+      "AccountsOverview": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "string",
+            "enum": ["30d", "90d", "1y"]
+          },
+          "from": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "to": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "netPositionMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "totalAssetsMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "totalLiabilitiesMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "liquidCashMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "investmentBalanceMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "creditCardDebtMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unpaidCardBillsMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "unpaidCardBillsCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "periodInflowMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "periodOutflowMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "periodNetMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "activeCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "archivedCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "netPositionMinor",
+              "totalAssetsMinor",
+              "totalLiabilitiesMinor",
+              "liquidCashMinor",
+              "investmentBalanceMinor",
+              "creditCardDebtMinor",
+              "unpaidCardBillsMinor",
+              "unpaidCardBillsCount",
+              "periodInflowMinor",
+              "periodOutflowMinor",
+              "periodNetMinor",
+              "activeCount",
+              "archivedCount"
+            ]
+          },
+          "byType": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["bank", "credit_card", "cash", "wallet", "investment"]
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "balanceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "inflowMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "outflowMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "sharePct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "type",
+                "count",
+                "balanceMinor",
+                "inflowMinor",
+                "outflowMinor",
+                "sharePct"
+              ]
+            }
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "userId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["bank", "credit_card", "cash", "wallet", "investment"]
+                },
+                "currency": {
+                  "type": "string",
+                  "enum": ["INR"]
+                },
+                "openingBalanceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "balanceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "creditCardConfig": {
+                  "type": "object",
+                  "properties": {
+                    "statementDay": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 31
+                    },
+                    "dueDay": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 31
+                    },
+                    "nextStatementAt": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["statementDay", "dueDay", "nextStatementAt"]
+                },
+                "isArchived": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "periodInflowMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "periodOutflowMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "periodNetMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "transactionCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "lastActivityAt": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "sharePct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "sparkline": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "period": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-([0-2]\\d|3[01])$"
+                      },
+                      "balanceMinor": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": ["period", "balanceMinor"]
+                  }
+                },
+                "unpaidBill": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "billId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "amountDueMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "remainingMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "dueDate": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["billId", "amountDueMinor", "remainingMinor", "dueDate"]
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "name",
+                "type",
+                "currency",
+                "openingBalanceMinor",
+                "balanceMinor",
+                "isArchived",
+                "createdAt",
+                "updatedAt",
+                "periodInflowMinor",
+                "periodOutflowMinor",
+                "periodNetMinor",
+                "transactionCount",
+                "lastActivityAt",
+                "sharePct",
+                "sparkline",
+                "unpaidBill"
+              ]
+            }
+          }
+        },
+        "required": ["range", "from", "to", "summary", "byType", "accounts"]
+      },
       "AccountInsights": {
         "type": "object",
         "properties": {
@@ -9413,6 +9717,520 @@
           "allocation"
         ]
       },
+      "LifetimeStats": {
+        "type": "object",
+        "properties": {
+          "span": {
+            "type": "object",
+            "properties": {
+              "firstTxnAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "lastTxnAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "totalTransactions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "activeMonths": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "activeYears": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "firstTxnAt",
+              "lastTxnAt",
+              "totalTransactions",
+              "activeMonths",
+              "activeYears"
+            ]
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "earnedMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "spentMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "investedMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "savedMinor": {
+                "type": "integer"
+              },
+              "savingsRatePct": {
+                "type": ["number", "null"]
+              },
+              "investedRatePct": {
+                "type": ["number", "null"]
+              },
+              "salaryMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "freelanceMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passiveMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "otherIncomeMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currentNetWorthMinor": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "earnedMinor",
+              "spentMinor",
+              "investedMinor",
+              "savedMinor",
+              "savingsRatePct",
+              "investedRatePct",
+              "salaryMinor",
+              "freelanceMinor",
+              "passiveMinor",
+              "otherIncomeMinor",
+              "currentNetWorthMinor"
+            ]
+          },
+          "salaryProgression": {
+            "type": "object",
+            "properties": {
+              "totalMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "paycheckCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "firstSalaryAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "latestSalaryAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "firstYearAvgMonthlyMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latestYearAvgMonthlyMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "growthMultiple": {
+                "type": ["number", "null"]
+              },
+              "peakMonth": {
+                "type": ["object", "null"],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": ["month", "amountMinor"]
+              },
+              "monthly": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                    },
+                    "amountMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "txnCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": ["month", "amountMinor", "txnCount"]
+                }
+              },
+              "yearly": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "integer"
+                    },
+                    "totalMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "avgMonthlyMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "maxMonthMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "monthsPaid": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "yoyGrowthPct": {
+                      "type": ["number", "null"]
+                    }
+                  },
+                  "required": [
+                    "year",
+                    "totalMinor",
+                    "avgMonthlyMinor",
+                    "maxMonthMinor",
+                    "monthsPaid",
+                    "yoyGrowthPct"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "totalMinor",
+              "paycheckCount",
+              "firstSalaryAt",
+              "latestSalaryAt",
+              "firstYearAvgMonthlyMinor",
+              "latestYearAvgMonthlyMinor",
+              "growthMultiple",
+              "peakMonth",
+              "monthly",
+              "yearly"
+            ]
+          },
+          "freelance": {
+            "type": "object",
+            "properties": {
+              "totalMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "paymentCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "avgPaymentMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "largestPaymentMinor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "shareOfEarnedPct": {
+                "type": ["number", "null"]
+              },
+              "firstAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "lastAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "yearly": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "integer"
+                    },
+                    "totalMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "paymentCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": ["year", "totalMinor", "paymentCount"]
+                }
+              }
+            },
+            "required": [
+              "totalMinor",
+              "paymentCount",
+              "avgPaymentMinor",
+              "largestPaymentMinor",
+              "shareOfEarnedPct",
+              "firstAt",
+              "lastAt",
+              "yearly"
+            ]
+          },
+          "incomeStreams": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "enum": ["salary", "freelance", "passive", "refunds", "gifts", "other"]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "txnCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": ["key", "label", "amountMinor", "txnCount", "pct"]
+            }
+          },
+          "yearly": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer"
+                },
+                "earnedMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "salaryMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "freelanceMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "spentMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "investedMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "savedMinor": {
+                  "type": "integer"
+                },
+                "savingsRatePct": {
+                  "type": ["number", "null"]
+                },
+                "txnCount": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "year",
+                "earnedMinor",
+                "salaryMinor",
+                "freelanceMinor",
+                "spentMinor",
+                "investedMinor",
+                "savedMinor",
+                "savingsRatePct",
+                "txnCount"
+              ]
+            }
+          },
+          "topCategories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "txnCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "pctOfSpent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": ["name", "amountMinor", "txnCount", "pctOfSpent"]
+            }
+          },
+          "mostFrequentCategories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "txnCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "avgTxnMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": ["name", "amountMinor", "txnCount", "avgTxnMinor"]
+            }
+          },
+          "records": {
+            "type": "object",
+            "properties": {
+              "bestEarningYear": {
+                "type": ["object", "null"],
+                "properties": {
+                  "year": {
+                    "type": "integer"
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": ["year", "amountMinor"]
+              },
+              "bestSavingsYear": {
+                "type": ["object", "null"],
+                "properties": {
+                  "year": {
+                    "type": "integer"
+                  },
+                  "savedMinor": {
+                    "type": "integer"
+                  },
+                  "savingsRatePct": {
+                    "type": ["number", "null"]
+                  }
+                },
+                "required": ["year", "savedMinor", "savingsRatePct"]
+              },
+              "bestEarningMonth": {
+                "type": ["object", "null"],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": ["month", "amountMinor"]
+              },
+              "biggestExpenseMonth": {
+                "type": ["object", "null"],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": ["month", "amountMinor"]
+              },
+              "biggestSingleExpense": {
+                "type": ["object", "null"],
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "categoryName": {
+                    "type": "string"
+                  },
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "occurredAt": {
+                    "type": ["string", "null"],
+                    "format": "date-time"
+                  }
+                },
+                "required": ["description", "categoryName", "amountMinor", "occurredAt"]
+              }
+            },
+            "required": [
+              "bestEarningYear",
+              "bestSavingsYear",
+              "bestEarningMonth",
+              "biggestExpenseMonth",
+              "biggestSingleExpense"
+            ]
+          }
+        },
+        "required": [
+          "span",
+          "totals",
+          "salaryProgression",
+          "freelance",
+          "incomeStreams",
+          "yearly",
+          "topCategories",
+          "mostFrequentCategories",
+          "records"
+        ]
+      },
       "BillPage": {
         "type": "object",
         "properties": {
@@ -13586,6 +14404,81 @@
         }
       }
     },
+    "/v1/accounts/overview": {
+      "get": {
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["30d", "90d", "1y"],
+              "default": "30d"
+            },
+            "required": false,
+            "name": "range",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            },
+            "required": false,
+            "name": "includeArchived",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Accounts overview with balances, sparklines, and activity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountsOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/accounts/{accountId}": {
       "get": {
         "security": [
@@ -13630,6 +14523,121 @@
           },
           "404": {
             "description": "Account not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "accountId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "Idempotency-Key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated account, or idempotent replay",
+            "headers": {
+              "Idempotency-Replayed": {
+                "schema": {
+                  "type": "string",
+                  "enum": ["true"]
+                },
+                "required": false
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Account not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency key was already used for different request intent",
             "content": {
               "application/json": {
                 "schema": {
@@ -25107,6 +26115,57 @@
         }
       }
     },
+    "/v1/dashboard/lifetime-stats": {
+      "get": {
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All-time lifetime earnings, salary progression, freelance income, yearly breakdown, top categories, and records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifetimeStats"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/metrics": {
       "get": {
         "security": [
@@ -29083,7 +30142,7 @@
                   "disposalDate": {
                     "type": ["string", "null"],
                     "format": "date-time",
-                    "default": "2026-12-13T03:39:45.351Z"
+                    "default": "2026-12-13T07:04:07.900Z"
                   },
                   "quoteOverrideMicroRupeesPerUnit": {
                     "type": "integer",

@@ -1,4 +1,5 @@
 import type {
+  AccountsOverviewRange,
   DashboardRange,
   DeclaredDebtStatus,
   GoalStatus,
@@ -35,6 +36,8 @@ export const qk = {
   budgetList: (filters: Readonly<{ includeArchived: boolean; limit: number }>) =>
     [...budgetRoot, "list", filters] as const,
   accounts: () => ["accounts"] as const,
+  accountsOverview: (range: AccountsOverviewRange, includeArchived: boolean) =>
+    ["accounts", "overview", { range, includeArchived }] as const,
   bills: () => billRoot,
   billLists: () => [...billRoot, "list"] as const,
   billList: (filters: object) => [...billRoot, "list", filters] as const,
@@ -141,5 +144,6 @@ export const qk = {
   monthlyPace: (period?: string) =>
     [...dashboardRoot, "monthly-pace", period ?? "current"] as const,
   investmentPulse: (period?: string) =>
-    [...dashboardRoot, "investment-pulse", period ?? "current"] as const
+    [...dashboardRoot, "investment-pulse", period ?? "current"] as const,
+  lifetimeStats: () => [...dashboardRoot, "lifetime-stats"] as const
 } as const;

@@ -1,11 +1,14 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, Optional } from "@nestjs/common";
 import {
   computeNextCreditCardStatementAt,
   type Account,
   type AccountId,
   type AccountInsights,
   type AccountInsightsRange,
-  type CreateAccount
+  type AccountsOverview,
+  type AccountsOverviewQuery,
+  type CreateAccount,
+  type UpdateAccount
 } from "@treasury-ops/shared";
 
 import { DATABASE_CONNECTION } from "../common/db/db.module.js";
@@ -14,6 +17,7 @@ import { withTxn } from "../common/db/db-txn.js";
 import { EntityNotFoundError } from "../common/errors/entity-not-found.error.js";
 import { AccountInsightsRepository } from "./account-insights.repository.js";
 import { buildAccountInsightsWindow } from "./account-insights-window.js";
+import { AccountOverviewRepository } from "./account-overview.repository.js";
 import { AccountRepository } from "./account.repository.js";
 
 @Injectable()
@@ -21,7 +25,8 @@ export class AccountService {
   constructor(
     @Inject(DATABASE_CONNECTION) private readonly db: DrizzleDb,
     private readonly accounts: AccountRepository,
-    private readonly accountInsights: AccountInsightsRepository
+    private readonly accountInsights: AccountInsightsRepository,
+    @Optional() private readonly accountOverview?: AccountOverviewRepository
   ) {}
 
   async create(userId: string, input: CreateAccount): Promise<Account> {
@@ -34,6 +39,19 @@ export class AccountService {
 
   list(userId: string): Promise<Account[]> {
     return this.accounts.list(userId);
+  }
+
+  async getOverview(userId: string, query: AccountsOverviewQuery): Promise<AccountsOverview> {
+    if (this.accountOverview === undefined) {
+      throw new Error("AccountOverviewRepository is not configured.");
+    }
+    const allAccounts = await this.accounts.listAll(userId);
+    return this.accountOverview.getOverview(
+      userId,
+      allAccounts,
+      query.range,
+      query.includeArchived
+    );
   }
 
   async get(userId: string, accountId: AccountId): Promise<Account> {
@@ -53,6 +71,14 @@ export class AccountService {
       account,
       buildAccountInsightsWindow(range, account.createdAt)
     );
+  }
+
+  async update(userId: string, accountId: AccountId, input: UpdateAccount): Promise<Account> {
+    return withTxn(this.db, async (tx) => {
+      const updated = await this.accounts.updateName(userId, accountId, input.name, tx);
+      if (updated === null) throw new EntityNotFoundError("Account");
+      return updated;
+    });
   }
 
   async archive(userId: string, accountId: AccountId): Promise<void> {

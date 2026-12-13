@@ -26,6 +26,9 @@ import {
   AccountInsightsQuerySchema,
   AccountInsightsSchema,
   AccountSchema,
+  AccountsOverviewQuerySchema,
+  AccountsOverviewSchema,
+  UpdateAccountSchema,
   AcknowledgeExtraTransactionSchema,
   ApiKeySchema,
   BillDetailSchema,
@@ -63,6 +66,7 @@ import {
   DashboardStatsSchema,
   DashboardSummarySchema,
   InvestmentPulseSchema,
+  LifetimeStatsSchema,
   MonthlyPaceSchema,
   MonthlySpendingSchema,
   SalaryPulseSchema,
@@ -256,6 +260,7 @@ const registry = new OpenAPIRegistry();
 
 const Account = AccountSchema.meta({ id: "Account" });
 const AccountInsights = AccountInsightsSchema.meta({ id: "AccountInsights" });
+const AccountsOverview = AccountsOverviewSchema.meta({ id: "AccountsOverview" });
 const Category = CategorySchema.meta({ id: "Category" });
 const CategoryRule = CategoryRuleSchema.meta({ id: "CategoryRule" });
 const CategoryRecommendationResponse = CategoryRecommendationResponseSchema.meta({
@@ -340,6 +345,7 @@ const SalaryPulse = SalaryPulseSchema.meta({ id: "SalaryPulse" });
 const CardsOverview = CardsOverviewSchema.meta({ id: "CardsOverview" });
 const MonthlyPace = MonthlyPaceSchema.meta({ id: "MonthlyPace" });
 const InvestmentPulse = InvestmentPulseSchema.meta({ id: "InvestmentPulse" });
+const LifetimeStats = LifetimeStatsSchema.meta({ id: "LifetimeStats" });
 const CreditCardBill = CreditCardBillSchema.meta({ id: "CreditCardBill" });
 const BillPage = BillPageSchema.meta({ id: "BillPage" });
 const BillDetail = BillDetailSchema.meta({ id: "BillDetail" });
@@ -477,12 +483,45 @@ registry.registerPath({
 });
 registry.registerPath({
   method: "get",
+  path: "/v1/accounts/overview",
+  security: securedByKeyOrCookie,
+  request: { query: AccountsOverviewQuerySchema },
+  responses: {
+    200: {
+      description: "Accounts overview with balances, sparklines, and activity",
+      ...json(AccountsOverview)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
   path: "/v1/accounts/{accountId}",
   security: securedByKeyOrCookie,
   request: { params: accountId },
   responses: {
     200: { description: "Account", ...json(Account) },
     404: { description: "Account not found", ...json(ProblemDetails) },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "patch",
+  path: "/v1/accounts/{accountId}",
+  security: secured,
+  request: {
+    params: accountId,
+    body: json(UpdateAccountSchema),
+    headers: idempotencyKeyHeaders
+  },
+  responses: {
+    200: {
+      description: "Updated account, or idempotent replay",
+      headers: optionalReplayHeaders,
+      ...json(Account)
+    },
+    404: { description: "Account not found", ...json(ProblemDetails) },
+    ...idempotencyConflictResponse,
     ...problemResponses
   }
 });
@@ -2283,6 +2322,19 @@ registry.registerPath({
     200: {
       description: "6-month monthly investment contributions and portfolio allocation",
       ...json(InvestmentPulse)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/dashboard/lifetime-stats",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "All-time lifetime earnings, salary progression, freelance income, yearly breakdown, top categories, and records",
+      ...json(LifetimeStats)
     },
     ...problemResponses
   }

@@ -13,9 +13,12 @@ import {
 import {
   AccountIdSchema,
   AccountInsightsQuerySchema,
+  AccountsOverviewQuerySchema,
   CreateAccountSchema,
+  UpdateAccountSchema,
   type Account,
-  type AccountInsights
+  type AccountInsights,
+  type AccountsOverview
 } from "@treasury-ops/shared";
 
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
@@ -56,6 +59,16 @@ export class AccountController {
     return this.accounts.list(user.id);
   }
 
+  @Get("overview")
+  @RequireScopes({ accounts: ["read"] })
+  overview(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<AccountsOverview> {
+    const parsedQuery = AccountsOverviewQuerySchema.parse(query);
+    return this.accounts.getOverview(user.id, parsedQuery);
+  }
+
   @Get(":accountId/insights")
   @RequireScopes({ accounts: ["read"] })
   insights(
@@ -74,6 +87,28 @@ export class AccountController {
     @Param("accountId") accountId: string
   ): Promise<Account> {
     return this.accounts.get(user.id, AccountIdSchema.parse(accountId));
+  }
+
+  @Patch(":accountId")
+  async update(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("accountId") accountId: string,
+    @Body() body: unknown,
+    @Headers("idempotency-key") key?: string,
+    @Res({ passthrough: true }) response?: Response
+  ): Promise<Account> {
+    const parsedId = AccountIdSchema.parse(accountId);
+    const input = UpdateAccountSchema.parse(body);
+    if (this.mutations === undefined) return this.accounts.update(user.id, parsedId, input);
+    const result = await this.mutations.update(
+      user.id,
+      parsedId,
+      input,
+      IdempotencyKeySchema.parse(key)
+    );
+    if (result.replayed && response !== undefined)
+      response.setHeader("Idempotency-Replayed", "true");
+    return result.result;
   }
 
   @Patch(":accountId/archive")

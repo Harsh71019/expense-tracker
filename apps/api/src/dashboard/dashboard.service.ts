@@ -3,6 +3,10 @@ import {
   buildCategoryRollupNodes,
   computeNextOccurrence,
   groupCategoryRollupNodes,
+  type AssetKind,
+  type CardLatestBill,
+  type CardOverviewItem,
+  type CardsOverview,
   type CashflowBucket,
   type CashflowResponse,
   type CategoryRollup,
@@ -11,11 +15,17 @@ import {
   type DashboardStats,
   type DashboardSummary,
   type DailySpendingBucket,
+  type InvestmentAllocationItem,
+  type InvestmentPulse,
   type Month,
+  type MonthlyPace,
+  type MonthlyPacePoint,
   type MonthlySpending,
   type RecentActivityItem,
   type RecurringForecast,
   type RecurringForecastUpcomingItem,
+  type SalaryPulse,
+  type SalaryPulseSource,
   type SpendMix,
   type TopSpendingItem,
   type WeeklySpendingBucket,
@@ -25,6 +35,7 @@ import {
 import { AccountRepository } from "../accounts/account.repository.js";
 import { AssetRepository } from "../assets/asset.repository.js";
 import { ValuationRepository } from "../assets/valuation.repository.js";
+import { CreditCardBillRepository } from "../bills/credit-card-bill.repository.js";
 import { CategoryRepository } from "../categories/category.repository.js";
 import {
   istMonthBounds,
@@ -32,6 +43,8 @@ import {
   toISTCalendarDate,
   toISTMonth
 } from "../common/time/ist.js";
+import { FinancialProfileRepository } from "../financial-profiles/financial-profile.repository.js";
+import { previousMonth } from "../reports/month.js";
 import { MonthlyRollupService } from "../reports/monthly-rollup.service.js";
 import { RecurringRuleRepository } from "../recurring/recurring-rule.repository.js";
 import { TransactionRepository } from "../transactions/transaction.repository.js";
@@ -63,7 +76,9 @@ export class DashboardService {
     private readonly valuations: ValuationRepository,
     private readonly recurringRules: RecurringRuleRepository,
     private readonly rollups: MonthlyRollupService,
-    private readonly dashboard: DashboardRepository
+    private readonly dashboard: DashboardRepository,
+    private readonly financialProfiles: FinancialProfileRepository,
+    private readonly bills: CreditCardBillRepository
   ) {}
 
   async getSummary(userId: string): Promise<DashboardSummary> {
@@ -354,6 +369,366 @@ export class DashboardService {
       outMinor,
       netMinor: inMinor - outMinor,
       upcoming: upcoming.slice(0, 10)
+    };
+  }
+
+  async getSalaryPulse(userId: string, period: Month | undefined): Promise<SalaryPulse> {
+    const now = new Date();
+    const currentMonth = toISTMonth(now);
+    const month = period ?? currentMonth;
+    const prevMonth = previousMonth(month);
+    const { start: monthStart } = istMonthBounds(month);
+    const monthEnd = istMonthEndInstant(month);
+    const { start: prevStart } = istMonthBounds(prevMonth);
+    const asOf = month === currentMonth ? now : monthEnd;
+
+    const dayKeys = listISTMonthDayKeys(month);
+    const daysInMonth = dayKeys.length;
+    const todayKey = toISTCalendarDate(now);
+    const daysElapsed =
+      month < currentMonth
+        ? daysInMonth
+        : month > currentMonth
+          ? 0
+          : Math.min(daysInMonth, Number(todayKey.slice(8, 10)));
+    const daysRemaining = Math.max(0, daysInMonth - daysElapsed);
+
+    const [
+      currentRollup,
+      prevRollup,
+      currentSalaryVersion,
+      prevSalaryVersion,
+      investedMap,
+      rules,
+      billsPage
+    ] = await Promise.all([
+      this.rollups.getOrCompute(userId, month),
+      this.rollups.getOrCompute(userId, prevMonth),
+      this.financialProfiles.findEffectiveSalaryVersion(userId, asOf),
+      this.financialProfiles.findEffectiveSalaryVersion(userId, istMonthEndInstant(prevMonth)),
+      this.dashboard.investedByMonth(userId, prevStart, monthEnd),
+      this.recurringRules.list(userId),
+      this.bills.findMany(userId, { limit: 200 })
+    ]);
+
+    const actualIncomeMinor = currentRollup?.totalIncomeMinor ?? 0;
+    const prevActualIncomeMinor = prevRollup?.totalIncomeMinor ?? 0;
+
+    let salarySource: SalaryPulseSource = "none";
+    let salaryMinor = 0;
+    if (currentSalaryVersion !== null) {
+      salarySource = "configured";
+      salaryMinor = currentSalaryVersion.netMonthlySalaryMinor;
+    } else if (actualIncomeMinor > 0) {
+      salarySource = "actual_income";
+      salaryMinor = actualIncomeMinor;
+    }
+
+    const prevSalaryMinor =
+      prevSalaryVersion !== null ? prevSalaryVersion.netMonthlySalaryMinor : prevActualIncomeMinor;
+
+    const spentMinor = currentRollup?.totalConsumptionMinor ?? 0;
+    const prevSpentMinor = prevRollup?.totalConsumptionMinor ?? 0;
+    const investedMinor = investedMap.get(month) ?? 0;
+    const prevInvestedMinor = investedMap.get(prevMonth) ?? 0;
+
+    const savedMinor = salaryMinor - spentMinor;
+    const prevSavedMinor = prevSalaryMinor - prevSpentMinor;
+    const leftOfSalaryMinor = salaryMinor - spentMinor - investedMinor;
+
+    // Remaining scheduled recurring expenses + unpaid credit card bills due before month end
+    // (only meaningful for the current or future month; past months have 0 remaining commitments).
+    let committedRemainingMinor = 0;
+    if (month >= currentMonth) {
+      const windowStart = month === currentMonth ? now : monthStart;
+      for (const rule of rules) {
+        if (rule.isPaused || rule.template.type !== "expense") continue;
+        let occurrence: Date | null = rule.nextRunAt;
+        while (occurrence !== null && occurrence.getTime() <= monthEnd.getTime()) {
+          if (occurrence.getTime() >= windowStart.getTime()) {
+            committedRemainingMinor += rule.template.amountMinor;
+          }
+          occurrence = computeNextOccurrence(rule.rrule, rule.startAt, occurrence);
+        }
+      }
+      for (const bill of billsPage.items) {
+        if (
+          bill.paymentStatus !== "paid" &&
+          bill.remainingMinor > 0 &&
+          bill.dueDate.getTime() >= monthStart.getTime() &&
+          bill.dueDate.getTime() <= monthEnd.getTime()
+        ) {
+          committedRemainingMinor += bill.remainingMinor;
+        }
+      }
+    }
+
+    const freeToSpendMinor = leftOfSalaryMinor - committedRemainingMinor;
+    const dailySafeSpendMinor =
+      daysRemaining > 0 && freeToSpendMinor > 0 ? Math.floor(freeToSpendMinor / daysRemaining) : 0;
+
+    const rate = (value: number): number | null =>
+      salaryMinor > 0 ? (value / salaryMinor) * 100 : null;
+
+    return {
+      period: month,
+      daysInMonth,
+      daysElapsed,
+      daysRemaining,
+      salarySource,
+      salaryMinor,
+      actualIncomeMinor,
+      spentMinor,
+      investedMinor,
+      savedMinor,
+      leftOfSalaryMinor,
+      committedRemainingMinor,
+      freeToSpendMinor,
+      dailySafeSpendMinor,
+      savingsRatePct: rate(savedMinor),
+      investedRatePct: rate(investedMinor),
+      spentRatePct: rate(spentMinor),
+      deltas: {
+        spentDeltaPct: deltaPct(spentMinor, prevSpentMinor),
+        investedDeltaPct: deltaPct(investedMinor, prevInvestedMinor),
+        savedDeltaPct: deltaPct(savedMinor, prevSavedMinor)
+      }
+    };
+  }
+
+  async getCardsOverview(userId: string, period: Month | undefined): Promise<CardsOverview> {
+    const now = new Date();
+    const currentMonth = toISTMonth(now);
+    const month = period ?? currentMonth;
+    const prevMonth = previousMonth(month);
+    const trendMonths = monthWindow(month, TREND_MONTHS);
+    const firstTrendMonth = trendMonths[0] ?? month;
+    const { start: trendStart } = istMonthBounds(firstTrendMonth);
+    const { start: monthStart } = istMonthBounds(month);
+    const monthEnd = istMonthEndInstant(month);
+    const dailyEnd = month === currentMonth ? endOfISTDay(now) : monthEnd;
+
+    const [allAccounts, billsPage] = await Promise.all([
+      this.accounts.list(userId),
+      this.bills.findMany(userId, { limit: 200 })
+    ]);
+    const creditCards = allAccounts.filter((account) => account.type === "credit_card");
+    const cardIds = creditCards.map((card) => card.id);
+
+    const [dailyByCard, monthlyByCard] = await Promise.all([
+      this.dashboard.accountSpendDaily(userId, cardIds, monthStart, dailyEnd),
+      this.dashboard.accountSpendMonthly(userId, cardIds, trendStart, monthEnd)
+    ]);
+
+    const latestBillByCard = new Map<string, CardLatestBill>();
+    const unpaidByCard = new Map<string, number>();
+    for (const bill of billsPage.items) {
+      if (bill.paymentStatus !== "paid" && bill.remainingMinor > 0) {
+        unpaidByCard.set(
+          bill.accountId,
+          (unpaidByCard.get(bill.accountId) ?? 0) + bill.remainingMinor
+        );
+      }
+      if (!latestBillByCard.has(bill.accountId)) {
+        latestBillByCard.set(bill.accountId, {
+          billId: bill.id,
+          amountDueMinor: bill.amountDueMinor,
+          paidMinor: bill.paidMinor,
+          remainingMinor: bill.remainingMinor,
+          dueDate: bill.dueDate,
+          paymentStatus: bill.paymentStatus
+        });
+      }
+    }
+
+    const dayKeys = listISTMonthDayKeys(month);
+    const todayKey = toISTCalendarDate(now);
+
+    let totalCardSpendMinor = 0;
+    let totalUnpaidBillsMinor = 0;
+
+    const cards: CardOverviewItem[] = creditCards.map((card) => {
+      const cardDays = dailyByCard.get(card.id);
+      const cardMonths = monthlyByCard.get(card.id);
+      let txnCount = 0;
+      const dailySeries: DailySpendingBucket[] = dayKeys.map((day, index) => {
+        const entry = month === currentMonth && day > todayKey ? undefined : cardDays?.get(day);
+        if (entry !== undefined) txnCount += entry.txnCount;
+        return {
+          date: new Date(monthStart.getTime() + index * ONE_DAY_MS),
+          amountMinor: entry?.amountMinor ?? 0
+        };
+      });
+
+      const spentThisMonthMinor = cardMonths?.get(month) ?? 0;
+      const prevMonthSpentMinor = cardMonths?.get(prevMonth) ?? 0;
+      totalCardSpendMinor += spentThisMonthMinor;
+      totalUnpaidBillsMinor += unpaidByCard.get(card.id) ?? 0;
+
+      return {
+        accountId: card.id,
+        name: card.name,
+        balanceMinor: card.balanceMinor,
+        spentThisMonthMinor,
+        prevMonthSpentMinor,
+        deltaPct: deltaPct(spentThisMonthMinor, prevMonthSpentMinor),
+        txnCount,
+        dailySeries,
+        monthlyTrend: trendMonths.map((m) => ({
+          month: m,
+          amountMinor: cardMonths?.get(m) ?? 0
+        })),
+        statementDay: card.creditCardConfig?.statementDay ?? null,
+        dueDay: card.creditCardConfig?.dueDay ?? null,
+        latestBill: latestBillByCard.get(card.id) ?? null
+      };
+    });
+
+    cards.sort(
+      (a, b) => b.spentThisMonthMinor - a.spentThisMonthMinor || a.name.localeCompare(b.name)
+    );
+
+    return {
+      period: month,
+      totalCardSpendMinor,
+      totalUnpaidBillsMinor,
+      trendMonths,
+      cards
+    };
+  }
+
+  async getMonthlyPace(userId: string, period: Month | undefined): Promise<MonthlyPace> {
+    const now = new Date();
+    const currentMonth = toISTMonth(now);
+    const month = period ?? currentMonth;
+    const prevMonth = previousMonth(month);
+    const { start: monthStart } = istMonthBounds(month);
+    const monthEnd = istMonthEndInstant(month);
+    const { start: prevStart } = istMonthBounds(prevMonth);
+    const prevEnd = istMonthEndInstant(prevMonth);
+
+    const currentDailyEnd = month === currentMonth ? endOfISTDay(now) : monthEnd;
+    const [currentDaily, prevDaily] = await Promise.all([
+      this.dashboard.consumptionDaily(userId, monthStart, currentDailyEnd),
+      this.dashboard.consumptionDaily(userId, prevStart, prevEnd)
+    ]);
+
+    const currentDayKeys = listISTMonthDayKeys(month);
+    const prevDayKeys = listISTMonthDayKeys(prevMonth);
+    const daysInMonth = currentDayKeys.length;
+    const todayKey = toISTCalendarDate(now);
+    const daysElapsed =
+      month < currentMonth
+        ? daysInMonth
+        : month > currentMonth
+          ? 0
+          : Math.min(daysInMonth, Number(todayKey.slice(8, 10)));
+
+    let runningCurrent = 0;
+    let runningPrev = 0;
+    const points: MonthlyPacePoint[] = currentDayKeys.map((dayKey, index) => {
+      const dayNumber = index + 1;
+      const isFuture = month > currentMonth || (month === currentMonth && dayKey > todayKey);
+      const dailyMinor = isFuture ? 0 : (currentDaily.get(dayKey)?.expenseMinor ?? 0);
+      if (!isFuture) runningCurrent += dailyMinor;
+
+      const prevDayKey = prevDayKeys[index];
+      if (prevDayKey !== undefined) {
+        runningPrev += prevDaily.get(prevDayKey)?.expenseMinor ?? 0;
+      }
+
+      return {
+        day: dayNumber,
+        date: new Date(monthStart.getTime() + index * ONE_DAY_MS),
+        dailyMinor,
+        cumulativeMinor: isFuture ? null : runningCurrent,
+        previousCumulativeMinor: prevDayKey === undefined ? null : runningPrev
+      };
+    });
+
+    // If previous month had more days than current month, include its full total in previousTotalMinor.
+    let previousTotalMinor = runningPrev;
+    for (let i = currentDayKeys.length; i < prevDayKeys.length; i++) {
+      const extraKey = prevDayKeys[i];
+      if (extraKey !== undefined) {
+        previousTotalMinor += prevDaily.get(extraKey)?.expenseMinor ?? 0;
+      }
+    }
+
+    const samePointIndex = Math.min(daysElapsed, prevDayKeys.length) - 1;
+    const previousSamePointMinor =
+      samePointIndex >= 0
+        ? (points[samePointIndex]?.previousCumulativeMinor ?? previousTotalMinor)
+        : 0;
+
+    return {
+      period: month,
+      previousPeriod: prevMonth,
+      daysInMonth,
+      daysElapsed,
+      currentTotalMinor: runningCurrent,
+      previousTotalMinor,
+      previousSamePointMinor,
+      paceDeltaPct: deltaPct(runningCurrent, previousSamePointMinor),
+      points
+    };
+  }
+
+  async getInvestmentPulse(userId: string, period: Month | undefined): Promise<InvestmentPulse> {
+    const month = period ?? toISTMonth(new Date());
+    const months = monthWindow(month, TREND_MONTHS);
+    const firstMonth = months[0] ?? month;
+    const { start } = istMonthBounds(firstMonth);
+    const end = istMonthEndInstant(month);
+
+    const [investedMap, investments] = await Promise.all([
+      this.dashboard.investedByMonth(userId, start, end),
+      this.getInvestments(userId)
+    ]);
+
+    let totalPortfolioMinor = 0;
+    let totalOpeningMinor = 0;
+    const byKind = new Map<AssetKind, { valueMinor: number; count: number }>();
+
+    for (const item of investments.items) {
+      totalPortfolioMinor += item.currentValueMinor;
+      const opening = item.series[0]?.valueMinor ?? item.currentValueMinor;
+      totalOpeningMinor += opening;
+      const current = byKind.get(item.kind) ?? { valueMinor: 0, count: 0 };
+      byKind.set(item.kind, {
+        valueMinor: current.valueMinor + item.currentValueMinor,
+        count: current.count + 1
+      });
+    }
+
+    const totalReturnPct =
+      totalOpeningMinor !== 0
+        ? ((totalPortfolioMinor - totalOpeningMinor) / Math.abs(totalOpeningMinor)) * 100
+        : null;
+
+    const allocationBase = [...byKind.values()].reduce(
+      (sum, entry) => sum + Math.max(0, entry.valueMinor),
+      0
+    );
+    const allocation: InvestmentAllocationItem[] = [...byKind.entries()]
+      .map(([kind, entry]) => ({
+        kind,
+        valueMinor: entry.valueMinor,
+        pct: allocationBase > 0 ? (Math.max(0, entry.valueMinor) / allocationBase) * 100 : 0,
+        count: entry.count
+      }))
+      .sort((a, b) => b.valueMinor - a.valueMinor);
+
+    return {
+      period: month,
+      investedThisMonthMinor: investedMap.get(month) ?? 0,
+      totalPortfolioMinor,
+      totalReturnPct,
+      monthly: months.map((m) => ({
+        month: m,
+        investedMinor: investedMap.get(m) ?? 0
+      })),
+      allocation
     };
   }
 

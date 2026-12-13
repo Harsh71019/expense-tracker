@@ -56,11 +56,16 @@ import {
   CreditCardBillSchema,
   CreditCardConfigInputSchema,
   CreditCardPaymentResultSchema,
+  CardsOverviewSchema,
   DashboardInvestmentsSchema,
+  DashboardPeriodQuerySchema,
   DashboardStatsQuerySchema,
   DashboardStatsSchema,
   DashboardSummarySchema,
+  InvestmentPulseSchema,
+  MonthlyPaceSchema,
   MonthlySpendingSchema,
+  SalaryPulseSchema,
   ExportCsvQuerySchema,
   ListTransactionsQuerySchema,
   ListCategoriesQuerySchema,
@@ -331,6 +336,10 @@ const TopSpendingItem = TopSpendingItemSchema.meta({ id: "TopSpendingItem" });
 const SpendMix = SpendMixSchema.meta({ id: "SpendMix" });
 const DashboardInvestments = DashboardInvestmentsSchema.meta({ id: "DashboardInvestments" });
 const RecurringForecast = RecurringForecastSchema.meta({ id: "RecurringForecast" });
+const SalaryPulse = SalaryPulseSchema.meta({ id: "SalaryPulse" });
+const CardsOverview = CardsOverviewSchema.meta({ id: "CardsOverview" });
+const MonthlyPace = MonthlyPaceSchema.meta({ id: "MonthlyPace" });
+const InvestmentPulse = InvestmentPulseSchema.meta({ id: "InvestmentPulse" });
 const CreditCardBill = CreditCardBillSchema.meta({ id: "CreditCardBill" });
 const BillPage = BillPageSchema.meta({ id: "BillPage" });
 const BillDetail = BillDetailSchema.meta({ id: "BillDetail" });
@@ -2221,6 +2230,59 @@ registry.registerPath({
     200: {
       description: "Upcoming recurring in/out forecast over the requested range",
       ...json(RecurringForecast)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/dashboard/salary-pulse",
+  security: secured,
+  request: { query: DashboardPeriodQuerySchema },
+  responses: {
+    200: {
+      description: "Monthly salary allocation, savings, investments, and remaining safe spend",
+      ...json(SalaryPulse)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/dashboard/cards-overview",
+  security: secured,
+  request: { query: DashboardPeriodQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Per-credit-card monthly spend, sparklines, 6-month trend, and latest bill status",
+      ...json(CardsOverview)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/dashboard/monthly-pace",
+  security: secured,
+  request: { query: DashboardPeriodQuerySchema },
+  responses: {
+    200: {
+      description: "Cumulative daily spend pace compared against the previous IST calendar month",
+      ...json(MonthlyPace)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/dashboard/investment-pulse",
+  security: secured,
+  request: { query: DashboardPeriodQuerySchema },
+  responses: {
+    200: {
+      description: "6-month monthly investment contributions and portfolio allocation",
+      ...json(InvestmentPulse)
     },
     ...problemResponses
   }

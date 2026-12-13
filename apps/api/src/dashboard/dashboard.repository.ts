@@ -20,6 +20,7 @@ const IST_TIME_ZONE = "Asia/Kolkata";
 
 export type DailyCashflow = Readonly<{ expenseMinor: number; incomeMinor: number }>;
 export type DailyConsumption = Readonly<{ expenseMinor: number }>;
+export type AccountDaySpend = Readonly<{ amountMinor: number; txnCount: number }>;
 
 @Injectable()
 export class DashboardRepository {
@@ -258,5 +259,139 @@ export class DashboardRepository {
       .where(and(eq(receivableEvents.userId, userId), lte(receivableEvents.occurredAt, asOf)));
 
     return row === undefined ? 0 : Number(row.outstandingMinor);
+  }
+
+  /**
+   * Active asset-funding totals for `[from, to]`, grouped by IST calendar month
+   * ("YYYY-MM"). Mutually exclusive with `consumptionDaily` so spent + invested
+   * never double-count the same rupees.
+   */
+  async investedByMonth(userId: string, from: Date, to: Date): Promise<Map<string, number>> {
+    const istMonth = sql<string>`to_char(${assetFundings.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM')`;
+    const rows = await this.db
+      .select({
+        month: istMonth,
+        investedMinor: sql<string>`coalesce(sum(${assetFundings.amountMinor}), 0)::bigint`
+      })
+      .from(assetFundings)
+      .where(
+        and(
+          eq(assetFundings.userId, userId),
+          isActiveAssetFunding(),
+          gte(assetFundings.occurredAt, from),
+          lte(assetFundings.occurredAt, to)
+        )
+      )
+      .groupBy(sql`1`);
+    return new Map(rows.map((row) => [row.month, Number(row.investedMinor)]));
+  }
+
+  /**
+   * Daily consumption spend per account for `[from, to]`, keyed by
+   * `accountId -> YYYY-MM-DD -> { amountMinor, txnCount }`.
+   */
+  async accountSpendDaily(
+    userId: string,
+    accountIds: readonly string[],
+    from: Date,
+    to: Date
+  ): Promise<Map<string, Map<string, AccountDaySpend>>> {
+    if (accountIds.length === 0) return new Map();
+    const istDay = sql<string>`to_char(${transactions.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM-DD')`;
+    const rows = await this.db
+      .select({
+        accountId: transactions.accountId,
+        day: istDay,
+        amountMinor: sql<string>`coalesce(sum(${transactions.amountMinor}), 0)::bigint`,
+        txnCount: sql<number>`count(*)::int`
+      })
+      .from(transactions)
+      .leftJoin(
+        assetFundings,
+        and(
+          eq(assetFundings.userId, userId),
+          eq(assetFundings.transactionId, transactions.id),
+          isActiveAssetFunding()
+        )
+      )
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          inArray(transactions.accountId, [...accountIds]),
+          eq(transactions.status, "posted"),
+          eq(transactions.purpose, "ordinary"),
+          eq(transactions.type, "expense"),
+          sql`${transactions.transferGroupId} is null`,
+          sql`${assetFundings.id} is null`,
+          gte(transactions.occurredAt, from),
+          lte(transactions.occurredAt, to)
+        )
+      )
+      .groupBy(transactions.accountId, sql`2`);
+
+    const byAccount = new Map<string, Map<string, AccountDaySpend>>();
+    for (const row of rows) {
+      let dayMap = byAccount.get(row.accountId);
+      if (dayMap === undefined) {
+        dayMap = new Map();
+        byAccount.set(row.accountId, dayMap);
+      }
+      dayMap.set(row.day, { amountMinor: Number(row.amountMinor), txnCount: row.txnCount });
+    }
+    return byAccount;
+  }
+
+  /**
+   * Monthly consumption spend per account for `[from, to]`, keyed by
+   * `accountId -> YYYY-MM -> amountMinor`.
+   */
+  async accountSpendMonthly(
+    userId: string,
+    accountIds: readonly string[],
+    from: Date,
+    to: Date
+  ): Promise<Map<string, Map<string, number>>> {
+    if (accountIds.length === 0) return new Map();
+    const istMonth = sql<string>`to_char(${transactions.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM')`;
+    const rows = await this.db
+      .select({
+        accountId: transactions.accountId,
+        month: istMonth,
+        amountMinor: sql<string>`coalesce(sum(${transactions.amountMinor}), 0)::bigint`
+      })
+      .from(transactions)
+      .leftJoin(
+        assetFundings,
+        and(
+          eq(assetFundings.userId, userId),
+          eq(assetFundings.transactionId, transactions.id),
+          isActiveAssetFunding()
+        )
+      )
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          inArray(transactions.accountId, [...accountIds]),
+          eq(transactions.status, "posted"),
+          eq(transactions.purpose, "ordinary"),
+          eq(transactions.type, "expense"),
+          sql`${transactions.transferGroupId} is null`,
+          sql`${assetFundings.id} is null`,
+          gte(transactions.occurredAt, from),
+          lte(transactions.occurredAt, to)
+        )
+      )
+      .groupBy(transactions.accountId, sql`2`);
+
+    const byAccount = new Map<string, Map<string, number>>();
+    for (const row of rows) {
+      let monthMap = byAccount.get(row.accountId);
+      if (monthMap === undefined) {
+        monthMap = new Map();
+        byAccount.set(row.accountId, monthMap);
+      }
+      monthMap.set(row.month, Number(row.amountMinor));
+    }
+    return byAccount;
   }
 }

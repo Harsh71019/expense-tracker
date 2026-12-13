@@ -1,18 +1,23 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import {
   CashflowQuerySchema,
+  DashboardPeriodQuerySchema,
   DashboardStatsQuerySchema,
   RecentActivityQuerySchema,
   RecurringForecastQuerySchema,
   SpendMixQuerySchema,
   TopSpendingQuerySchema,
+  type CardsOverview,
   type CashflowResponse,
   type DashboardInvestments,
   type DashboardStats,
   type DashboardSummary,
+  type InvestmentPulse,
+  type MonthlyPace,
   type MonthlySpending,
   type RecentActivityItem,
   type RecurringForecast,
+  type SalaryPulse,
   type SpendMix,
   type TopSpendingItem
 } from "@treasury-ops/shared";
@@ -89,5 +94,41 @@ export class DashboardController {
   ): Promise<RecurringForecast> {
     const { range } = RecurringForecastQuerySchema.parse(query);
     return this.dashboard.getRecurringForecast(user.id, range);
+  }
+
+  @Get("salary-pulse")
+  getSalaryPulse(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<SalaryPulse> {
+    const { period } = DashboardPeriodQuerySchema.parse(query);
+    return this.dashboard.getSalaryPulse(user.id, period);
+  }
+
+  @Get("cards-overview")
+  getCardsOverview(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<CardsOverview> {
+    const { period } = DashboardPeriodQuerySchema.parse(query);
+    return this.dashboard.getCardsOverview(user.id, period);
+  }
+
+  @Get("monthly-pace")
+  getMonthlyPace(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<MonthlyPace> {
+    const { period } = DashboardPeriodQuerySchema.parse(query);
+    return this.dashboard.getMonthlyPace(user.id, period);
+  }
+
+  @Get("investment-pulse")
+  getInvestmentPulse(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<InvestmentPulse> {
+    const { period } = DashboardPeriodQuerySchema.parse(query);
+    return this.dashboard.getInvestmentPulse(user.id, period);
   }
 }

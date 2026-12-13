@@ -21,4 +21,29 @@ describe("DashboardController", () => {
     await expect(controller.getMonthlySpending({ id: "user-a" })).resolves.toEqual(monthlySpending);
     expect(getMonthlySpending).toHaveBeenCalledWith("user-a");
   });
+
+  it("parses period and delegates salary pulse, cards overview, monthly pace, and investment pulse", async () => {
+    const getSalaryPulse = vi.fn().mockResolvedValue({ period: "2026-12" });
+    const getCardsOverview = vi.fn().mockResolvedValue({ period: "2026-12" });
+    const getMonthlyPace = vi.fn().mockResolvedValue({ period: "2026-12" });
+    const getInvestmentPulse = vi.fn().mockResolvedValue({ period: "2026-12" });
+    const controller = new DashboardController(
+      focusedTestDouble<DashboardService>({
+        getSalaryPulse,
+        getCardsOverview,
+        getMonthlyPace,
+        getInvestmentPulse
+      })
+    );
+
+    await controller.getSalaryPulse({ id: "user-a" }, { period: "2026-12" });
+    await controller.getCardsOverview({ id: "user-a" }, { period: "2026-12" });
+    await controller.getMonthlyPace({ id: "user-a" }, {});
+    await controller.getInvestmentPulse({ id: "user-a" }, { period: "2026-11" });
+
+    expect(getSalaryPulse).toHaveBeenCalledWith("user-a", "2026-12");
+    expect(getCardsOverview).toHaveBeenCalledWith("user-a", "2026-12");
+    expect(getMonthlyPace).toHaveBeenCalledWith("user-a", undefined);
+    expect(getInvestmentPulse).toHaveBeenCalledWith("user-a", "2026-11");
+  });
 });

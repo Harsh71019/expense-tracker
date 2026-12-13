@@ -17,6 +17,8 @@ type Overrides = Readonly<{
   recurringRules?: unknown;
   rollups?: unknown;
   dashboard?: unknown;
+  financialProfiles?: unknown;
+  bills?: unknown;
 }>;
 
 function createService(overrides: Overrides = {}) {
@@ -43,7 +45,24 @@ function createService(overrides: Overrides = {}) {
         categoryTotals: vi.fn().mockResolvedValue([]),
         accountsBalanceMinorAsOf: vi.fn().mockResolvedValue(0),
         assetsValueMinorAsOf: vi.fn().mockResolvedValue(0),
-        receivablesOutstandingMinorAsOf: vi.fn().mockResolvedValue(0)
+        receivablesOutstandingMinorAsOf: vi.fn().mockResolvedValue(0),
+        investedByMonth: vi.fn().mockResolvedValue(new Map()),
+        accountSpendDaily: vi.fn().mockResolvedValue(new Map()),
+        accountSpendMonthly: vi.fn().mockResolvedValue(new Map())
+      } satisfies Record<string, unknown>),
+    financialProfiles:
+      overrides.financialProfiles ??
+      ({ findEffectiveSalaryVersion: vi.fn().mockResolvedValue(null) } satisfies Record<
+        string,
+        unknown
+      >),
+    bills:
+      overrides.bills ??
+      ({
+        findMany: vi.fn().mockResolvedValue({
+          items: [],
+          pageInfo: { nextCursor: null, hasMore: false, limit: 200 }
+        })
       } satisfies Record<string, unknown>)
   };
   const service = new DashboardService(
@@ -54,7 +73,9 @@ function createService(overrides: Overrides = {}) {
     focusedTestDouble(collaborators.valuations),
     focusedTestDouble(collaborators.recurringRules),
     focusedTestDouble(collaborators.rollups),
-    focusedTestDouble(collaborators.dashboard)
+    focusedTestDouble(collaborators.dashboard),
+    focusedTestDouble(collaborators.financialProfiles),
+    focusedTestDouble(collaborators.bills)
   );
   return { service, ...collaborators };
 }

@@ -6996,6 +6996,262 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/dashboard/salary-pulse": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          period?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Monthly salary allocation, savings, investments, and remaining safe spend */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["SalaryPulse"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/dashboard/cards-overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          period?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Per-credit-card monthly spend, sparklines, 6-month trend, and latest bill status */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CardsOverview"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/dashboard/monthly-pace": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          period?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cumulative daily spend pace compared against the previous IST calendar month */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["MonthlyPace"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/dashboard/investment-pulse": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          period?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description 6-month monthly investment contributions and portfolio allocation */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["InvestmentPulse"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/metrics": {
     parameters: {
       query?: never;
@@ -11961,6 +12217,105 @@ export interface components {
         nextRunAt: string | null;
       }[];
     };
+    SalaryPulse: {
+      period: string;
+      daysInMonth: number;
+      daysElapsed: number;
+      daysRemaining: number;
+      /** @enum {string} */
+      salarySource: "configured" | "actual_income" | "none";
+      salaryMinor: number;
+      actualIncomeMinor: number;
+      spentMinor: number;
+      investedMinor: number;
+      savedMinor: number;
+      leftOfSalaryMinor: number;
+      committedRemainingMinor: number;
+      freeToSpendMinor: number;
+      dailySafeSpendMinor: number;
+      savingsRatePct: number | null;
+      investedRatePct: number | null;
+      spentRatePct: number | null;
+      deltas: {
+        spentDeltaPct: number | null;
+        investedDeltaPct: number | null;
+        savedDeltaPct: number | null;
+      };
+    };
+    CardsOverview: {
+      period: string;
+      totalCardSpendMinor: number;
+      totalUnpaidBillsMinor: number;
+      trendMonths: string[];
+      cards: {
+        /** Format: uuid */
+        accountId: string;
+        name: string;
+        balanceMinor: number;
+        spentThisMonthMinor: number;
+        prevMonthSpentMinor: number;
+        deltaPct: number | null;
+        txnCount: number;
+        dailySeries: {
+          /** Format: date-time */
+          date: string | null;
+          amountMinor: number;
+        }[];
+        monthlyTrend: {
+          month: string;
+          amountMinor: number;
+        }[];
+        statementDay: number | null;
+        dueDay: number | null;
+        latestBill: {
+          /** Format: uuid */
+          billId: string;
+          amountDueMinor: number;
+          paidMinor: number;
+          remainingMinor: number;
+          /** Format: date-time */
+          dueDate: string | null;
+          /** @enum {string} */
+          paymentStatus: "unpaid" | "partial" | "paid";
+        } | null;
+      }[];
+    };
+    MonthlyPace: {
+      period: string;
+      previousPeriod: string;
+      daysInMonth: number;
+      daysElapsed: number;
+      currentTotalMinor: number;
+      previousTotalMinor: number;
+      previousSamePointMinor: number;
+      paceDeltaPct: number | null;
+      points: {
+        day: number;
+        /** Format: date-time */
+        date: string | null;
+        dailyMinor: number;
+        cumulativeMinor: number | null;
+        previousCumulativeMinor: number | null;
+      }[];
+    };
+    InvestmentPulse: {
+      period: string;
+      investedThisMonthMinor: number;
+      totalPortfolioMinor: number;
+      totalReturnPct: number | null;
+      monthly: {
+        month: string;
+        investedMinor: number;
+      }[];
+      allocation: {
+        /** @enum {string} */
+        kind:
+          "loan_receivable" | "loan_liability" | "fixed_deposit" | "gold" | "silver" | "investment";
+        valueMinor: number;
+        pct: number;
+        count: number;
+      }[];
+    };
     BillPage: {
       items: {
         /** Format: uuid */
@@ -16358,7 +16713,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-11-07T05:32:44.769Z
+           * @default 2026-12-13T03:39:45.351Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

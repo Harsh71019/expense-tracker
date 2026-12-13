@@ -5,7 +5,9 @@ import { AssetRepository } from "../../../src/assets/asset.repository.js";
 import { AssetService } from "../../../src/assets/asset.service.js";
 import { ValuationRepository } from "../../../src/assets/valuation.repository.js";
 import { AuditRepository } from "../../../src/audit/audit.repository.js";
+import { CreditCardBillRepository } from "../../../src/bills/credit-card-bill.repository.js";
 import { CategoryRepository } from "../../../src/categories/category.repository.js";
+import { FinancialProfileRepository } from "../../../src/financial-profiles/financial-profile.repository.js";
 import { withTxn } from "../../../src/common/db/db-txn.js";
 import {
   listISTMonthDayKeys,
@@ -62,7 +64,9 @@ describe("DashboardService", () => {
       valuations,
       recurringRules,
       rollups,
-      dashboardRepository
+      dashboardRepository,
+      new FinancialProfileRepository(testDb.db),
+      new CreditCardBillRepository(testDb.db)
     );
 
     now = new Date();

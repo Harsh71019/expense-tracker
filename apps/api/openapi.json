@@ -8988,6 +8988,431 @@
         },
         "required": ["range", "inMinor", "outMinor", "netMinor", "upcoming"]
       },
+      "SalaryPulse": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "daysInMonth": {
+            "type": "integer",
+            "minimum": 28,
+            "maximum": 31
+          },
+          "daysElapsed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          },
+          "daysRemaining": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          },
+          "salarySource": {
+            "type": "string",
+            "enum": ["configured", "actual_income", "none"]
+          },
+          "salaryMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "actualIncomeMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "spentMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "investedMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "savedMinor": {
+            "type": "integer"
+          },
+          "leftOfSalaryMinor": {
+            "type": "integer"
+          },
+          "committedRemainingMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "freeToSpendMinor": {
+            "type": "integer"
+          },
+          "dailySafeSpendMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "savingsRatePct": {
+            "type": ["number", "null"]
+          },
+          "investedRatePct": {
+            "type": ["number", "null"]
+          },
+          "spentRatePct": {
+            "type": ["number", "null"]
+          },
+          "deltas": {
+            "type": "object",
+            "properties": {
+              "spentDeltaPct": {
+                "type": ["number", "null"]
+              },
+              "investedDeltaPct": {
+                "type": ["number", "null"]
+              },
+              "savedDeltaPct": {
+                "type": ["number", "null"]
+              }
+            },
+            "required": ["spentDeltaPct", "investedDeltaPct", "savedDeltaPct"]
+          }
+        },
+        "required": [
+          "period",
+          "daysInMonth",
+          "daysElapsed",
+          "daysRemaining",
+          "salarySource",
+          "salaryMinor",
+          "actualIncomeMinor",
+          "spentMinor",
+          "investedMinor",
+          "savedMinor",
+          "leftOfSalaryMinor",
+          "committedRemainingMinor",
+          "freeToSpendMinor",
+          "dailySafeSpendMinor",
+          "savingsRatePct",
+          "investedRatePct",
+          "spentRatePct",
+          "deltas"
+        ]
+      },
+      "CardsOverview": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "totalCardSpendMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalUnpaidBillsMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "trendMonths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "balanceMinor": {
+                  "type": "integer"
+                },
+                "spentThisMonthMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "prevMonthSpentMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "deltaPct": {
+                  "type": ["number", "null"]
+                },
+                "txnCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "dailySeries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": ["string", "null"],
+                        "format": "date-time"
+                      },
+                      "amountMinor": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": ["date", "amountMinor"]
+                  }
+                },
+                "monthlyTrend": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                      },
+                      "amountMinor": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": ["month", "amountMinor"]
+                  }
+                },
+                "statementDay": {
+                  "type": ["integer", "null"],
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                "dueDay": {
+                  "type": ["integer", "null"],
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                "latestBill": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "billId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "amountDueMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "paidMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "remainingMinor": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "dueDate": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    },
+                    "paymentStatus": {
+                      "type": "string",
+                      "enum": ["unpaid", "partial", "paid"]
+                    }
+                  },
+                  "required": [
+                    "billId",
+                    "amountDueMinor",
+                    "paidMinor",
+                    "remainingMinor",
+                    "dueDate",
+                    "paymentStatus"
+                  ]
+                }
+              },
+              "required": [
+                "accountId",
+                "name",
+                "balanceMinor",
+                "spentThisMonthMinor",
+                "prevMonthSpentMinor",
+                "deltaPct",
+                "txnCount",
+                "dailySeries",
+                "monthlyTrend",
+                "statementDay",
+                "dueDay",
+                "latestBill"
+              ]
+            }
+          }
+        },
+        "required": [
+          "period",
+          "totalCardSpendMinor",
+          "totalUnpaidBillsMinor",
+          "trendMonths",
+          "cards"
+        ]
+      },
+      "MonthlyPace": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "previousPeriod": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "daysInMonth": {
+            "type": "integer",
+            "minimum": 28,
+            "maximum": 31
+          },
+          "daysElapsed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          },
+          "currentTotalMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "previousTotalMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "previousSamePointMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "paceDeltaPct": {
+            "type": ["number", "null"]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                "date": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "dailyMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cumulativeMinor": {
+                  "type": ["integer", "null"],
+                  "minimum": 0
+                },
+                "previousCumulativeMinor": {
+                  "type": ["integer", "null"],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day",
+                "date",
+                "dailyMinor",
+                "cumulativeMinor",
+                "previousCumulativeMinor"
+              ]
+            }
+          }
+        },
+        "required": [
+          "period",
+          "previousPeriod",
+          "daysInMonth",
+          "daysElapsed",
+          "currentTotalMinor",
+          "previousTotalMinor",
+          "previousSamePointMinor",
+          "paceDeltaPct",
+          "points"
+        ]
+      },
+      "InvestmentPulse": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "investedThisMonthMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPortfolioMinor": {
+            "type": "integer"
+          },
+          "totalReturnPct": {
+            "type": ["number", "null"]
+          },
+          "monthly": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                },
+                "investedMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": ["month", "investedMinor"]
+            }
+          },
+          "allocation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "loan_receivable",
+                    "loan_liability",
+                    "fixed_deposit",
+                    "gold",
+                    "silver",
+                    "investment"
+                  ]
+                },
+                "valueMinor": {
+                  "type": "integer"
+                },
+                "pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": ["kind", "valueMinor", "pct", "count"]
+            }
+          }
+        },
+        "required": [
+          "period",
+          "investedThisMonthMinor",
+          "totalPortfolioMinor",
+          "totalReturnPct",
+          "monthly",
+          "allocation"
+        ]
+      },
       "BillPage": {
         "type": "object",
         "properties": {
@@ -24434,6 +24859,254 @@
         }
       }
     },
+    "/v1/dashboard/salary-pulse": {
+      "get": {
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "period",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Monthly salary allocation, savings, investments, and remaining safe spend",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalaryPulse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dashboard/cards-overview": {
+      "get": {
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "period",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Per-credit-card monthly spend, sparklines, 6-month trend, and latest bill status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardsOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dashboard/monthly-pace": {
+      "get": {
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "period",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cumulative daily spend pace compared against the previous IST calendar month",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyPace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/dashboard/investment-pulse": {
+      "get": {
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            },
+            "required": false,
+            "name": "period",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "6-month monthly investment contributions and portfolio allocation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentPulse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/metrics": {
       "get": {
         "security": [
@@ -28410,7 +29083,7 @@
                   "disposalDate": {
                     "type": ["string", "null"],
                     "format": "date-time",
-                    "default": "2026-11-07T05:32:44.769Z"
+                    "default": "2026-12-13T03:39:45.351Z"
                   },
                   "quoteOverrideMicroRupeesPerUnit": {
                     "type": "integer",

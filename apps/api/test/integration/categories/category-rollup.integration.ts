@@ -6,6 +6,8 @@ import { buildAccountInsightsWindow } from "../../../src/accounts/account-insigh
 import { AccountRepository } from "../../../src/accounts/account.repository.js";
 import { AssetRepository } from "../../../src/assets/asset.repository.js";
 import { ValuationRepository } from "../../../src/assets/valuation.repository.js";
+import { CreditCardBillRepository } from "../../../src/bills/credit-card-bill.repository.js";
+import { FinancialProfileRepository } from "../../../src/financial-profiles/financial-profile.repository.js";
 import { AuditRepository } from "../../../src/audit/audit.repository.js";
 import { BudgetAlertCron } from "../../../src/budgets/budget-alert.cron.js";
 import { BudgetRepository } from "../../../src/budgets/budget.repository.js";
@@ -93,7 +95,9 @@ describe("category rollups across reports, dashboard and budgets", () => {
       new ValuationRepository(testDb.db),
       new RecurringRuleRepository(testDb.db),
       rollups,
-      new DashboardRepository(testDb.db)
+      new DashboardRepository(testDb.db),
+      new FinancialProfileRepository(testDb.db),
+      new CreditCardBillRepository(testDb.db)
     );
     insights = new AccountInsightsRepository(testDb.db);
     outbox = new NotificationOutboxRepository(testDb.db);

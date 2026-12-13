@@ -1,8 +1,9 @@
-import { BillDetailSchema, BillPageSchema } from "@treasury-ops/shared";
+import { BillDetailSchema, BillPageSchema, BillsOverviewSchema } from "@treasury-ops/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getBillDetail } from "./get-bill-detail";
 import { getBillPage } from "./get-bill-page";
+import { getBillsOverview } from "./get-bills-overview";
 
 const mocks = vi.hoisted(() => ({ GET: vi.fn(), debug: vi.fn() }));
 vi.mock("@/lib/api/server", () => ({
@@ -80,5 +81,35 @@ describe("bill server loaders", () => {
       pageInfo: { nextCursor: null, hasMore: false, limit: 7 }
     });
     expect(mocks.debug).toHaveBeenCalled();
+  });
+
+  it("loads and validates bills overview and returns null on malformed payloads", async () => {
+    const overview = BillsOverviewSchema.parse({
+      summary: {
+        totalDueMinor: 10_000,
+        totalBilledMinor: 10_000,
+        paidThisMonthMinor: 0,
+        paidThisMonthCount: 0,
+        upcomingStatementBalanceMinor: 0,
+        totalCardDebtMinor: 10_000,
+        activeCardCount: 1,
+        totalBillsCount: 1,
+        unpaidBillsCount: 1,
+        reconciledCount: 0,
+        unreconciledCount: 1,
+        reconciliationRatePct: 0,
+        overdueCount: 0,
+        overdueMinor: 0,
+        nextDueDate: timestamp,
+        nextDueAccountName: "HDFC Card"
+      },
+      cards: [],
+      monthlyTrend: []
+    });
+    mocks.GET.mockResolvedValueOnce({ data: overview }).mockResolvedValueOnce({ data: { bad: 1 } });
+
+    await expect(getBillsOverview()).resolves.toEqual(overview);
+    await expect(getBillsOverview()).resolves.toBeNull();
+    expect(mocks.GET).toHaveBeenCalledWith("/v1/bills/overview");
   });
 });

@@ -16,6 +16,9 @@ vi.mock("@/features/accounts/server/get-accounts", () => ({
 vi.mock("@/features/bills/server/get-bill-page", () => ({
   getBillPage: async () => mocks.page
 }));
+vi.mock("@/features/bills/server/get-bills-overview", () => ({
+  getBillsOverview: async () => null
+}));
 vi.mock("@/features/bills/server/get-bill-detail", () => ({
   getBillDetail: async () => mocks.detail
 }));

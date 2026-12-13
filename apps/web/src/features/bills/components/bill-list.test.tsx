@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { AccountSchema, BillPageSchema } from "@treasury-ops/shared";
+import { AccountSchema, BillPageSchema, BillsOverviewSchema } from "@treasury-ops/shared";
 import { describe, expect, it, vi } from "vitest";
 
 import { BillList } from "./bill-list";
@@ -13,6 +13,10 @@ vi.mock("../hooks/use-bills", () => ({
     isError: false,
     hasNextPage: false,
     isFetchingNextPage: false
+  }),
+  useBillsOverview: (_initialOverview: unknown) => ({
+    data: _initialOverview ?? undefined,
+    isError: false
   })
 }));
 
@@ -90,5 +94,78 @@ describe("BillList", () => {
     await user.click(screen.getByRole("combobox", { name: "Filter by payment status" }));
     await user.click(screen.getByRole("option", { name: "Part-paid" }));
     expect(mocks.push).toHaveBeenCalledWith("/bills?paymentStatus=partial");
+  });
+
+  it("renders KPI strip, utilization hero, and status tabs when overview is provided", async () => {
+    const user = userEvent.setup();
+    const overview = BillsOverviewSchema.parse({
+      summary: {
+        totalDueMinor: 7_500,
+        totalBilledMinor: 10_000,
+        paidThisMonthMinor: 2_500,
+        paidThisMonthCount: 1,
+        upcomingStatementBalanceMinor: 2_500,
+        totalCardDebtMinor: 10_000,
+        activeCardCount: 1,
+        totalBillsCount: 1,
+        unpaidBillsCount: 1,
+        reconciledCount: 0,
+        unreconciledCount: 1,
+        reconciliationRatePct: 0,
+        overdueCount: 0,
+        overdueMinor: 0,
+        nextDueDate: new Date("2026-08-15T00:00:00.000Z"),
+        nextDueAccountName: "HDFC Card"
+      },
+      cards: [
+        {
+          accountId: card.id,
+          accountName: "HDFC Card",
+          cardBalanceMinor: -10_000,
+          debtMinor: 10_000,
+          unpaidBillsMinor: 7_500,
+          unbilledMinor: 2_500,
+          shareOfDuePct: 100,
+          shareOfDebtPct: 100,
+          billsCount: 1,
+          unpaidBillsCount: 1,
+          unreconciledCount: 1,
+          statementDay: 25,
+          dueDay: 15,
+          nextStatementAt: null,
+          latestBill: page.items[0] ?? null
+        }
+      ],
+      monthlyTrend: [
+        {
+          month: "2026-08",
+          label: "Aug",
+          billedMinor: 10_000,
+          paidMinor: 2_500,
+          remainingMinor: 7_500,
+          billsCount: 1,
+          reconciledCount: 0,
+          reconciliationRatePct: 0
+        }
+      ]
+    });
+
+    render(
+      <BillList
+        initialPage={page}
+        initialOverview={overview}
+        filters={{ limit: 50 }}
+        accounts={[card]}
+      />
+    );
+
+    expect(screen.getByText("Total Due")).toBeVisible();
+    expect(screen.getByText("Paid This Month")).toBeVisible();
+    expect(screen.getByText("Upcoming Statement")).toBeVisible();
+    expect(screen.getByText("Reconciliation Rate")).toBeVisible();
+    expect(screen.getByText("Credit Card Exposure")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Paid" }));
+    expect(mocks.push).toHaveBeenCalledWith("/bills?paymentStatus=paid");
   });
 });

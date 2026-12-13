@@ -49,6 +49,7 @@ export function useLinkBillPayment(): UseMutationResult<
           ? []
           : [client.invalidateQueries({ queryKey: qk.billDetail(variables.billId) })]),
         client.invalidateQueries({ queryKey: qk.billLists() }),
+        client.invalidateQueries({ queryKey: qk.billsOverview() }),
         client.invalidateQueries({ queryKey: qk.accounts() }),
         client.invalidateQueries({ queryKey: qk.txn(variables.transactionId) }),
         client.invalidateQueries({ queryKey: qk.transactionLists() }),

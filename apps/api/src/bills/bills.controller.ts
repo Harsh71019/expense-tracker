@@ -28,6 +28,7 @@ import {
   type Account,
   type BillPage,
   type BillPaymentResult,
+  type BillsOverview,
   type BillStatementRow,
   type BillStatementRowPage,
   type BillStatementUpload,
@@ -109,6 +110,11 @@ export class BillsController {
   @Get()
   list(@CurrentUser() user: AuthenticatedUser, @Query() query: unknown): Promise<BillPage> {
     return this.bills.list(user.id, ListBillsQuerySchema.parse(query));
+  }
+
+  @Get("overview")
+  overview(@CurrentUser() user: AuthenticatedUser): Promise<BillsOverview> {
+    return this.bills.getOverview(user.id);
   }
 
   @Get(":billId")

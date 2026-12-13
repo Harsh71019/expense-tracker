@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { SpotlightCard } from "@/components/bits";
+import { Button } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
 
 import { billProgress, dueLabel, formatBillDate } from "../model/bill-presentation";
@@ -31,9 +32,20 @@ function spotlightForBill(bill: CreditCardBill): string {
 
 export function BillCard({
   bill,
-  account
-}: Readonly<{ bill: CreditCardBill; account: Account | undefined }>): ReactNode {
+  account,
+  onPay
+}: Readonly<{
+  bill: CreditCardBill;
+  account: Account | undefined;
+  onPay?: () => void;
+}>): ReactNode {
   const progress = billProgress(bill);
+  const canQuickPay =
+    onPay !== undefined &&
+    account !== undefined &&
+    bill.reconciliationStatus === "reconciled" &&
+    bill.paymentStatus !== "paid" &&
+    bill.remainingMinor > 0;
   return (
     <SpotlightCard
       as="article"
@@ -99,13 +111,20 @@ export function BillCard({
         </div>
       </div>
 
-      <Link
-        href={`/bills/${bill.id}`}
-        className="mt-5 flex items-center justify-between border-t border-line pt-4 text-sm font-semibold text-accent hover:text-accent-strong"
-      >
-        Open bill
-        <span aria-hidden="true">→</span>
-      </Link>
+      <div className="mt-5 flex items-center justify-between gap-2 border-t border-line pt-4">
+        <Link
+          href={`/bills/${bill.id}`}
+          className="flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-strong"
+        >
+          Open bill
+          <span aria-hidden="true">→</span>
+        </Link>
+        {canQuickPay ? (
+          <Button type="button" size="sm" variant="secondary" onClick={onPay}>
+            Pay
+          </Button>
+        ) : null}
+      </div>
     </SpotlightCard>
   );
 }

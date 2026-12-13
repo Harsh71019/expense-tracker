@@ -223,6 +223,66 @@ export const CreditCardPaymentResultSchema = z.object({
   bill: CreditCardBillSchema.optional()
 });
 
+const SignedMinorSchema = z
+  .number()
+  .int()
+  .min(-Number.MAX_SAFE_INTEGER)
+  .max(Number.MAX_SAFE_INTEGER);
+
+export const BillsOverviewSummarySchema = z.object({
+  totalDueMinor: NonNegativeMinorSchema,
+  totalBilledMinor: NonNegativeMinorSchema,
+  paidThisMonthMinor: NonNegativeMinorSchema,
+  paidThisMonthCount: z.number().int().min(0),
+  upcomingStatementBalanceMinor: NonNegativeMinorSchema,
+  totalCardDebtMinor: NonNegativeMinorSchema,
+  activeCardCount: z.number().int().min(0),
+  totalBillsCount: z.number().int().min(0),
+  unpaidBillsCount: z.number().int().min(0),
+  reconciledCount: z.number().int().min(0),
+  unreconciledCount: z.number().int().min(0),
+  reconciliationRatePct: z.number().min(0).max(100),
+  overdueCount: z.number().int().min(0),
+  overdueMinor: NonNegativeMinorSchema,
+  nextDueDate: z.coerce.date().nullable(),
+  nextDueAccountName: z.string().nullable()
+});
+
+export const BillCardOverviewItemSchema = z.object({
+  accountId: AccountIdSchema,
+  accountName: z.string().min(1),
+  cardBalanceMinor: SignedMinorSchema,
+  debtMinor: NonNegativeMinorSchema,
+  unpaidBillsMinor: NonNegativeMinorSchema,
+  unbilledMinor: NonNegativeMinorSchema,
+  shareOfDuePct: z.number().min(0).max(100),
+  shareOfDebtPct: z.number().min(0).max(100),
+  billsCount: z.number().int().min(0),
+  unpaidBillsCount: z.number().int().min(0),
+  unreconciledCount: z.number().int().min(0),
+  statementDay: z.number().int().min(1).max(31).nullable(),
+  dueDay: z.number().int().min(1).max(31).nullable(),
+  nextStatementAt: z.coerce.date().nullable(),
+  latestBill: CreditCardBillSchema.nullable()
+});
+
+export const BillMonthlyTrendPointSchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  label: z.string().min(1),
+  billedMinor: NonNegativeMinorSchema,
+  paidMinor: NonNegativeMinorSchema,
+  remainingMinor: NonNegativeMinorSchema,
+  billsCount: z.number().int().min(0),
+  reconciledCount: z.number().int().min(0),
+  reconciliationRatePct: z.number().min(0).max(100)
+});
+
+export const BillsOverviewSchema = z.object({
+  summary: BillsOverviewSummarySchema,
+  cards: z.array(BillCardOverviewItemSchema),
+  monthlyTrend: z.array(BillMonthlyTrendPointSchema)
+});
+
 export { CreditCardConfigInputSchema };
 
 export type CreditCardBillId = z.infer<typeof CreditCardBillIdSchema>;
@@ -257,3 +317,7 @@ export type BillPaymentResult = z.infer<typeof BillPaymentResultSchema>;
 export type LinkBillPayment = z.infer<typeof LinkBillPaymentSchema>;
 export type CreateCreditCardPayment = z.infer<typeof CreateCreditCardPaymentSchema>;
 export type CreditCardPaymentResult = z.infer<typeof CreditCardPaymentResultSchema>;
+export type BillsOverviewSummary = z.infer<typeof BillsOverviewSummarySchema>;
+export type BillCardOverviewItem = z.infer<typeof BillCardOverviewItemSchema>;
+export type BillMonthlyTrendPoint = z.infer<typeof BillMonthlyTrendPointSchema>;
+export type BillsOverview = z.infer<typeof BillsOverviewSchema>;

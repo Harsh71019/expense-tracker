@@ -52,14 +52,9 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
 
 - [x] **`/transactions`** (`apps/web/src/app/(app)/transactions/page.tsx`, `apps/web/src/features/transactions/components/txn-list.tsx`) — *Revamped with `GET /v1/transactions/overview?range=30d|90d|1y`, `TransactionsKpiStrip`, `TransactionsAnalyticsPanel`, `RubberSegment` range switcher, and compact pill control bar.*
 
-- [ ] **`/bills`** (`apps/web/src/app/(app)/bills/page.tsx`, `apps/web/src/features/bills/components/bill-list.tsx`)
-  - *Current state:* Legacy `PageHeader` + list (`ab1fc61` primitive swap only).
-  - *New API ideas:* `GET /v1/bills/overview` (due this cycle, total statement balance vs min due, per-card utilization, 6-month bill payment & reconciliation trend).
-  - *New UI ideas:* `CardsPulsePanel`-inspired card utilization hero + 4 KPI cards (Total Due, Paid This Month, Upcoming Statement, Unreconciled) + Recharts 6-month bill trend + `RubberSegment` status pills + one-click payment/reconcile drawer.
+- [x] **`/bills`** (`apps/web/src/app/(app)/bills/page.tsx`, `apps/web/src/features/bills/components/bill-list.tsx`) — *Revamped with `GET /v1/bills/overview`, `BillKpiStrip`, `BillUtilizationHero`, `BillsAnalyticsPanel` (6M trend & card split), `RubberSegment` status tabs, and one-click `PayBillSheet`.*
 
-- [ ] **`/bills/[billId]`** (`apps/web/src/app/(app)/bills/[billId]/page.tsx`, `apps/web/src/features/bills/components/bill-detail.tsx`)
-  - *Current state:* Legacy detail layout.
-  - *New UI ideas:* Statement lifecycle hero stepper + 4 KPI cards (Statement Total, Paid, Remaining, Variance) + clean reconciliation & extra-ledger bento.
+- [x] **`/bills/[billId]`** (`apps/web/src/app/(app)/bills/[billId]/page.tsx`, `apps/web/src/features/bills/components/bill-detail.tsx`) — *Revamped with compact top bar + `BlurText`, 4 KPI cards (`BillSummary`), and `BorderGlow` lifecycle stepper (`BillLifecycle`).*
 
 - [ ] **`/recurring`** (`apps/web/src/app/(app)/recurring/page.tsx`, `apps/web/src/features/recurring/components/recurring-manager.tsx`)
   - *Current state:* Legacy `PageHeader` + 6 separate server fetches in `page.tsx`.

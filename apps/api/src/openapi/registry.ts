@@ -34,6 +34,7 @@ import {
   BillDetailSchema,
   BillPageSchema,
   BillPaymentResultSchema,
+  BillsOverviewSchema,
   BillStatementRowIdSchema,
   BillStatementRowPageSchema,
   BillStatementRowSchema,
@@ -363,6 +364,7 @@ const InvestmentPulse = InvestmentPulseSchema.meta({ id: "InvestmentPulse" });
 const LifetimeStats = LifetimeStatsSchema.meta({ id: "LifetimeStats" });
 const CreditCardBill = CreditCardBillSchema.meta({ id: "CreditCardBill" });
 const BillPage = BillPageSchema.meta({ id: "BillPage" });
+const BillsOverview = BillsOverviewSchema.meta({ id: "BillsOverview" });
 const BillDetail = BillDetailSchema.meta({ id: "BillDetail" });
 const BillStatementUpload = BillStatementUploadSchema.meta({ id: "BillStatementUpload" });
 const BillStatementRow = BillStatementRowSchema.meta({ id: "BillStatementRow" });
@@ -2409,6 +2411,19 @@ registry.registerPath({
   request: { query: ListBillsQuerySchema },
   responses: {
     200: { description: "Credit-card bill page", ...json(BillPage) },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/bills/overview",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Credit-card bills overview with cycle dues, card utilization, 6-month trend, and reconciliation rate",
+      ...json(BillsOverview)
+    },
     ...problemResponses
   }
 });

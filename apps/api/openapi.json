@@ -10514,6 +10514,323 @@
         },
         "required": ["items", "pageInfo"]
       },
+      "BillsOverview": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object",
+            "properties": {
+              "totalDueMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "totalBilledMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "paidThisMonthMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "paidThisMonthCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "upcomingStatementBalanceMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "totalCardDebtMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "activeCardCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "totalBillsCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unpaidBillsCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reconciledCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unreconciledCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reconciliationRatePct": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "overdueCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "overdueMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "nextDueDate": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "nextDueAccountName": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": [
+              "totalDueMinor",
+              "totalBilledMinor",
+              "paidThisMonthMinor",
+              "paidThisMonthCount",
+              "upcomingStatementBalanceMinor",
+              "totalCardDebtMinor",
+              "activeCardCount",
+              "totalBillsCount",
+              "unpaidBillsCount",
+              "reconciledCount",
+              "unreconciledCount",
+              "reconciliationRatePct",
+              "overdueCount",
+              "overdueMinor",
+              "nextDueDate",
+              "nextDueAccountName"
+            ]
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "accountName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cardBalanceMinor": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "debtMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "unpaidBillsMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "unbilledMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "shareOfDuePct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "shareOfDebtPct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "billsCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "unpaidBillsCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "unreconciledCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "statementDay": {
+                  "type": ["integer", "null"],
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                "dueDay": {
+                  "type": ["integer", "null"],
+                  "minimum": 1,
+                  "maximum": 31
+                },
+                "nextStatementAt": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                },
+                "latestBill": {
+                  "type": ["object", "null"],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "cycleStart": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    },
+                    "cycleEnd": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    },
+                    "dueDate": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    },
+                    "amountDueMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "reconciliationStatus": {
+                      "type": "string",
+                      "enum": ["awaiting_statement", "reconciled"]
+                    },
+                    "paidMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "remainingMinor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "paymentStatus": {
+                      "type": "string",
+                      "enum": ["unpaid", "partial", "paid"]
+                    },
+                    "createdAt": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": ["string", "null"],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "userId",
+                    "accountId",
+                    "cycleStart",
+                    "cycleEnd",
+                    "dueDate",
+                    "amountDueMinor",
+                    "reconciliationStatus",
+                    "paidMinor",
+                    "remainingMinor",
+                    "paymentStatus",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              },
+              "required": [
+                "accountId",
+                "accountName",
+                "cardBalanceMinor",
+                "debtMinor",
+                "unpaidBillsMinor",
+                "unbilledMinor",
+                "shareOfDuePct",
+                "shareOfDebtPct",
+                "billsCount",
+                "unpaidBillsCount",
+                "unreconciledCount",
+                "statementDay",
+                "dueDay",
+                "nextStatementAt",
+                "latestBill"
+              ]
+            }
+          },
+          "monthlyTrend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "billedMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "paidMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "remainingMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "billsCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reconciledCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reconciliationRatePct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "month",
+                "label",
+                "billedMinor",
+                "paidMinor",
+                "remainingMinor",
+                "billsCount",
+                "reconciledCount",
+                "reconciliationRatePct"
+              ]
+            }
+          }
+        },
+        "required": ["summary", "cards", "monthlyTrend"]
+      },
       "BillDetail": {
         "type": "object",
         "properties": {
@@ -29128,6 +29445,57 @@
         }
       }
     },
+    "/v1/bills/overview": {
+      "get": {
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Credit-card bills overview with cycle dues, card utilization, 6-month trend, and reconciliation rate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillsOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/bills/{billId}": {
       "get": {
         "security": [
@@ -32831,7 +33199,7 @@
                   "disposalDate": {
                     "type": ["string", "null"],
                     "format": "date-time",
-                    "default": "2026-12-13T08:55:08.208Z"
+                    "default": "2026-12-13T10:26:50.400Z"
                   },
                   "quoteOverrideMicroRupeesPerUnit": {
                     "type": "integer",

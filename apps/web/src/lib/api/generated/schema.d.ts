@@ -7692,6 +7692,68 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/bills/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Credit-card bills overview with cycle dues, card utilization, 6-month trend, and reconciliation rate */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["BillsOverview"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/bills/{billId}": {
     parameters: {
       query?: never;
@@ -12915,6 +12977,79 @@ export interface components {
         limit: number;
       };
     };
+    BillsOverview: {
+      summary: {
+        totalDueMinor: number;
+        totalBilledMinor: number;
+        paidThisMonthMinor: number;
+        paidThisMonthCount: number;
+        upcomingStatementBalanceMinor: number;
+        totalCardDebtMinor: number;
+        activeCardCount: number;
+        totalBillsCount: number;
+        unpaidBillsCount: number;
+        reconciledCount: number;
+        unreconciledCount: number;
+        reconciliationRatePct: number;
+        overdueCount: number;
+        overdueMinor: number;
+        /** Format: date-time */
+        nextDueDate: string | null;
+        nextDueAccountName: string | null;
+      };
+      cards: {
+        /** Format: uuid */
+        accountId: string;
+        accountName: string;
+        cardBalanceMinor: number;
+        debtMinor: number;
+        unpaidBillsMinor: number;
+        unbilledMinor: number;
+        shareOfDuePct: number;
+        shareOfDebtPct: number;
+        billsCount: number;
+        unpaidBillsCount: number;
+        unreconciledCount: number;
+        statementDay: number | null;
+        dueDay: number | null;
+        /** Format: date-time */
+        nextStatementAt: string | null;
+        latestBill: {
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** Format: uuid */
+          accountId: string;
+          /** Format: date-time */
+          cycleStart: string | null;
+          /** Format: date-time */
+          cycleEnd: string | null;
+          /** Format: date-time */
+          dueDate: string | null;
+          amountDueMinor: number;
+          /** @enum {string} */
+          reconciliationStatus: "awaiting_statement" | "reconciled";
+          paidMinor: number;
+          remainingMinor: number;
+          /** @enum {string} */
+          paymentStatus: "unpaid" | "partial" | "paid";
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+        } | null;
+      }[];
+      monthlyTrend: {
+        month: string;
+        label: string;
+        billedMinor: number;
+        paidMinor: number;
+        remainingMinor: number;
+        billsCount: number;
+        reconciledCount: number;
+        reconciliationRatePct: number;
+      }[];
+    };
     BillDetail: {
       bill: {
         /** Format: uuid */
@@ -18019,7 +18154,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T08:55:08.208Z
+           * @default 2026-12-13T10:26:50.400Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

@@ -44,6 +44,7 @@ export const qk = {
   accountsOverview: (range: AccountsOverviewRange, includeArchived: boolean) =>
     ["accounts", "overview", { range, includeArchived }] as const,
   bills: () => billRoot,
+  billsOverview: () => [...billRoot, "overview"] as const,
   billLists: () => [...billRoot, "list"] as const,
   billList: (filters: object) => [...billRoot, "list", filters] as const,
   billDetails: () => [...billRoot, "detail"] as const,

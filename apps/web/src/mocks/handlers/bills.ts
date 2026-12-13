@@ -1,4 +1,4 @@
-import { ColumnMappingSchema, type ColumnMapping } from "@treasury-ops/shared";
+import { ColumnMappingSchema, sumMinorAmounts, type ColumnMapping } from "@treasury-ops/shared";
 import type { HttpHandler } from "msw";
 
 import { applyBalanceDelta, findAccount } from "../data/store";
@@ -47,6 +47,147 @@ export function billHandlers(http: MockHttp, store: MockStore): HttpHandler[] {
       return response(200).json({
         items,
         pageInfo: { nextCursor: null, hasMore: false, limit: requestedLimit }
+      });
+    }),
+
+    http.get("/v1/bills/overview", ({ response }) => {
+      const now = new Date();
+      const istMonthFmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit"
+      });
+      const monthLabelFmt = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        month: "short"
+      });
+      const currentMonth = istMonthFmt.format(now).slice(0, 7);
+      const activeCards = store.accounts.filter(
+        (account) => account.type === "credit_card" && !account.isArchived
+      );
+      const unpaidBills = store.bills.filter(
+        (bill) => bill.paymentStatus !== "paid" && bill.remainingMinor > 0
+      );
+      const overdueBills = unpaidBills.filter(
+        (bill) => bill.dueDate !== null && Date.parse(bill.dueDate) < now.getTime()
+      );
+      const totalDueMinor = sumMinorAmounts(unpaidBills.map((bill) => bill.remainingMinor));
+      const totalBilledMinor = sumMinorAmounts(store.bills.map((bill) => bill.amountDueMinor));
+      const overdueMinor = sumMinorAmounts(overdueBills.map((bill) => bill.remainingMinor));
+      const reconciledCount = store.bills.filter(
+        (bill) => bill.reconciliationStatus === "reconciled"
+      ).length;
+      const unreconciledCount = store.bills.length - reconciledCount;
+      const reconciliationRatePct =
+        store.bills.length > 0 ? Math.round((reconciledCount / store.bills.length) * 100) : 0;
+      const paidThisMonthTxns = store.transactions.filter(
+        (txn) =>
+          txn.billId !== undefined &&
+          txn.type === "income" &&
+          txn.status === "posted" &&
+          txn.occurredAt !== null &&
+          istMonthFmt.format(new Date(txn.occurredAt)).slice(0, 7) === currentMonth
+      );
+      const paidThisMonthMinor = sumMinorAmounts(paidThisMonthTxns.map((txn) => txn.amountMinor));
+      const totalCardDebtMinor = sumMinorAmounts(
+        activeCards.map((card) => Math.max(0, -card.balanceMinor))
+      );
+
+      const cards = activeCards.map((card) => {
+        const cardBills = store.bills
+          .filter((bill) => bill.accountId === card.id)
+          .sort(
+            (a, b) =>
+              (b.dueDate === null ? 0 : Date.parse(b.dueDate)) -
+              (a.dueDate === null ? 0 : Date.parse(a.dueDate))
+          );
+        const cardUnpaid = cardBills.filter(
+          (bill) => bill.paymentStatus !== "paid" && bill.remainingMinor > 0
+        );
+        const unpaidBillsMinor = sumMinorAmounts(cardUnpaid.map((bill) => bill.remainingMinor));
+        const debtMinor = Math.max(0, -card.balanceMinor);
+        const unbilledMinor = Math.max(0, debtMinor - unpaidBillsMinor);
+        return {
+          accountId: card.id,
+          accountName: card.name,
+          cardBalanceMinor: card.balanceMinor,
+          debtMinor,
+          unpaidBillsMinor,
+          unbilledMinor,
+          shareOfDuePct:
+            totalDueMinor > 0 ? Math.round((unpaidBillsMinor / totalDueMinor) * 1000) / 10 : 0,
+          shareOfDebtPct:
+            totalCardDebtMinor > 0 ? Math.round((debtMinor / totalCardDebtMinor) * 1000) / 10 : 0,
+          billsCount: cardBills.length,
+          unpaidBillsCount: cardUnpaid.length,
+          unreconciledCount: cardBills.filter(
+            (bill) => bill.reconciliationStatus === "awaiting_statement"
+          ).length,
+          statementDay: card.creditCardConfig?.statementDay ?? null,
+          dueDay: card.creditCardConfig?.dueDay ?? null,
+          nextStatementAt: card.creditCardConfig?.nextStatementAt ?? null,
+          latestBill: cardBills[0] ?? null
+        };
+      });
+
+      const upcomingStatementBalanceMinor = sumMinorAmounts(
+        cards.map((card) => card.unbilledMinor)
+      );
+      const nextDueBill = [...unpaidBills].sort(
+        (a, b) =>
+          (a.dueDate === null ? 0 : Date.parse(a.dueDate)) -
+          (b.dueDate === null ? 0 : Date.parse(b.dueDate))
+      )[0];
+
+      const monthlyTrend = [];
+      for (let offset = -5; offset <= 0; offset += 1) {
+        const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 15));
+        const monthKey = istMonthFmt.format(d).slice(0, 7);
+        const monthBills = store.bills.filter(
+          (bill) =>
+            bill.dueDate !== null &&
+            istMonthFmt.format(new Date(bill.dueDate)).slice(0, 7) === monthKey
+        );
+        const monthReconciled = monthBills.filter(
+          (bill) => bill.reconciliationStatus === "reconciled"
+        ).length;
+        monthlyTrend.push({
+          month: monthKey,
+          label: monthLabelFmt.format(d),
+          billedMinor: sumMinorAmounts(monthBills.map((bill) => bill.amountDueMinor)),
+          paidMinor: sumMinorAmounts(monthBills.map((bill) => bill.paidMinor)),
+          remainingMinor: sumMinorAmounts(monthBills.map((bill) => bill.remainingMinor)),
+          billsCount: monthBills.length,
+          reconciledCount: monthReconciled,
+          reconciliationRatePct:
+            monthBills.length > 0 ? Math.round((monthReconciled / monthBills.length) * 100) : 0
+        });
+      }
+
+      return response(200).json({
+        summary: {
+          totalDueMinor,
+          totalBilledMinor,
+          paidThisMonthMinor,
+          paidThisMonthCount: paidThisMonthTxns.length,
+          upcomingStatementBalanceMinor,
+          totalCardDebtMinor,
+          activeCardCount: activeCards.length,
+          totalBillsCount: store.bills.length,
+          unpaidBillsCount: unpaidBills.length,
+          reconciledCount,
+          unreconciledCount,
+          reconciliationRatePct,
+          overdueCount: overdueBills.length,
+          overdueMinor,
+          nextDueDate: nextDueBill?.dueDate ?? null,
+          nextDueAccountName:
+            nextDueBill === undefined
+              ? null
+              : (findAccount(store, nextDueBill.accountId)?.name ?? null)
+        },
+        cards,
+        monthlyTrend
       });
     }),
 

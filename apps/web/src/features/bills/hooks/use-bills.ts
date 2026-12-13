@@ -2,10 +2,18 @@
 
 import {
   useInfiniteQuery,
+  useQuery,
   type InfiniteData,
-  type UseInfiniteQueryResult
+  type UseInfiniteQueryResult,
+  type UseQueryResult
 } from "@tanstack/react-query";
-import { BillPageSchema, type BillPage, type ListBillsQuery } from "@treasury-ops/shared";
+import {
+  BillPageSchema,
+  BillsOverviewSchema,
+  type BillPage,
+  type BillsOverview,
+  type ListBillsQuery
+} from "@treasury-ops/shared";
 
 import { apiClient } from "@/lib/api/client";
 import { toAppError, toNetworkError } from "@/lib/api/problem";
@@ -62,5 +70,26 @@ export function useBills(
       }
     },
     getNextPageParam: (page) => (page.pageInfo.hasMore ? page.pageInfo.nextCursor : undefined)
+  });
+}
+
+export function useBillsOverview(
+  initialOverview: BillsOverview | null
+): UseQueryResult<BillsOverview, Error> {
+  return useQuery({
+    queryKey: qk.billsOverview(),
+    ...(initialOverview === null ? {} : { initialData: initialOverview }),
+    queryFn: async (): Promise<BillsOverview> => {
+      try {
+        const result = await apiClient.GET("/v1/bills/overview");
+        if (result.error !== undefined) throw toAppError(result.error, result.response.status);
+        const parsed = BillsOverviewSchema.safeParse(result.data);
+        if (!parsed.success) throw toAppError(undefined, result.response.status);
+        return parsed.data;
+      } catch (error: unknown) {
+        if (error instanceof Error) throw error;
+        throw toNetworkError(error);
+      }
+    }
   });
 }

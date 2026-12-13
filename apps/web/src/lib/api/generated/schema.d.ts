@@ -2893,6 +2893,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/receivables/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getReceivablesOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/receivables/{receivableId}": {
     parameters: {
       query?: never;
@@ -11325,6 +11341,40 @@ export interface components {
       activeCount: number;
       dueCount: number;
     };
+    ReceivablesOverview: {
+      summary: {
+        totalOutstandingMinor: number;
+        totalConfirmedRepaidMinor: number;
+        totalOriginalPrincipalMinor: number;
+        recoveryRatePct: number;
+        activeCount: number;
+        settledCount: number;
+        cancelledCount: number;
+        overdueCount: number;
+        overdueMinor: number;
+        repaidLast30dMinor: number;
+        repaidLast30dCount: number;
+        counterpartyCount: number;
+      };
+      agingBuckets: {
+        /** @enum {string} */
+        bucket: "lt_30d" | "d30_90" | "gt_90d";
+        label: string;
+        count: number;
+        outstandingMinor: number;
+        sharePct: number;
+      }[];
+      byCounterparty: {
+        counterpartyName: string;
+        activeCount: number;
+        settledCount: number;
+        outstandingMinor: number;
+        confirmedRepaidMinor: number;
+        recoveryRatePct: number;
+        overdueCount: number;
+        shareOfOutstandingPct: number;
+      }[];
+    };
     Receivable: {
       /** Format: uuid */
       id: string;
@@ -17202,6 +17252,53 @@ export interface operations {
       };
     };
   };
+  getReceivablesOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Receivables overview with aging buckets, recovery rate, counterparty breakdown, and 30-day repayment velocity */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReceivablesOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   getReceivable: {
     parameters: {
       query?: never;
@@ -18716,7 +18813,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T10:37:30.488Z
+           * @default 2026-12-13T10:41:34.944Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

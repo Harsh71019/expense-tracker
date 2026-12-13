@@ -60,14 +60,9 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
 
 - [x] **`/transfers`** (`apps/web/src/app/(app)/transfers/page.tsx`, `apps/web/src/features/transfers/components/transfer-list.tsx`) — *Revamped with `GET /v1/transfers/overview` (`30d`/`90d`/`1y`), `TransfersKpiStrip`, `TransfersAnalyticsPanel` (corridors & flow timeline), `RubberSegment` range switcher, and `AnimatedList` paired transfer cards.*
 
-- [ ] **`/debts-given`** (`apps/web/src/app/(app)/debts-given/page.tsx`, `apps/web/src/features/receivables/components/receivable-manager.tsx`)
-  - *Current state:* Legacy `PageHeader` + basic summary cards.
-  - *New API ideas:* `GET /v1/receivables/overview` (aging buckets `<30d` / `30–90d` / `90d+`, overall recovery rate %, per-person outstanding breakdown, recent repayment velocity).
-  - *New UI ideas:* Hero recovery progress card + 4 KPI cards + Recharts aging distribution + `RubberSegment` (`Active`/`Settled`/`All`) + quick-repayment drawer.
+- [x] **`/debts-given`** (`apps/web/src/app/(app)/debts-given/page.tsx`, `apps/web/src/features/receivables/components/receivable-manager.tsx`) — *Revamped with `GET /v1/receivables/overview`, `ReceivableRecoveryHero`, `ReceivableKpiStrip`, `ReceivableAgingPanel` (aging buckets & per-person chart), `RubberSegment` status tabs, and quick `RecordRepaymentSheet`.*
 
-- [ ] **`/debts-given/[receivableId]`** (`apps/web/src/app/(app)/debts-given/[receivableId]/page.tsx`, `apps/web/src/features/receivables/components/receivable-detail.tsx`)
-  - *Current state:* Legacy detail layout.
-  - *New UI ideas:* Recovery progress hero + counterparty stats + event timeline bento.
+- [x] **`/debts-given/[receivableId]`** (`apps/web/src/app/(app)/debts-given/[receivableId]/page.tsx`, `apps/web/src/features/receivables/components/receivable-detail.tsx`) — *Revamped with compact top bar + `BlurText`, recovery progress hero, 4 KPI cards, and event timeline bento.*
 
 ---
 

@@ -86,6 +86,7 @@ export const qk = {
   marketRates: () => ["market-rates", "metals"] as const,
   netWorth: () => ["net-worth"] as const,
   receivables: () => receivableRoot,
+  receivableOverview: () => [...receivableRoot, "overview"] as const,
   receivableSummary: () => [...receivableRoot, "summary"] as const,
   receivableList: (filters: ListReceivablesQuery) => [...receivableRoot, "list", filters] as const,
   receivable: (receivableId: string) => [...receivableRoot, "detail", receivableId] as const,

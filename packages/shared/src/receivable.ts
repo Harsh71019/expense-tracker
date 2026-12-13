@@ -195,6 +195,48 @@ export const NetWorthReceivableSchema = z.object({
   asOf: z.coerce.date()
 });
 
+export const ReceivableAgingBucketKeySchema = z.enum(["lt_30d", "d30_90", "gt_90d"]);
+
+export const ReceivableAgingBucketSchema = z.object({
+  bucket: ReceivableAgingBucketKeySchema,
+  label: z.string().min(1),
+  count: z.number().int().min(0),
+  outstandingMinor: NonNegativeMinorSchema,
+  sharePct: z.number().min(0).max(100)
+});
+
+export const ReceivableCounterpartyBreakdownSchema = z.object({
+  counterpartyName: CounterpartyNameSchema,
+  activeCount: z.number().int().min(0),
+  settledCount: z.number().int().min(0),
+  outstandingMinor: NonNegativeMinorSchema,
+  confirmedRepaidMinor: NonNegativeMinorSchema,
+  recoveryRatePct: z.number().min(0).max(100),
+  overdueCount: z.number().int().min(0),
+  shareOfOutstandingPct: z.number().min(0).max(100)
+});
+
+export const ReceivablesOverviewSummarySchema = z.object({
+  totalOutstandingMinor: NonNegativeMinorSchema,
+  totalConfirmedRepaidMinor: NonNegativeMinorSchema,
+  totalOriginalPrincipalMinor: NonNegativeMinorSchema,
+  recoveryRatePct: z.number().min(0).max(100),
+  activeCount: z.number().int().min(0),
+  settledCount: z.number().int().min(0),
+  cancelledCount: z.number().int().min(0),
+  overdueCount: z.number().int().min(0),
+  overdueMinor: NonNegativeMinorSchema,
+  repaidLast30dMinor: NonNegativeMinorSchema,
+  repaidLast30dCount: z.number().int().min(0),
+  counterpartyCount: z.number().int().min(0)
+});
+
+export const ReceivablesOverviewSchema = z.object({
+  summary: ReceivablesOverviewSummarySchema,
+  agingBuckets: z.array(ReceivableAgingBucketSchema),
+  byCounterparty: z.array(ReceivableCounterpartyBreakdownSchema)
+});
+
 export type ReceivableId = z.infer<typeof ReceivableIdSchema>;
 export type ReceivableEventId = z.infer<typeof ReceivableEventIdSchema>;
 export type ReceivableStatus = z.infer<typeof ReceivableStatusSchema>;
@@ -213,3 +255,8 @@ export type ReceivableSummary = z.infer<typeof ReceivableSummarySchema>;
 export type ReceivableEventPage = z.infer<typeof ReceivableEventPageSchema>;
 export type ReceivableMutationResult = z.infer<typeof ReceivableMutationResultSchema>;
 export type NetWorthReceivable = z.infer<typeof NetWorthReceivableSchema>;
+export type ReceivableAgingBucketKey = z.infer<typeof ReceivableAgingBucketKeySchema>;
+export type ReceivableAgingBucket = z.infer<typeof ReceivableAgingBucketSchema>;
+export type ReceivableCounterpartyBreakdown = z.infer<typeof ReceivableCounterpartyBreakdownSchema>;
+export type ReceivablesOverviewSummary = z.infer<typeof ReceivablesOverviewSummarySchema>;
+export type ReceivablesOverview = z.infer<typeof ReceivablesOverviewSchema>;

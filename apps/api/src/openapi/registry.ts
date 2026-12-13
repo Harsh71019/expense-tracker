@@ -239,6 +239,7 @@ import {
   ReceivablePageSchema,
   ReceivableSchema,
   ReceivableSummarySchema,
+  ReceivablesOverviewSchema,
   RecordReceivableRepaymentSchema,
   UpdateReceivableMetadataSchema,
   AssetFundingIdSchema,
@@ -349,6 +350,7 @@ const ReceivableMutationResult = ReceivableMutationResultSchema.meta({
   id: "ReceivableMutationResult"
 });
 const ReceivableSummary = ReceivableSummarySchema.meta({ id: "ReceivableSummary" });
+const ReceivablesOverview = ReceivablesOverviewSchema.meta({ id: "ReceivablesOverview" });
 const PendingTransaction = PendingTransactionSchema.meta({ id: "PendingTransaction" });
 const DashboardSummary = DashboardSummarySchema.meta({ id: "DashboardSummary" });
 const RecentActivityItem = RecentActivityItemSchema.meta({ id: "RecentActivityItem" });
@@ -1360,6 +1362,20 @@ registry.registerPath({
   security: secured,
   responses: {
     200: { description: "Global receivable totals", ...json(ReceivableSummary) },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/receivables/overview",
+  operationId: "getReceivablesOverview",
+  security: secured,
+  responses: {
+    200: {
+      description:
+        "Receivables overview with aging buckets, recovery rate, counterparty breakdown, and 30-day repayment velocity",
+      ...json(ReceivablesOverview)
+    },
     ...problemResponses
   }
 });

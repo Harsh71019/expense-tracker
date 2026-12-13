@@ -89,6 +89,57 @@ describe("simulateRetirement", () => {
     expect(result.summary.canRetireWithinHorizon).toBe(true);
   });
 
+  it("computes milestone unlock months, calendar years, purchasing power tiers, and custom wishlist items", () => {
+    const result = simulateRetirement(
+      {
+        netMonthlySalaryMinor: 150_000_00,
+        monthlySavingsMinor: 50_000_00, // ₹50k/mo
+        currentCorpusMinor: 100_000_00, // ₹1L starting
+        horizonYears: 15,
+        expectedReturnBps: 1_200,
+        inflationBps: 600,
+        annualStepUpBps: 500,
+        passiveYieldBps: 400,
+        targetMonthlyExpenseMinor: 50_000_00,
+        customMilestones: [
+          {
+            id: "my-rtx-pc",
+            name: "Dream RTX PC",
+            category: "tech",
+            priceMinor: 25_000_000 // ₹2.5L
+          }
+        ]
+      },
+      new Date("2026-12-14T00:00:00.000Z")
+    );
+
+    const laptop = result.milestones.find((m) => m.id === "tech-laptop");
+    expect(laptop?.unlockedNow).toBe(true);
+    expect(laptop?.unlockMonths).toBe(0);
+    expect(laptop?.unlockCalendarMonth).toBe("2026-12");
+
+    const customPc = result.milestones.find((m) => m.id === "my-rtx-pc");
+    expect(customPc?.isCustom).toBe(true);
+    expect(customPc?.unlockedNow).toBe(false);
+    expect(customPc?.unlockMonths).toBeGreaterThanOrEqual(3);
+    expect(customPc?.unlockMonths).toBeLessThanOrEqual(5);
+    expect(customPc?.unlockCalendarYear).toBe(2027);
+
+    const suv = result.milestones.find((m) => m.id === "vehicle-suv");
+    expect(suv?.unlockMonths).not.toBeNull();
+
+    const home = result.milestones.find((m) => m.id === "home-2bhk");
+    expect(home?.affordableAtHorizon).toBe(true);
+
+    const techTier = result.purchasingPowerSummary.find((t) => t.category === "tech");
+    const vehicleTier = result.purchasingPowerSummary.find((t) => t.category === "vehicle");
+    const homeTier = result.purchasingPowerSummary.find((t) => t.category === "home");
+    expect(techTier?.bestNow).toBe("Console / Creator Laptop");
+    expect(techTier?.bestInThreeYears).toBe("4K RTX 5090 + OLED Battlestation");
+    expect(vehicleTier?.bestInFiveYears).toBeTruthy();
+    expect(homeTier?.bestAtHorizon).toBeTruthy();
+  });
+
   it("returns an empty savingsRateMatrix when salary is zero", () => {
     const result = simulateRetirement({
       netMonthlySalaryMinor: 0,

@@ -121,6 +121,73 @@ const SIMULATION: RetirementSimulateResponse = {
       yearsToFinancialIndependence: 13
     }
   ],
+  milestones: [
+    {
+      id: "tech-gaming-pc",
+      name: "High-End RTX Gaming PC",
+      category: "tech",
+      tierLabel: "Good Gaming PC",
+      priceMinor: 20_000_000,
+      isCustom: false,
+      unlockedNow: false,
+      unlockMonths: 3,
+      unlockCalendarYear: 2027,
+      unlockCalendarMonth: "2027-03",
+      progressNowPct: 50,
+      affordableAtHorizon: true
+    },
+    {
+      id: "vehicle-suv",
+      name: "Mid-Size SUV (Creta / XUV700 class)",
+      category: "vehicle",
+      tierLabel: "Mid-Size SUV",
+      priceMinor: 180_000_000,
+      isCustom: false,
+      unlockedNow: false,
+      unlockMonths: 18,
+      unlockCalendarYear: 2028,
+      unlockCalendarMonth: "2028-06",
+      progressNowPct: 5.5,
+      affordableAtHorizon: true
+    },
+    {
+      id: "home-2bhk",
+      name: "2BHK Apartment Outright",
+      category: "home",
+      tierLabel: "2BHK Home",
+      priceMinor: 1_100_000_000,
+      isCustom: false,
+      unlockedNow: false,
+      unlockMonths: 108,
+      unlockCalendarYear: 2035,
+      unlockCalendarMonth: "2035-12",
+      progressNowPct: 0.9,
+      affordableAtHorizon: true
+    }
+  ],
+  purchasingPowerSummary: [
+    {
+      category: "tech",
+      bestNow: "Console / Creator Laptop",
+      bestInThreeYears: "4K RTX 5090 + OLED Battlestation",
+      bestInFiveYears: "4K RTX 5090 + OLED Battlestation",
+      bestAtHorizon: "4K RTX 5090 + OLED Battlestation"
+    },
+    {
+      category: "vehicle",
+      bestNow: "EV Scooter / Commuter Bike",
+      bestInThreeYears: "Mid-Size SUV (Creta / XUV700 class)",
+      bestInFiveYears: "Premium SUV / Entry Luxury",
+      bestAtHorizon: "Luxury Sedan / Performance EV"
+    },
+    {
+      category: "home",
+      bestNow: null,
+      bestInThreeYears: "2BHK Home Down-Payment (20%)",
+      bestInFiveYears: "1BHK / Studio Flat Outright",
+      bestAtHorizon: "3BHK / Premium Home Outright"
+    }
+  ],
   formulaVersion: 1,
   assumptions: {
     rateConvention: "nominal_annual_compounded_monthly",
@@ -147,7 +214,14 @@ describe("RetirementPlanner", () => {
     expect(screen.getByText(/Retire in 16 yrs/i)).toBeInTheDocument();
     expect(screen.getByText(/Corpus growth vs money saved/i)).toBeInTheDocument();
     expect(screen.getByText(/Monthly passive income vs living expense/i)).toBeInTheDocument();
+    expect(screen.getByText(/What car, house, or PC you can buy/i)).toBeInTheDocument();
+    expect(screen.getByText(/High-End RTX Gaming PC/i)).toBeInTheDocument();
+    expect(screen.getByText(/By Mar 2027 · 3 mos/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Apply 40%" })).toBeInTheDocument();
+
+    // Add a custom dream PC goal
+    await user.type(screen.getByLabelText(/Add something you want/i), "Custom RTX 5090 Build");
+    await user.click(screen.getByRole("button", { name: /Add goal/i }));
 
     // Clicking Apply 40% updates monthly savings to 40% of ₹1.5L = ₹60,000
     await user.click(screen.getByRole("button", { name: "Apply 40%" }));

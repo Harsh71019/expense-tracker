@@ -1915,7 +1915,15 @@ describe("production HTTP composition", () => {
         inflationBps: 600,
         annualStepUpBps: 500,
         passiveYieldBps: 400,
-        targetMonthlyExpenseMinor: 50_000_00
+        targetMonthlyExpenseMinor: 50_000_00,
+        customMilestones: [
+          {
+            id: "e2e-pc",
+            name: "Custom RTX PC",
+            category: "tech",
+            priceMinor: 25_000_000
+          }
+        ]
       })
     });
     expect(simulateResponse.status).toBe(200);
@@ -1923,6 +1931,8 @@ describe("production HTTP composition", () => {
     const simulation = await parseResponse(simulateResponse, RetirementSimulateResponseSchema);
     expect(simulation.yearlySeries).toHaveLength(20);
     expect(simulation.savingsRateMatrix.length).toBe(6);
+    expect(simulation.milestones.some((item) => item.id === "e2e-pc" && item.isCustom)).toBe(true);
+    expect(simulation.purchasingPowerSummary).toHaveLength(3);
     expect(simulation.summary.finalCorpusNominalMinor).toBeGreaterThan(
       simulation.summary.totalContributedMinor
     );

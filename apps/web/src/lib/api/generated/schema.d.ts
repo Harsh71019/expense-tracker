@@ -7894,6 +7894,16 @@ export interface paths {
             annualStepUpBps: number;
             passiveYieldBps: number;
             targetMonthlyExpenseMinor: number;
+            customMilestones?: {
+              id: string;
+              name: string;
+              /**
+               * @default custom
+               * @enum {string}
+               */
+              category?: "tech" | "vehicle" | "home" | "lifestyle" | "custom";
+              priceMinor: number;
+            }[];
           };
         };
       };
@@ -14894,6 +14904,16 @@ export interface components {
         annualStepUpBps: number;
         passiveYieldBps: number;
         targetMonthlyExpenseMinor: number;
+        customMilestones?: {
+          id: string;
+          name: string;
+          /**
+           * @default custom
+           * @enum {string}
+           */
+          category: "tech" | "vehicle" | "home" | "lifestyle" | "custom";
+          priceMinor: number;
+        }[];
       };
       presets: {
         /** @enum {string} */
@@ -14919,6 +14939,16 @@ export interface components {
         annualStepUpBps: number;
         passiveYieldBps: number;
         targetMonthlyExpenseMinor: number;
+        customMilestones?: {
+          id: string;
+          name: string;
+          /**
+           * @default custom
+           * @enum {string}
+           */
+          category: "tech" | "vehicle" | "home" | "lifestyle" | "custom";
+          priceMinor: number;
+        }[];
       };
       summary: {
         savingsRateOfSalaryPct: number | null;
@@ -14963,6 +14993,29 @@ export interface components {
         monthlyPassiveIncomeNominalMinor: number;
         monthlyPassiveIncomeRealMinor: number;
         yearsToFinancialIndependence: number | null;
+      }[];
+      milestones: {
+        id: string;
+        name: string;
+        /** @enum {string} */
+        category: "tech" | "vehicle" | "home" | "lifestyle" | "custom";
+        tierLabel: string;
+        priceMinor: number;
+        isCustom: boolean;
+        unlockedNow: boolean;
+        unlockMonths: number | null;
+        unlockCalendarYear: number | null;
+        unlockCalendarMonth: string | null;
+        progressNowPct: number;
+        affordableAtHorizon: boolean;
+      }[];
+      purchasingPowerSummary: {
+        /** @enum {string} */
+        category: "tech" | "vehicle" | "home";
+        bestNow: string | null;
+        bestInThreeYears: string | null;
+        bestInFiveYears: string | null;
+        bestAtHorizon: string | null;
       }[];
       formulaVersion: number;
       assumptions: {
@@ -20820,7 +20873,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T18:45:01.057Z
+           * @default 2026-12-13T18:54:54.083Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

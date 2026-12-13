@@ -16,6 +16,24 @@ const NonNegativeMinorSchema = z
 
 export const RetirementPresetIdSchema = z.enum(["conservative", "balanced", "growth"]);
 export const RetirementSalarySourceSchema = z.enum(["configured", "actual_income", "none"]);
+export const RetirementMilestoneCategorySchema = z.enum([
+  "tech",
+  "vehicle",
+  "home",
+  "lifestyle",
+  "custom"
+]);
+
+export const RetirementCustomMilestoneSchema = z.strictObject({
+  id: z.string().trim().min(1).max(64),
+  name: z.string().trim().min(1).max(80),
+  category: RetirementMilestoneCategorySchema.default("custom"),
+  priceMinor: z
+    .number()
+    .int("Money must be an integer number of paise.")
+    .min(1, "Price must be greater than zero.")
+    .max(Number.MAX_SAFE_INTEGER, "Money exceeds the supported paise range.")
+});
 
 export const RetirementPresetSchema = z.object({
   id: RetirementPresetIdSchema,
@@ -48,7 +66,8 @@ export const RetirementSimulateRequestSchema = z.strictObject({
     .int()
     .min(MIN_RETIREMENT_PASSIVE_YIELD_BPS)
     .max(MAX_RETIREMENT_PASSIVE_YIELD_BPS),
-  targetMonthlyExpenseMinor: NonNegativeMinorSchema
+  targetMonthlyExpenseMinor: NonNegativeMinorSchema,
+  customMilestones: z.array(RetirementCustomMilestoneSchema).max(10).optional()
 });
 
 export const RetirementBaselineSchema = z.object({
@@ -120,11 +139,39 @@ export const RetirementAssumptionsSchema = z.object({
   limitations: z.array(z.string())
 });
 
+export const RetirementMilestoneResultSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  category: RetirementMilestoneCategorySchema,
+  tierLabel: z.string().min(1),
+  priceMinor: NonNegativeMinorSchema,
+  isCustom: z.boolean(),
+  unlockedNow: z.boolean(),
+  unlockMonths: z.number().int().min(0).nullable(),
+  unlockCalendarYear: z.number().int().nullable(),
+  unlockCalendarMonth: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/)
+    .nullable(),
+  progressNowPct: z.number().min(0),
+  affordableAtHorizon: z.boolean()
+});
+
+export const RetirementPurchasingPowerTierSchema = z.object({
+  category: z.enum(["tech", "vehicle", "home"]),
+  bestNow: z.string().nullable(),
+  bestInThreeYears: z.string().nullable(),
+  bestInFiveYears: z.string().nullable(),
+  bestAtHorizon: z.string().nullable()
+});
+
 export const RetirementSimulateResponseSchema = z.object({
   input: RetirementSimulateRequestSchema,
   summary: RetirementSummarySchema,
   yearlySeries: z.array(RetirementYearPointSchema),
   savingsRateMatrix: z.array(RetirementRateComparisonSchema),
+  milestones: z.array(RetirementMilestoneResultSchema),
+  purchasingPowerSummary: z.array(RetirementPurchasingPowerTierSchema),
   formulaVersion: z.number().int().min(1),
   assumptions: RetirementAssumptionsSchema
 });
@@ -132,10 +179,14 @@ export const RetirementSimulateResponseSchema = z.object({
 export type RetirementPresetId = z.infer<typeof RetirementPresetIdSchema>;
 export type RetirementPreset = z.infer<typeof RetirementPresetSchema>;
 export type RetirementSalarySource = z.infer<typeof RetirementSalarySourceSchema>;
+export type RetirementMilestoneCategory = z.infer<typeof RetirementMilestoneCategorySchema>;
+export type RetirementCustomMilestone = z.infer<typeof RetirementCustomMilestoneSchema>;
 export type RetirementSimulateRequest = z.infer<typeof RetirementSimulateRequestSchema>;
 export type RetirementBaseline = z.infer<typeof RetirementBaselineSchema>;
 export type RetirementYearPoint = z.infer<typeof RetirementYearPointSchema>;
 export type RetirementRateComparison = z.infer<typeof RetirementRateComparisonSchema>;
 export type RetirementSummary = z.infer<typeof RetirementSummarySchema>;
 export type RetirementAssumptions = z.infer<typeof RetirementAssumptionsSchema>;
+export type RetirementMilestoneResult = z.infer<typeof RetirementMilestoneResultSchema>;
+export type RetirementPurchasingPowerTier = z.infer<typeof RetirementPurchasingPowerTierSchema>;
 export type RetirementSimulateResponse = z.infer<typeof RetirementSimulateResponseSchema>;

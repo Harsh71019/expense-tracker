@@ -49,7 +49,9 @@ export function useRetirementSimulation(
     placeholderData: keepPreviousData,
     queryFn: async (): Promise<RetirementSimulateResponse> => {
       try {
-        const result = await apiClient.POST("/v1/retirement/simulate", { body: input });
+        const { customMilestones, ...rest } = input;
+        const body = customMilestones === undefined ? rest : { ...rest, customMilestones };
+        const result = await apiClient.POST("/v1/retirement/simulate", { body });
         if (result.error !== undefined) throw toAppError(result.error, result.response.status);
         const parsed = RetirementSimulateResponseSchema.safeParse(result.data);
         if (!parsed.success) throw toAppError(undefined, result.response.status);

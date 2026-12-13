@@ -12,7 +12,9 @@ export async function simulateRetirementServer(
 ): Promise<RetirementSimulateResponse | null> {
   try {
     const client = await getServerApiClient();
-    const result = await client.POST("/v1/retirement/simulate", { body: input });
+    const { customMilestones, ...rest } = input;
+    const body = customMilestones === undefined ? rest : { ...rest, customMilestones };
+    const result = await client.POST("/v1/retirement/simulate", { body });
     const parsed = RetirementSimulateResponseSchema.safeParse(result.data);
     if (!parsed.success) {
       debug.api("retirement simulate response failed validation", parsed.error.flatten());

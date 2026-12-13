@@ -6,6 +6,7 @@ import {
   formatSignedCompactMinor,
   parseMinor,
   type RetirementBaseline,
+  type RetirementCustomMilestone,
   type RetirementPreset,
   type RetirementSimulateRequest,
   type RetirementSimulateResponse
@@ -28,7 +29,10 @@ import { BlurText, BorderGlow, CountUp, SpotlightCard } from "@/components/bits"
 import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 import { useRetirementSimulation } from "../hooks/use-retirement-planner";
+import { LifestyleMilestonesPanel } from "./lifestyle-milestones-panel";
 import { RetirementCharts } from "./retirement-charts";
+
+const WISHLIST_STORAGE_KEY = "treasury-ops-retirement-wishlist-v1";
 
 type CompactMoneyInputProps = Readonly<{
   label: string;
@@ -190,14 +194,74 @@ export function RetirementPlanner({
   const [params, setParams] = useState<RetirementSimulateRequest>(
     () => initialBaseline?.suggestedSimulation ?? FALLBACK_SIMULATION_INPUT
   );
+  const [customMilestones, setCustomMilestones] = useState<readonly RetirementCustomMilestone[]>(
+    []
+  );
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
+      if (raw === null) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const valid = parsed.filter(
+          (item): item is RetirementCustomMilestone =>
+            typeof item === "object" &&
+            item !== null &&
+            "id" in item &&
+            typeof item.id === "string" &&
+            "name" in item &&
+            typeof item.name === "string" &&
+            "priceMinor" in item &&
+            typeof item.priceMinor === "number" &&
+            Number.isSafeInteger(item.priceMinor) &&
+            item.priceMinor > 0
+        );
+        if (valid.length > 0) {
+          setCustomMilestones(valid.slice(0, 10));
+        }
+      }
+    } catch {
+      // Ignore malformed localStorage wishlist
+    }
+  }, []);
+
   const [debouncedParams, setDebouncedParams] = useState<RetirementSimulateRequest>(params);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setDebouncedParams(params);
+      setDebouncedParams(
+        customMilestones.length > 0
+          ? { ...params, customMilestones: [...customMilestones] }
+          : params
+      );
     }, 140);
     return () => window.clearTimeout(timer);
-  }, [params]);
+  }, [params, customMilestones]);
+
+  function handleAddCustomMilestone(item: RetirementCustomMilestone): void {
+    setCustomMilestones((current) => {
+      const next = [...current, item].slice(0, 10);
+      try {
+        window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  }
+
+  function handleRemoveCustomMilestone(id: string): void {
+    setCustomMilestones((current) => {
+      const next = current.filter((item) => item.id !== id);
+      try {
+        window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  }
 
   const simulationQuery = useRetirementSimulation(debouncedParams, initialSimulation);
   const simulation = simulationQuery.data ?? initialSimulation;
@@ -668,6 +732,17 @@ export function RetirementPlanner({
 
           {/* Interactive Charts */}
           <RetirementCharts simulation={simulation} />
+
+          {/* Lifestyle & Asset Unlocks: PC, Car, House, Custom Wishlist */}
+          <LifestyleMilestonesPanel
+            milestones={simulation.milestones}
+            purchasingPowerSummary={simulation.purchasingPowerSummary}
+            horizonYears={simulation.input.horizonYears}
+            monthlySavingsMinor={simulation.input.monthlySavingsMinor}
+            customMilestones={customMilestones}
+            onAddCustomMilestone={handleAddCustomMilestone}
+            onRemoveCustomMilestone={handleRemoveCustomMilestone}
+          />
 
           {/* Salary Savings Rate Comparison Matrix */}
           {simulation.savingsRateMatrix.length > 0 ? (

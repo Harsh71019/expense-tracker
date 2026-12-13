@@ -1,12 +1,17 @@
 import {
   parseSafeIntegerMinor,
   RetirementSimulateResponseSchema,
+  type RetirementMilestoneCategory,
+  type RetirementMilestoneResult,
   type RetirementPreset,
+  type RetirementPurchasingPowerTier,
   type RetirementRateComparison,
   type RetirementSimulateRequest,
   type RetirementSimulateResponse,
   type RetirementYearPoint
 } from "@treasury-ops/shared";
+
+import { toISTMonth } from "../common/time/ist.js";
 
 /**
  * Pure BigInt fixed-point retirement corpus and passive-income projection engine.
@@ -56,6 +61,123 @@ export const RETIREMENT_PRESETS: readonly RetirementPreset[] = [
     annualStepUpBps: 800
   }
 ] as const;
+
+type CatalogMilestone = Readonly<{
+  id: string;
+  name: string;
+  category: RetirementMilestoneCategory;
+  tierLabel: string;
+  priceMinor: number;
+}>;
+
+export const RETIREMENT_MILESTONE_CATALOG: readonly CatalogMilestone[] = [
+  {
+    id: "tech-laptop",
+    name: "Console / Creator Laptop",
+    category: "tech",
+    tierLabel: "Entry Tech",
+    priceMinor: 7_500_000
+  },
+  {
+    id: "tech-gaming-pc",
+    name: "High-End RTX Gaming PC",
+    category: "tech",
+    tierLabel: "Good Gaming PC",
+    priceMinor: 20_000_000
+  },
+  {
+    id: "tech-dream-rig",
+    name: "4K RTX 5090 + OLED Battlestation",
+    category: "tech",
+    tierLabel: "Dream Battlestation",
+    priceMinor: 40_000_000
+  },
+  {
+    id: "vehicle-scooter",
+    name: "EV Scooter / Commuter Bike",
+    category: "vehicle",
+    tierLabel: "Two-Wheeler",
+    priceMinor: 15_000_000
+  },
+  {
+    id: "vehicle-hatchback",
+    name: "Compact Hatchback / Sedan",
+    category: "vehicle",
+    tierLabel: "Hatchback / Sedan",
+    priceMinor: 90_000_000
+  },
+  {
+    id: "vehicle-suv",
+    name: "Mid-Size SUV (Creta / XUV700 class)",
+    category: "vehicle",
+    tierLabel: "Mid-Size SUV",
+    priceMinor: 180_000_000
+  },
+  {
+    id: "vehicle-premium",
+    name: "Premium SUV / Entry Luxury",
+    category: "vehicle",
+    tierLabel: "Premium Car",
+    priceMinor: 380_000_000
+  },
+  {
+    id: "vehicle-luxury",
+    name: "Luxury Sedan / Performance EV",
+    category: "vehicle",
+    tierLabel: "Luxury Car",
+    priceMinor: 650_000_000
+  },
+  {
+    id: "home-downpayment",
+    name: "2BHK Home Down-Payment (20%)",
+    category: "home",
+    tierLabel: "Home Down-Payment",
+    priceMinor: 220_000_000
+  },
+  {
+    id: "home-1bhk",
+    name: "1BHK / Studio Flat Outright",
+    category: "home",
+    tierLabel: "1BHK Flat",
+    priceMinor: 550_000_000
+  },
+  {
+    id: "home-2bhk",
+    name: "2BHK Apartment Outright",
+    category: "home",
+    tierLabel: "2BHK Home",
+    priceMinor: 1_100_000_000
+  },
+  {
+    id: "home-3bhk",
+    name: "3BHK / Premium Home Outright",
+    category: "home",
+    tierLabel: "3BHK Home",
+    priceMinor: 2_250_000_000
+  },
+  {
+    id: "home-villa",
+    name: "Independent Villa / Penthouse",
+    category: "home",
+    tierLabel: "Villa / Penthouse",
+    priceMinor: 4_500_000_000
+  },
+  {
+    id: "lifestyle-trip",
+    name: "Dream Japan / Europe Trip",
+    category: "lifestyle",
+    tierLabel: "Global Trip",
+    priceMinor: 35_000_000
+  }
+] as const;
+
+function addMonthsToISTMonth(baseMonth: string, offsetMonths: number): string {
+  const [yPart, mPart] = baseMonth.split("-");
+  const date = new Date(Date.UTC(Number(yPart), Number(mPart) - 1 + offsetMonths, 1));
+  const year = date.getUTCFullYear();
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  return `${year}-${month}`;
+}
 
 function divideBigIntHalfUp(numerator: bigint, divisor: bigint): bigint {
   return (numerator + divisor / 2n) / divisor;
@@ -112,10 +234,20 @@ function computeExpenseCoveragePct(
   return Number(basisPoints) / 100;
 }
 
+type MilestoneSpec = Readonly<{
+  id: string;
+  name: string;
+  category: RetirementMilestoneCategory;
+  tierLabel: string;
+  priceMinor: number;
+  isCustom: boolean;
+}>;
+
 type PathSimulationResult = Readonly<{
   yearlySeries: readonly RetirementYearPoint[];
   totalNewContributedMinor: number;
   yearsToFinancialIndependence: number | null;
+  milestoneUnlockMonths: readonly (number | null)[];
 }>;
 
 function simulateSavingsPath(
@@ -129,6 +261,7 @@ function simulateSavingsPath(
     passiveYieldBps: number;
     targetMonthlyExpenseMinor: number;
     contributionDelayYears: number;
+    milestones?: readonly MilestoneSpec[];
   }>
 ): PathSimulationResult {
   const {
@@ -140,11 +273,19 @@ function simulateSavingsPath(
     annualStepUpBps,
     passiveYieldBps,
     targetMonthlyExpenseMinor,
-    contributionDelayYears
+    contributionDelayYears,
+    milestones = []
   } = params;
 
   const returnBpsBig = BigInt(expectedReturnBps);
+  const inflationBpsBig = BigInt(inflationBps);
   const passiveYieldBpsBig = BigInt(passiveYieldBps);
+
+  // Track inflation-adjusted milestone price month by month in BigInt picopaisa
+  const milestoneTargetsScaled = milestones.map((item) => BigInt(item.priceMinor) * SCALE);
+  const milestoneUnlockMonths: (number | null)[] = milestones.map((item) =>
+    initialCorpusMinor >= item.priceMinor ? 0 : null
+  );
 
   // Check if starting corpus already produces enough monthly passive income at year 0
   const initialMonthlyPassive = scaleMinorHalfUp(
@@ -178,6 +319,20 @@ function simulateSavingsPath(
         MONTHLY_BPS_DENOMINATOR
       );
       corpusScaled = corpusScaled + interestScaled + monthlySavingsScaled;
+
+      const totalMonth = (year - 1) * 12 + month;
+      for (let i = 0; i < milestones.length; i++) {
+        const target = milestoneTargetsScaled[i];
+        if (target === undefined) continue;
+        const nextTarget =
+          inflationBps > 0
+            ? target + divideBigIntHalfUp(target * inflationBpsBig, MONTHLY_BPS_DENOMINATOR)
+            : target;
+        milestoneTargetsScaled[i] = nextTarget;
+        if (milestoneUnlockMonths[i] === null && corpusScaled >= nextTarget) {
+          milestoneUnlockMonths[i] = totalMonth;
+        }
+      }
     }
 
     const annualSavingsBig = BigInt(monthlySavingsMinor) * MONTHS_PER_YEAR;
@@ -257,11 +412,42 @@ function simulateSavingsPath(
   return {
     yearlySeries,
     totalNewContributedMinor: parseSafeIntegerMinor(cumulativeNewContributedBig),
-    yearsToFinancialIndependence: yearsToFi
+    yearsToFinancialIndependence: yearsToFi,
+    milestoneUnlockMonths
   };
 }
 
-export function simulateRetirement(input: RetirementSimulateRequest): RetirementSimulateResponse {
+function bestTierWithinMonths(
+  milestones: readonly RetirementMilestoneResult[],
+  category: "tech" | "vehicle" | "home",
+  maxMonths: number | null
+): string | null {
+  const eligible = milestones.filter((item) => {
+    if (item.category !== category || item.isCustom || item.unlockMonths === null) return false;
+    return maxMonths === null ? true : item.unlockMonths <= maxMonths;
+  });
+  if (eligible.length === 0) return null;
+  eligible.sort((a, b) => b.priceMinor - a.priceMinor);
+  return eligible[0]?.name ?? null;
+}
+
+export function simulateRetirement(
+  input: RetirementSimulateRequest,
+  asOf: Date = new Date()
+): RetirementSimulateResponse {
+  const baseISTMonth = toISTMonth(asOf);
+  const milestoneSpecs: MilestoneSpec[] = [
+    ...RETIREMENT_MILESTONE_CATALOG.map((item) => ({ ...item, isCustom: false })),
+    ...(input.customMilestones ?? []).map((item) => ({
+      id: item.id,
+      name: item.name,
+      category: item.category,
+      tierLabel: item.name,
+      priceMinor: item.priceMinor,
+      isCustom: true
+    }))
+  ];
+
   const mainPath = simulateSavingsPath({
     initialCorpusMinor: input.currentCorpusMinor,
     startingMonthlySavingsMinor: input.monthlySavingsMinor,
@@ -271,7 +457,8 @@ export function simulateRetirement(input: RetirementSimulateRequest): Retirement
     annualStepUpBps: input.annualStepUpBps,
     passiveYieldBps: input.passiveYieldBps,
     targetMonthlyExpenseMinor: input.targetMonthlyExpenseMinor,
-    contributionDelayYears: 0
+    contributionDelayYears: 0,
+    milestones: milestoneSpecs
   });
 
   const lastPoint = mainPath.yearlySeries[mainPath.yearlySeries.length - 1];
@@ -358,6 +545,51 @@ export function simulateRetirement(input: RetirementSimulateRequest): Retirement
         })
       : [];
 
+  const milestones: RetirementMilestoneResult[] = milestoneSpecs.map((spec, idx) => {
+    const unlockMonths = mainPath.milestoneUnlockMonths[idx] ?? null;
+    const unlockCalendarMonth =
+      unlockMonths !== null ? addMonthsToISTMonth(baseISTMonth, unlockMonths) : null;
+    const unlockCalendarYear =
+      unlockCalendarMonth !== null ? Number(unlockCalendarMonth.slice(0, 4)) : null;
+    const progressNowPct =
+      spec.priceMinor > 0
+        ? Math.min(
+            100,
+            Number(
+              divideBigIntHalfUp(
+                BigInt(input.currentCorpusMinor) * BPS_DENOMINATOR,
+                BigInt(spec.priceMinor)
+              )
+            ) / 100
+          )
+        : 100;
+
+    return {
+      id: spec.id,
+      name: spec.name,
+      category: spec.category,
+      tierLabel: spec.tierLabel,
+      priceMinor: spec.priceMinor,
+      isCustom: spec.isCustom,
+      unlockedNow: unlockMonths === 0,
+      unlockMonths,
+      unlockCalendarYear,
+      unlockCalendarMonth,
+      progressNowPct,
+      affordableAtHorizon: unlockMonths !== null
+    };
+  });
+
+  const purchasingPowerSummary: RetirementPurchasingPowerTier[] = (
+    ["tech", "vehicle", "home"] as const
+  ).map((category) => ({
+    category,
+    bestNow: bestTierWithinMonths(milestones, category, 0),
+    bestInThreeYears: bestTierWithinMonths(milestones, category, 36),
+    bestInFiveYears: bestTierWithinMonths(milestones, category, 60),
+    bestAtHorizon: bestTierWithinMonths(milestones, category, null)
+  }));
+
   return RetirementSimulateResponseSchema.parse({
     input,
     summary: {
@@ -384,6 +616,8 @@ export function simulateRetirement(input: RetirementSimulateRequest): Retirement
     },
     yearlySeries: [...mainPath.yearlySeries],
     savingsRateMatrix,
+    milestones,
+    purchasingPowerSummary,
     formulaVersion: RETIREMENT_FORMULA_VERSION,
     assumptions: {
       rateConvention: "nominal_annual_compounded_monthly",

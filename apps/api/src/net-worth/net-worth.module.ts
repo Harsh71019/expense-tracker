@@ -9,6 +9,7 @@ import { NetWorthService } from "./net-worth.service.js";
 @Module({
   imports: [AccountsModule, AssetsModule, ReceivablesModule],
   controllers: [NetWorthController],
-  providers: [NetWorthService]
+  providers: [NetWorthService],
+  exports: [NetWorthService]
 })
 export class NetWorthModule {}

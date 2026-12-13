@@ -7740,6 +7740,208 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/dashboard/spending-quotes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          period?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Daily curated spending-reduction quotes paired with personalized top-drain compounding context */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["SpendingQuotesResponse"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/retirement/baseline": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Salary, current invested corpus, essential burn, and suggested simulation defaults for retirement planning */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RetirementBaseline"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/retirement/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": {
+            netMonthlySalaryMinor: number;
+            monthlySavingsMinor: number;
+            currentCorpusMinor: number;
+            horizonYears: number;
+            expectedReturnBps: number;
+            inflationBps: number;
+            annualStepUpBps: number;
+            passiveYieldBps: number;
+            targetMonthlyExpenseMinor: number;
+          };
+        };
+      };
+      responses: {
+        /** @description Projected corpus growth, passive income, financial independence horizon, and savings-rate comparison matrix */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["RetirementSimulateResponse"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/metrics": {
     parameters: {
       query?: never;
@@ -14631,6 +14833,148 @@ export interface components {
         } | null;
       };
     };
+    SpendingQuotesResponse: {
+      featured: {
+        id: string;
+        quote: string;
+        author: string;
+        /** @enum {string} */
+        category:
+          | "impulse_control"
+          | "mindset"
+          | "compounding"
+          | "lifestyle_creep"
+          | "opportunity_cost"
+          | "budgeting";
+        actionTip: string;
+        estimatedMonthlyImpactNote: string;
+      };
+      quotes: {
+        id: string;
+        quote: string;
+        author: string;
+        /** @enum {string} */
+        category:
+          | "impulse_control"
+          | "mindset"
+          | "compounding"
+          | "lifestyle_creep"
+          | "opportunity_cost"
+          | "budgeting";
+        actionTip: string;
+        estimatedMonthlyImpactNote: string;
+      }[];
+      context: {
+        dateKey: string;
+        topDrainCategory: string | null;
+        topDrainMinor: number;
+        savingsRatePct: number | null;
+        sampleMonthlyCutMinor: number;
+        sampleTenYearCorpusMinor: number;
+      };
+    };
+    RetirementBaseline: {
+      /** @enum {string} */
+      salarySource: "configured" | "actual_income" | "none";
+      netMonthlySalaryMinor: number;
+      annualIncrementBps: number | null;
+      currentInvestedCorpusMinor: number;
+      currentNetWorthMinor: number;
+      essentialMonthlyBurnMinor: number;
+      averageMonthlySpendMinor: number;
+      observedMonthlySavingsMinor: number;
+      observedSavingsRatePct: number | null;
+      suggestedSimulation: {
+        netMonthlySalaryMinor: number;
+        monthlySavingsMinor: number;
+        currentCorpusMinor: number;
+        horizonYears: number;
+        expectedReturnBps: number;
+        inflationBps: number;
+        annualStepUpBps: number;
+        passiveYieldBps: number;
+        targetMonthlyExpenseMinor: number;
+      };
+      presets: {
+        /** @enum {string} */
+        id: "conservative" | "balanced" | "growth";
+        label: string;
+        description: string;
+        expectedReturnBps: number;
+        inflationBps: number;
+        passiveYieldBps: number;
+        annualStepUpBps: number;
+      }[];
+      /** Format: date-time */
+      asOf: string | null;
+    };
+    RetirementSimulateResponse: {
+      input: {
+        netMonthlySalaryMinor: number;
+        monthlySavingsMinor: number;
+        currentCorpusMinor: number;
+        horizonYears: number;
+        expectedReturnBps: number;
+        inflationBps: number;
+        annualStepUpBps: number;
+        passiveYieldBps: number;
+        targetMonthlyExpenseMinor: number;
+      };
+      summary: {
+        savingsRateOfSalaryPct: number | null;
+        firstYearSavingsMinor: number;
+        totalContributedMinor: number;
+        startingCorpusMinor: number;
+        totalReturnsMinor: number;
+        finalCorpusNominalMinor: number;
+        finalCorpusRealMinor: number;
+        monthlyPassiveIncomeNominalMinor: number;
+        monthlyPassiveIncomeRealMinor: number;
+        annualPassiveIncomeNominalMinor: number;
+        annualPassiveIncomeRealMinor: number;
+        targetMonthlyExpenseNominalAtHorizonMinor: number;
+        requiredCorpusForExpenseNominalMinor: number;
+        requiredCorpusForExpenseRealMinor: number;
+        expenseCoveragePct: number;
+        yearsToFinancialIndependence: number | null;
+        canRetireWithinHorizon: boolean;
+        costOfWaitingThreeYearsCorpusDiffMinor: number;
+      };
+      yearlySeries: {
+        year: number;
+        monthlySavingsMinor: number;
+        annualSavingsMinor: number;
+        cumulativeContributedMinor: number;
+        cumulativeReturnsMinor: number;
+        endingCorpusNominalMinor: number;
+        endingCorpusRealMinor: number;
+        monthlyPassiveIncomeNominalMinor: number;
+        monthlyPassiveIncomeRealMinor: number;
+        annualPassiveIncomeNominalMinor: number;
+        annualPassiveIncomeRealMinor: number;
+        inflationAdjustedMonthlyExpenseMinor: number;
+        expenseCoveragePct: number;
+      }[];
+      savingsRateMatrix: {
+        savingsRatePct: number;
+        startingMonthlySavingsMinor: number;
+        finalCorpusNominalMinor: number;
+        finalCorpusRealMinor: number;
+        monthlyPassiveIncomeNominalMinor: number;
+        monthlyPassiveIncomeRealMinor: number;
+        yearsToFinancialIndependence: number | null;
+      }[];
+      formulaVersion: number;
+      assumptions: {
+        /** @enum {string} */
+        rateConvention: "nominal_annual_compounded_monthly";
+        /** @enum {string} */
+        inflationAdjustment: "annual_discount_factor";
+        /** @enum {string} */
+        withdrawalTiming: "beginning_of_retirement_year";
+        limitations: string[];
+      };
+    };
     BillPage: {
       items: {
         /** Format: uuid */
@@ -20476,7 +20820,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T17:28:47.907Z
+           * @default 2026-12-13T18:45:01.057Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

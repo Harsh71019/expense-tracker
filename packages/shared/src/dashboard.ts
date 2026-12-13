@@ -428,6 +428,39 @@ export const LifetimeStatsSchema = z.object({
   records: LifetimeRecordsSchema
 });
 
+export const SpendingQuoteCategorySchema = z.enum([
+  "impulse_control",
+  "mindset",
+  "compounding",
+  "lifestyle_creep",
+  "opportunity_cost",
+  "budgeting"
+]);
+
+export const SpendingQuoteItemSchema = z.object({
+  id: z.string().min(1),
+  quote: z.string().min(1),
+  author: z.string().min(1),
+  category: SpendingQuoteCategorySchema,
+  actionTip: z.string().min(1),
+  estimatedMonthlyImpactNote: z.string().min(1)
+});
+
+export const SpendingQuotesContextSchema = z.object({
+  dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  topDrainCategory: z.string().nullable(),
+  topDrainMinor: z.number().int().min(0),
+  savingsRatePct: z.number().nullable(),
+  sampleMonthlyCutMinor: z.number().int().min(0),
+  sampleTenYearCorpusMinor: z.number().int().min(0)
+});
+
+export const SpendingQuotesResponseSchema = z.object({
+  featured: SpendingQuoteItemSchema,
+  quotes: z.array(SpendingQuoteItemSchema).min(1),
+  context: SpendingQuotesContextSchema
+});
+
 export type DashboardRange = z.infer<typeof DashboardRangeSchema>;
 export type DashboardSummary = z.infer<typeof DashboardSummarySchema>;
 export type RecentActivityQuery = z.infer<typeof RecentActivityQuerySchema>;
@@ -473,3 +506,7 @@ export type LifetimeCategoryStat = z.infer<typeof LifetimeCategoryStatSchema>;
 export type LifetimeHabitStat = z.infer<typeof LifetimeHabitStatSchema>;
 export type LifetimeRecords = z.infer<typeof LifetimeRecordsSchema>;
 export type LifetimeStats = z.infer<typeof LifetimeStatsSchema>;
+export type SpendingQuoteCategory = z.infer<typeof SpendingQuoteCategorySchema>;
+export type SpendingQuoteItem = z.infer<typeof SpendingQuoteItemSchema>;
+export type SpendingQuotesContext = z.infer<typeof SpendingQuotesContextSchema>;
+export type SpendingQuotesResponse = z.infer<typeof SpendingQuotesResponseSchema>;

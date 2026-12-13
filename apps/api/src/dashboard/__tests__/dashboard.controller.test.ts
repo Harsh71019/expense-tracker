@@ -58,4 +58,17 @@ describe("DashboardController", () => {
     });
     expect(getLifetimeStats).toHaveBeenCalledWith("user-a");
   });
+
+  it("parses period and delegates spending quotes with the authenticated tenant", async () => {
+    const getSpendingQuotes = vi.fn().mockResolvedValue({ context: { dateKey: "2026-12-14" } });
+    const controller = new DashboardController(
+      focusedTestDouble<DashboardService>({ getSpendingQuotes })
+    );
+
+    await controller.getSpendingQuotes({ id: "user-a" }, { period: "2026-12" });
+    await controller.getSpendingQuotes({ id: "user-a" }, {});
+
+    expect(getSpendingQuotes).toHaveBeenNthCalledWith(1, "user-a", "2026-12");
+    expect(getSpendingQuotes).toHaveBeenNthCalledWith(2, "user-a", undefined);
+  });
 });

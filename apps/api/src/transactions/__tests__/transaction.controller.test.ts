@@ -378,4 +378,34 @@ describe("TransactionController", () => {
     ).rejects.toThrow();
     expect(mockService.create).not.toHaveBeenCalled();
   });
+
+  it("parses overview range query and delegates to getOverview", async () => {
+    const overviewMock = vi.fn().mockResolvedValue({
+      range: "90d",
+      from: new Date("2026-09-15T00:00:00.000Z"),
+      to: new Date("2026-12-13T23:59:59.999Z"),
+      bucket: "day",
+      summary: {
+        transactionCount: 0,
+        inflowMinor: 0,
+        outflowMinor: 0,
+        netMinor: 0,
+        uncategorizedCount: 0,
+        expenseCount: 0,
+        avgExpenseMinor: 0,
+        lifetimeTransactionCount: 0
+      },
+      cashflowSeries: [],
+      topCategories: [],
+      highestExpense: null
+    });
+    // @ts-expect-error - mock TransactionService for unit testing
+    const controller = new TransactionController({ getOverview: overviewMock });
+
+    await controller.overview(user, { range: "90d" });
+    expect(overviewMock).toHaveBeenCalledWith("user-1", "90d");
+
+    await controller.overview(user, {});
+    expect(overviewMock).toHaveBeenCalledWith("user-1", "30d");
+  });
 });

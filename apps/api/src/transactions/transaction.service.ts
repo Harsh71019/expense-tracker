@@ -8,6 +8,8 @@ import {
   type Transaction,
   type TransactionId,
   type TransactionInsights,
+  type TransactionOverview,
+  type TransactionOverviewRange,
   type TransactionPage,
   type TransactionSource,
   type UpdateTransaction
@@ -184,6 +186,10 @@ export class TransactionService {
 
   getInsights(userId: string): Promise<TransactionInsights> {
     return this.transactions.getInsights(userId, toISTMonth(new Date()));
+  }
+
+  getOverview(userId: string, range: TransactionOverviewRange): Promise<TransactionOverview> {
+    return this.transactions.getOverview(userId, range);
   }
 
   async get(userId: string, transactionId: TransactionId): Promise<Transaction> {

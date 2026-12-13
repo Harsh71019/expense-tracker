@@ -50,10 +50,7 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
 - [x] **`/emis`** (`apps/web/src/app/(app)/emis/page.tsx`, `apps/web/src/features/emis/components/emi-workspace.tsx`) — *Revamped with `GET /v1/emis/overview`, `EmiKpiStrip`, `EmiLiabilityHero`, `EmiAnalyticsPanel`, `EmiWorkspace`, and `APP_HUBS` wiring.*
 - [x] **`/emis/[emiId]`** (`apps/web/src/app/(app)/emis/[emiId]/page.tsx`, `apps/web/src/features/emis/components/emi-plan-detail.tsx`) — *Revamped with `BlurText` header, 4-card KPI strip, `BorderGlow` upcoming banner, and Recharts amortization chart.*
 
-- [ ] **`/transactions`** (`apps/web/src/app/(app)/transactions/page.tsx`, `apps/web/src/features/transactions/components/txn-list.tsx`)
-  - *Current state:* Legacy `PageHeader` + stacked filter panel + list.
-  - *New API ideas:* `GET /v1/transactions/overview` (range/filter-aware gross inflow, outflow, net, uncategorized count, daily/weekly velocity sparkline, top category/merchant).
-  - *New UI ideas:* Compact control bar with `RubberSegment` (`30D`/`90D`/`1Y`), 4-card KPI strip (Outflow, Inflow, Uncategorized, Avg Txn), collapsible Recharts activity chart, pill search/filter/density controls, and slide-over detail + batch-categorize drawer.
+- [x] **`/transactions`** (`apps/web/src/app/(app)/transactions/page.tsx`, `apps/web/src/features/transactions/components/txn-list.tsx`) — *Revamped with `GET /v1/transactions/overview?range=30d|90d|1y`, `TransactionsKpiStrip`, `TransactionsAnalyticsPanel`, `RubberSegment` range switcher, and compact pill control bar.*
 
 - [ ] **`/bills`** (`apps/web/src/app/(app)/bills/page.tsx`, `apps/web/src/features/bills/components/bill-list.tsx`)
   - *Current state:* Legacy `PageHeader` + list (`ab1fc61` primitive swap only).

@@ -2058,6 +2058,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/transactions/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getTransactionsOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/transactions/{transactionId}": {
     parameters: {
       query?: never;
@@ -10254,6 +10270,51 @@ export interface components {
       } | null;
       lifetimeTransactionCount: number;
     };
+    TransactionOverview: {
+      /** @enum {string} */
+      range: "30d" | "90d" | "1y";
+      /** Format: date-time */
+      from: string | null;
+      /** Format: date-time */
+      to: string | null;
+      /** @enum {string} */
+      bucket: "day" | "month";
+      summary: {
+        transactionCount: number;
+        inflowMinor: number;
+        outflowMinor: number;
+        netMinor: number;
+        uncategorizedCount: number;
+        expenseCount: number;
+        avgExpenseMinor: number;
+        lifetimeTransactionCount: number;
+      };
+      cashflowSeries: {
+        period: string;
+        label: string;
+        inflowMinor: number;
+        outflowMinor: number;
+        transactionCount: number;
+      }[];
+      topCategories: {
+        /** Format: uuid */
+        categoryId?: string;
+        name: string;
+        color?: string;
+        icon?: string;
+        amountMinor: number;
+        transactionCount: number;
+        sharePct: number;
+      }[];
+      highestExpense: {
+        /** Format: uuid */
+        id: string;
+        description: string;
+        amountMinor: number;
+        /** Format: date-time */
+        occurredAt: string | null;
+      } | null;
+    };
     Transaction: {
       /** Format: uuid */
       accountId: string;
@@ -15093,6 +15154,55 @@ export interface operations {
       };
     };
   };
+  getTransactionsOverview: {
+    parameters: {
+      query?: {
+        range?: "30d" | "90d" | "1y";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Windowed transaction overview with KPIs, inflow/outflow series, and category mix */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransactionOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   getTransaction: {
     parameters: {
       query?: never;
@@ -17909,7 +18019,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T08:47:15.251Z
+           * @default 2026-12-13T08:55:08.208Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

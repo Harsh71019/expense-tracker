@@ -5,7 +5,8 @@ import type {
   GoalStatus,
   ListEmiPlansQuery,
   ListReceivablesQuery,
-  ListTransactionsQuery
+  ListTransactionsQuery,
+  TransactionOverviewRange
 } from "@treasury-ops/shared";
 
 import type { SpendingWarningFilters } from "@/features/spending-warnings/model/filters";
@@ -28,6 +29,8 @@ export const qk = {
   transactionDetails: () => [...transactionRoot, "detail"] as const,
   txn: (transactionId: string) => [...transactionRoot, "detail", transactionId] as const,
   transactionInsights: () => [...transactionRoot, "insights"] as const,
+  transactionOverview: (range: TransactionOverviewRange) =>
+    [...transactionRoot, "overview", range] as const,
   goals: () => goalRoot,
   goalList: (status: GoalStatus) => [...goalRoot, "list", status] as const,
   goal: (goalId: string) => [...goalRoot, "detail", goalId] as const,

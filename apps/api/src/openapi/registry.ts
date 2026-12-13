@@ -97,6 +97,8 @@ import {
   TopSpendingQuerySchema,
   TransactionIdSchema,
   TransactionInsightsSchema,
+  TransactionOverviewQuerySchema,
+  TransactionOverviewSchema,
   TransactionPageSchema,
   TransactionSchema,
   UpdateCategoryGroupSchema,
@@ -886,6 +888,21 @@ registry.registerPath({
   security: secured,
   responses: {
     200: { description: "Current IST-month transaction insights", ...json(TransactionInsights) },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/transactions/overview",
+  operationId: "getTransactionsOverview",
+  security: secured,
+  request: { query: TransactionOverviewQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Windowed transaction overview with KPIs, inflow/outflow series, and category mix",
+      ...json(TransactionOverviewSchema.meta({ id: "TransactionOverview" }))
+    },
     ...problemResponses
   }
 });

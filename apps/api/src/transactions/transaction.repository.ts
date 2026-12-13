@@ -1,6 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
+  MonthSchema,
   TransactionInsightsSchema,
+  TransactionOverviewSchema,
   TransactionSchema,
   buildCategoryForest,
   buildCategoryRollupNodes,
@@ -14,6 +16,8 @@ import {
   type ParsedRow,
   type Transaction,
   type TransactionInsights,
+  type TransactionOverview,
+  type TransactionOverviewRange,
   type TransactionPage,
   type TransactionSource,
   type TransactionType,
@@ -33,7 +37,15 @@ import {
 import { isActiveAssetFunding } from "../common/db/asset-funding-active.js";
 import { stripNulls } from "../common/db/strip-nulls.js";
 import type { DbTx } from "../common/db/db-txn.js";
-import { istMonthBounds, listISTMonthDayKeys } from "../common/time/ist.js";
+import {
+  addDaysUtc,
+  addMonthsInIST,
+  istCalendarDateStartUtc,
+  istMonthBounds,
+  listISTMonthDayKeys,
+  toISTCalendarDate,
+  toISTMonth
+} from "../common/time/ist.js";
 import { decodeCursorPayload, encodeCursorPayload } from "../common/pagination/cursor.js";
 import { normalizeTransactionText } from "../common/transaction-text/normalize-transaction-text.js";
 
@@ -394,6 +406,258 @@ export class TransactionRepository {
               transactionCount: topCategory.totalTxnCount
             },
       lifetimeTransactionCount: parseSafeIntegerMinor(lifetimeRows[0]?.transactionCount ?? 0)
+    });
+  }
+
+  async getOverview(
+    userId: string,
+    range: TransactionOverviewRange,
+    now = new Date()
+  ): Promise<TransactionOverview> {
+    const today = istCalendarDateStartUtc(now);
+    const toExclusive = addDaysUtc(today, 1);
+    const bucket: "day" | "month" = range === "1y" ? "month" : "day";
+    const from =
+      range === "30d"
+        ? addDaysUtc(today, -29)
+        : range === "90d"
+          ? addDaysUtc(today, -89)
+          : addMonthsInIST(istMonthBounds(MonthSchema.parse(toISTMonth(now))).start, -11);
+
+    const periods: string[] = [];
+    if (bucket === "day") {
+      for (let cursor = from; cursor < toExclusive; cursor = addDaysUtc(cursor, 1)) {
+        periods.push(toISTCalendarDate(cursor));
+      }
+    } else {
+      for (let cursor = from; cursor < toExclusive; cursor = addMonthsInIST(cursor, 1)) {
+        periods.push(`${toISTMonth(cursor)}-01`);
+      }
+    }
+
+    const windowWhere = and(
+      eq(transactions.userId, userId),
+      gte(transactions.occurredAt, from),
+      lt(transactions.occurredAt, toExclusive)
+    );
+    const postedOrdinaryWhere = and(
+      windowWhere,
+      eq(transactions.status, "posted"),
+      eq(transactions.purpose, "ordinary"),
+      isNull(transactions.transferGroupId)
+    );
+    const postedExpenseWhere = and(postedOrdinaryWhere, eq(transactions.type, "expense"));
+    const logicalTransactionId = sql<string>`coalesce(${transactions.transferGroupId}::text, ${transactions.id}::text)`;
+    const periodExpr =
+      bucket === "day"
+        ? sql<string>`to_char(${transactions.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM-DD')`
+        : sql<string>`to_char(${transactions.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM-01')`;
+    const spentTotal = sql<string>`sum(${transactions.amountMinor})::bigint`;
+
+    const [
+      summaryRows,
+      flowTotalsRows,
+      seriesRows,
+      highestRows,
+      categorySpendRows,
+      categoryRows,
+      lifetimeRows
+    ] = await Promise.all([
+      this.db
+        .select({
+          transactionCount: sql<string>`count(distinct ${logicalTransactionId})::bigint`,
+          uncategorizedCount: sql<string>`count(*) filter (where ${transactions.status} = 'posted' and ${transactions.purpose} = 'ordinary' and ${transactions.transferGroupId} is null and ${transactions.categoryId} is null)::bigint`
+        })
+        .from(transactions)
+        .where(windowWhere),
+      this.db
+        .select({
+          inflowMinor: sql<string>`coalesce(sum(case when ${transactions.type} = 'income' then ${transactions.amountMinor} else 0 end), 0)::bigint`,
+          outflowMinor: sql<string>`coalesce(sum(case when ${transactions.type} = 'expense' then ${transactions.amountMinor} else 0 end), 0)::bigint`,
+          expenseCount: sql<string>`count(*) filter (where ${transactions.type} = 'expense')::bigint`
+        })
+        .from(transactions)
+        .leftJoin(
+          assetFundings,
+          and(
+            eq(assetFundings.userId, userId),
+            eq(assetFundings.transactionId, transactions.id),
+            isActiveAssetFunding()
+          )
+        )
+        .where(and(postedOrdinaryWhere, isNull(assetFundings.id))),
+      this.db
+        .select({
+          period: periodExpr,
+          inflowMinor: sql<string>`coalesce(sum(case when ${transactions.status} = 'posted' and ${transactions.purpose} = 'ordinary' and ${transactions.transferGroupId} is null and ${transactions.type} = 'income' and ${assetFundings.id} is null then ${transactions.amountMinor} else 0 end), 0)::bigint`,
+          outflowMinor: sql<string>`coalesce(sum(case when ${transactions.status} = 'posted' and ${transactions.purpose} = 'ordinary' and ${transactions.transferGroupId} is null and ${transactions.type} = 'expense' and ${assetFundings.id} is null then ${transactions.amountMinor} else 0 end), 0)::bigint`,
+          transactionCount: sql<string>`count(distinct ${logicalTransactionId})::bigint`
+        })
+        .from(transactions)
+        .leftJoin(
+          assetFundings,
+          and(
+            eq(assetFundings.userId, userId),
+            eq(assetFundings.transactionId, transactions.id),
+            isActiveAssetFunding()
+          )
+        )
+        .where(windowWhere)
+        .groupBy(sql`1`)
+        .orderBy(sql`1`),
+      this.db
+        .select({
+          id: transactions.id,
+          description: transactions.description,
+          amountMinor: transactions.amountMinor,
+          occurredAt: transactions.occurredAt
+        })
+        .from(transactions)
+        .leftJoin(
+          assetFundings,
+          and(
+            eq(assetFundings.userId, userId),
+            eq(assetFundings.transactionId, transactions.id),
+            isActiveAssetFunding()
+          )
+        )
+        .where(and(postedExpenseWhere, isNull(assetFundings.id)))
+        .orderBy(
+          desc(transactions.amountMinor),
+          desc(transactions.occurredAt),
+          desc(transactions.id)
+        )
+        .limit(1),
+      this.db
+        .select({
+          categoryId: transactions.categoryId,
+          amountMinor: spentTotal,
+          transactionCount: sql<string>`count(*)::bigint`
+        })
+        .from(transactions)
+        .leftJoin(
+          assetFundings,
+          and(
+            eq(assetFundings.userId, userId),
+            eq(assetFundings.transactionId, transactions.id),
+            isActiveAssetFunding()
+          )
+        )
+        .where(and(postedExpenseWhere, isNull(assetFundings.id)))
+        .groupBy(transactions.categoryId),
+      this.db
+        .select({
+          id: categories.id,
+          parentId: categories.parentId,
+          name: categories.name,
+          color: categories.color,
+          icon: categories.icon,
+          isArchived: categories.isArchived
+        })
+        .from(categories)
+        .where(eq(categories.userId, userId)),
+      this.db
+        .select({
+          transactionCount: sql<string>`count(distinct ${logicalTransactionId})::bigint`
+        })
+        .from(transactions)
+        .where(eq(transactions.userId, userId))
+    ]);
+
+    const seriesByPeriod = new Map(
+      seriesRows.map((row) => [
+        row.period,
+        {
+          inflowMinor: parseSafeIntegerMinor(row.inflowMinor),
+          outflowMinor: parseSafeIntegerMinor(row.outflowMinor),
+          transactionCount: parseSafeIntegerMinor(row.transactionCount)
+        }
+      ])
+    );
+
+    const labelFmt =
+      bucket === "day"
+        ? new Intl.DateTimeFormat("en-IN", {
+            day: "numeric",
+            month: "short",
+            timeZone: IST_TIME_ZONE
+          })
+        : new Intl.DateTimeFormat("en-IN", {
+            month: "short",
+            year: "2-digit",
+            timeZone: IST_TIME_ZONE
+          });
+
+    const cashflowSeries = periods.map((period) => {
+      const point = seriesByPeriod.get(period);
+      const label = labelFmt.format(new Date(`${period}T12:00:00+05:30`));
+      return {
+        period,
+        label,
+        inflowMinor: point?.inflowMinor ?? 0,
+        outflowMinor: point?.outflowMinor ?? 0,
+        transactionCount: point?.transactionCount ?? 0
+      };
+    });
+
+    const inflowMinor = parseSafeIntegerMinor(flowTotalsRows[0]?.inflowMinor ?? 0);
+    const outflowMinor = parseSafeIntegerMinor(flowTotalsRows[0]?.outflowMinor ?? 0);
+    const expenseCount = parseSafeIntegerMinor(flowTotalsRows[0]?.expenseCount ?? 0);
+    const avgExpenseMinor = expenseCount > 0 ? Math.round(outflowMinor / expenseCount) : 0;
+
+    const rootCategories = buildCategoryRollupNodes(
+      categoryRows,
+      categorySpendRows.map((row) => ({
+        categoryId: row.categoryId,
+        spentMinor: parseSafeIntegerMinor(row.amountMinor),
+        incomeMinor: 0,
+        txnCount: parseSafeIntegerMinor(row.transactionCount)
+      }))
+    )
+      .filter((node) => node.depth === 0 && node.totalSpentMinor > 0)
+      .slice(0, 5);
+
+    const topCategories = rootCategories.map((node) => ({
+      ...(node.categoryId === undefined ? {} : { categoryId: node.categoryId }),
+      name: node.name,
+      ...(node.color === undefined ? {} : { color: node.color }),
+      ...(node.icon === undefined ? {} : { icon: node.icon }),
+      amountMinor: node.totalSpentMinor,
+      transactionCount: node.totalTxnCount,
+      sharePct:
+        outflowMinor > 0
+          ? Math.min(100, Math.round((node.totalSpentMinor / outflowMinor) * 1000) / 10)
+          : 0
+    }));
+
+    const highest = highestRows[0];
+
+    return TransactionOverviewSchema.parse({
+      range,
+      from,
+      to: new Date(toExclusive.getTime() - 1),
+      bucket,
+      summary: {
+        transactionCount: parseSafeIntegerMinor(summaryRows[0]?.transactionCount ?? 0),
+        inflowMinor,
+        outflowMinor,
+        netMinor: inflowMinor - outflowMinor,
+        uncategorizedCount: parseSafeIntegerMinor(summaryRows[0]?.uncategorizedCount ?? 0),
+        expenseCount,
+        avgExpenseMinor,
+        lifetimeTransactionCount: parseSafeIntegerMinor(lifetimeRows[0]?.transactionCount ?? 0)
+      },
+      cashflowSeries,
+      topCategories,
+      highestExpense:
+        highest === undefined
+          ? null
+          : {
+              id: highest.id,
+              description: highest.description,
+              amountMinor: highest.amountMinor,
+              occurredAt: highest.occurredAt
+            }
     });
   }
 

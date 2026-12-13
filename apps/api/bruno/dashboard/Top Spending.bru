@@ -1,0 +1,20 @@
+meta {
+  name: Top Spending
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/v1/dashboard/top-spending?range=1M&limit=6
+  body: none
+}
+
+params:query {
+  range: 1M
+  limit: 6
+}
+
+docs {
+  Top outflow root categories (with rolled-up child category breakdowns).
+  Supported range values: 1W | 1M | 6M | 12M. Limit: 1..20 (default 5).
+}

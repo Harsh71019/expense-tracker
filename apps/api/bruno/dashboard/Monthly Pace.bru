@@ -1,0 +1,24 @@
+meta {
+  name: Monthly Pace
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/v1/dashboard/monthly-pace?period={{currentMonth}}
+  body: none
+}
+
+params:query {
+  period: {{currentMonth}}
+}
+
+script:pre-request {
+  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  bru.setVar("currentMonth", ist.toISOString().slice(0, 7));
+}
+
+docs {
+  [NEW] Cumulative day-by-day spending pace for the requested IST period
+  ("YYYY-MM", optional) compared against the previous month at the same day.
+}

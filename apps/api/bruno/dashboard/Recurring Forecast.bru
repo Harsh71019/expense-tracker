@@ -1,0 +1,19 @@
+meta {
+  name: Recurring Forecast
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/v1/dashboard/recurring-forecast?range=1M
+  body: none
+}
+
+params:query {
+  range: 1M
+}
+
+docs {
+  Scheduled recurring inflows, outflows, net commitment, and upcoming runs.
+  Supported range values: 1W | 1M | 6M | 12M.
+}

@@ -17,6 +17,15 @@ import {
   type DailySpendingBucket,
   type InvestmentAllocationItem,
   type InvestmentPulse,
+  type LifetimeCategoryStat,
+  type LifetimeFreelanceYear,
+  type LifetimeHabitStat,
+  type LifetimeIncomeStream,
+  type LifetimeIncomeStreamKey,
+  type LifetimeSalaryMonth,
+  type LifetimeSalaryYear,
+  type LifetimeStats,
+  type LifetimeYearRow,
   type Month,
   type MonthlyPace,
   type MonthlyPacePoint,
@@ -739,6 +748,427 @@ export class DashboardService {
         investedMinor: investedMap.get(m) ?? 0
       })),
       allocation
+    };
+  }
+
+  async getLifetimeStats(userId: string): Promise<LifetimeStats> {
+    const [span, rows, biggestExpense, allCategories, currentNetWorthMinor] = await Promise.all([
+      this.dashboard.lifetimeSpan(userId),
+      this.dashboard.lifetimeMonthlyByCategory(userId),
+      this.dashboard.lifetimeBiggestExpense(userId),
+      this.categories.list(userId, true),
+      this.netWorthMinorAsOf(userId, new Date())
+    ]);
+
+    const categoryById = new Map(allCategories.map((c) => [c.id, c]));
+    const rootOf = (categoryId: string | null): (typeof allCategories)[number] | null => {
+      if (categoryId === null) return null;
+      let current = categoryById.get(categoryId);
+      const seen = new Set<string>();
+      while (
+        current !== undefined &&
+        current.parentId !== undefined &&
+        !seen.has(current.parentId)
+      ) {
+        seen.add(current.id);
+        const parent = categoryById.get(current.parentId);
+        if (parent === undefined) break;
+        current = parent;
+      }
+      return current ?? null;
+    };
+
+    const isInvestmentRoot = (rootName: string | null): boolean => {
+      if (rootName === null) return false;
+      const lower = rootName.trim().toLowerCase();
+      return lower === "investment" || lower === "investments";
+    };
+
+    const classifyIncomeStream = (rootName: string | null): LifetimeIncomeStreamKey => {
+      if (rootName === null) return "other";
+      const lower = rootName.trim().toLowerCase();
+      if (lower.includes("salary")) return "salary";
+      if (lower.includes("freelance") || lower.includes("business")) return "freelance";
+      if (
+        lower.includes("dividend") ||
+        lower.includes("interest") ||
+        lower.includes("investment return")
+      ) {
+        return "passive";
+      }
+      if (lower.includes("refund") || lower.includes("reimbursement")) return "refunds";
+      if (lower.includes("gift")) return "gifts";
+      return "other";
+    };
+
+    let earnedMinor = 0;
+    let spentMinor = 0;
+    let investedMinor = 0;
+
+    const streamTotals: Record<LifetimeIncomeStreamKey, { amountMinor: number; txnCount: number }> =
+      {
+        salary: { amountMinor: 0, txnCount: 0 },
+        freelance: { amountMinor: 0, txnCount: 0 },
+        passive: { amountMinor: 0, txnCount: 0 },
+        refunds: { amountMinor: 0, txnCount: 0 },
+        gifts: { amountMinor: 0, txnCount: 0 },
+        other: { amountMinor: 0, txnCount: 0 }
+      };
+
+    const salaryByMonth = new Map<string, { amountMinor: number; txnCount: number }>();
+    let firstSalaryAt: Date | null = null;
+    let latestSalaryAt: Date | null = null;
+
+    const freelanceByYear = new Map<number, { totalMinor: number; paymentCount: number }>();
+    let freelanceLargestMinor = 0;
+    let freelanceFirstAt: Date | null = null;
+    let freelanceLastAt: Date | null = null;
+
+    const yearMap = new Map<
+      number,
+      {
+        earnedMinor: number;
+        salaryMinor: number;
+        freelanceMinor: number;
+        spentMinor: number;
+        investedMinor: number;
+        txnCount: number;
+      }
+    >();
+    const monthEarned = new Map<string, number>();
+    const monthSpent = new Map<string, number>();
+
+    const rootSpendMap = new Map<
+      string,
+      {
+        categoryId: string | undefined;
+        name: string;
+        color: string | undefined;
+        amountMinor: number;
+        txnCount: number;
+      }
+    >();
+
+    for (const row of rows) {
+      const year = Number(row.month.slice(0, 4));
+      const yr = yearMap.get(year) ?? {
+        earnedMinor: 0,
+        salaryMinor: 0,
+        freelanceMinor: 0,
+        spentMinor: 0,
+        investedMinor: 0,
+        txnCount: 0
+      };
+      yr.txnCount += row.txnCount;
+
+      const root = rootOf(row.categoryId);
+      const rootName = root?.name ?? null;
+
+      if (row.type === "income") {
+        earnedMinor += row.amountMinor;
+        yr.earnedMinor += row.amountMinor;
+        monthEarned.set(row.month, (monthEarned.get(row.month) ?? 0) + row.amountMinor);
+
+        const streamKey = classifyIncomeStream(rootName);
+        streamTotals[streamKey].amountMinor += row.amountMinor;
+        streamTotals[streamKey].txnCount += row.txnCount;
+
+        if (streamKey === "salary") {
+          yr.salaryMinor += row.amountMinor;
+          const prev = salaryByMonth.get(row.month) ?? { amountMinor: 0, txnCount: 0 };
+          salaryByMonth.set(row.month, {
+            amountMinor: prev.amountMinor + row.amountMinor,
+            txnCount: prev.txnCount + row.txnCount
+          });
+          if (row.firstAt !== null && (firstSalaryAt === null || row.firstAt < firstSalaryAt)) {
+            firstSalaryAt = row.firstAt;
+          }
+          if (row.lastAt !== null && (latestSalaryAt === null || row.lastAt > latestSalaryAt)) {
+            latestSalaryAt = row.lastAt;
+          }
+        } else if (streamKey === "freelance") {
+          yr.freelanceMinor += row.amountMinor;
+          const prev = freelanceByYear.get(year) ?? { totalMinor: 0, paymentCount: 0 };
+          freelanceByYear.set(year, {
+            totalMinor: prev.totalMinor + row.amountMinor,
+            paymentCount: prev.paymentCount + row.txnCount
+          });
+          if (row.maxAmountMinor > freelanceLargestMinor) {
+            freelanceLargestMinor = row.maxAmountMinor;
+          }
+          if (
+            row.firstAt !== null &&
+            (freelanceFirstAt === null || row.firstAt < freelanceFirstAt)
+          ) {
+            freelanceFirstAt = row.firstAt;
+          }
+          if (row.lastAt !== null && (freelanceLastAt === null || row.lastAt > freelanceLastAt)) {
+            freelanceLastAt = row.lastAt;
+          }
+        }
+      } else {
+        const isInvestment = row.isAssetFunding || isInvestmentRoot(rootName);
+        if (isInvestment) {
+          investedMinor += row.amountMinor;
+          yr.investedMinor += row.amountMinor;
+        } else {
+          spentMinor += row.amountMinor;
+          yr.spentMinor += row.amountMinor;
+          monthSpent.set(row.month, (monthSpent.get(row.month) ?? 0) + row.amountMinor);
+
+          const key = root?.id ?? "__uncategorized__";
+          const current = rootSpendMap.get(key) ?? {
+            categoryId: root?.id,
+            name: root?.name ?? "Uncategorized",
+            color: root?.color,
+            amountMinor: 0,
+            txnCount: 0
+          };
+          current.amountMinor += row.amountMinor;
+          current.txnCount += row.txnCount;
+          rootSpendMap.set(key, current);
+        }
+      }
+
+      yearMap.set(year, yr);
+    }
+
+    const savedMinor = earnedMinor - spentMinor;
+    const totalSavingsRatePct = savingsRatePct(earnedMinor, spentMinor);
+    const investedRatePct = earnedMinor > 0 ? (investedMinor / earnedMinor) * 100 : null;
+
+    // Salary progression monthly & yearly
+    const salaryMonthly: LifetimeSalaryMonth[] = [...salaryByMonth.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([month, entry]) => ({
+        month,
+        amountMinor: entry.amountMinor,
+        txnCount: entry.txnCount
+      }));
+
+    const salaryByYearMap = new Map<
+      number,
+      { totalMinor: number; maxMonthMinor: number; monthsPaid: number }
+    >();
+    let peakSalaryMonth: { month: Month; amountMinor: number } | null = null;
+    for (const item of salaryMonthly) {
+      if (peakSalaryMonth === null || item.amountMinor > peakSalaryMonth.amountMinor) {
+        peakSalaryMonth = { month: item.month, amountMinor: item.amountMinor };
+      }
+      const year = Number(item.month.slice(0, 4));
+      const cur = salaryByYearMap.get(year) ?? { totalMinor: 0, maxMonthMinor: 0, monthsPaid: 0 };
+      cur.totalMinor += item.amountMinor;
+      cur.monthsPaid += 1;
+      if (item.amountMinor > cur.maxMonthMinor) cur.maxMonthMinor = item.amountMinor;
+      salaryByYearMap.set(year, cur);
+    }
+
+    const sortedSalaryYears = [...salaryByYearMap.entries()].sort(([a], [b]) => a - b);
+    const salaryYearly: LifetimeSalaryYear[] = sortedSalaryYears.map(([year, cur], idx) => {
+      const avgMonthlyMinor = cur.monthsPaid > 0 ? Math.round(cur.totalMinor / cur.monthsPaid) : 0;
+      const prevEntry = idx > 0 ? sortedSalaryYears[idx - 1] : undefined;
+      const prevAvg =
+        prevEntry !== undefined && prevEntry[1].monthsPaid > 0
+          ? Math.round(prevEntry[1].totalMinor / prevEntry[1].monthsPaid)
+          : null;
+      return {
+        year,
+        totalMinor: cur.totalMinor,
+        avgMonthlyMinor,
+        maxMonthMinor: cur.maxMonthMinor,
+        monthsPaid: cur.monthsPaid,
+        yoyGrowthPct: prevAvg !== null && prevAvg > 0 ? deltaPct(avgMonthlyMinor, prevAvg) : null
+      };
+    });
+
+    const firstYearAvgMonthlyMinor = salaryYearly[0]?.avgMonthlyMinor ?? 0;
+    const latestYearAvgMonthlyMinor = salaryYearly[salaryYearly.length - 1]?.avgMonthlyMinor ?? 0;
+    const growthMultiple =
+      firstYearAvgMonthlyMinor > 0 && latestYearAvgMonthlyMinor > 0
+        ? Math.round((latestYearAvgMonthlyMinor / firstYearAvgMonthlyMinor) * 10) / 10
+        : null;
+
+    // Freelance summary
+    const freelanceTotalMinor = streamTotals.freelance.amountMinor;
+    const freelanceCount = streamTotals.freelance.txnCount;
+    const freelanceYearly: LifetimeFreelanceYear[] = [...freelanceByYear.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([year, entry]) => ({
+        year,
+        totalMinor: entry.totalMinor,
+        paymentCount: entry.paymentCount
+      }));
+
+    // Income streams list
+    const STREAM_LABELS: Record<LifetimeIncomeStreamKey, string> = {
+      salary: "Salary",
+      freelance: "Freelance & Business",
+      passive: "Dividends & Interest",
+      refunds: "Refunds & Reimbursements",
+      gifts: "Gifts Received",
+      other: "Other Income"
+    };
+    const incomeStreams: LifetimeIncomeStream[] = (
+      ["salary", "freelance", "refunds", "gifts", "passive", "other"] as const
+    )
+      .map((key) => ({
+        key,
+        label: STREAM_LABELS[key],
+        amountMinor: streamTotals[key].amountMinor,
+        txnCount: streamTotals[key].txnCount,
+        pct: earnedMinor > 0 ? (streamTotals[key].amountMinor / earnedMinor) * 100 : 0
+      }))
+      .filter((s) => s.amountMinor > 0)
+      .sort((a, b) => b.amountMinor - a.amountMinor);
+
+    // Yearly breakdown
+    const yearly: LifetimeYearRow[] = [...yearMap.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([year, yr]) => {
+        const yearSavedMinor = yr.earnedMinor - yr.spentMinor;
+        return {
+          year,
+          earnedMinor: yr.earnedMinor,
+          salaryMinor: yr.salaryMinor,
+          freelanceMinor: yr.freelanceMinor,
+          spentMinor: yr.spentMinor,
+          investedMinor: yr.investedMinor,
+          savedMinor: yearSavedMinor,
+          savingsRatePct: savingsRatePct(yr.earnedMinor, yr.spentMinor),
+          txnCount: yr.txnCount
+        };
+      });
+
+    // Top spending categories & most frequent habits
+    const spendList = [...rootSpendMap.values()];
+    const topCategories: LifetimeCategoryStat[] = [...spendList]
+      .sort((a, b) => b.amountMinor - a.amountMinor)
+      .slice(0, 10)
+      .map((entry) => ({
+        ...(entry.categoryId === undefined ? {} : { categoryId: entry.categoryId }),
+        name: entry.name,
+        ...(entry.color === undefined ? {} : { color: entry.color }),
+        amountMinor: entry.amountMinor,
+        txnCount: entry.txnCount,
+        pctOfSpent: spentMinor > 0 ? (entry.amountMinor / spentMinor) * 100 : 0
+      }));
+
+    const mostFrequentCategories: LifetimeHabitStat[] = [...spendList]
+      .filter((entry) => entry.categoryId !== undefined && entry.txnCount > 0)
+      .sort((a, b) => b.txnCount - a.txnCount)
+      .slice(0, 6)
+      .map((entry) => ({
+        ...(entry.categoryId === undefined ? {} : { categoryId: entry.categoryId }),
+        name: entry.name,
+        amountMinor: entry.amountMinor,
+        txnCount: entry.txnCount,
+        avgTxnMinor: Math.round(entry.amountMinor / entry.txnCount)
+      }));
+
+    // Records
+    let bestEarningYear: { year: number; amountMinor: number } | null = null;
+    let bestSavingsYear: {
+      year: number;
+      savedMinor: number;
+      savingsRatePct: number | null;
+    } | null = null;
+    for (const yr of yearly) {
+      if (bestEarningYear === null || yr.earnedMinor > bestEarningYear.amountMinor) {
+        bestEarningYear = { year: yr.year, amountMinor: yr.earnedMinor };
+      }
+      if (
+        yr.earnedMinor > 0 &&
+        (bestSavingsYear === null || yr.savedMinor > bestSavingsYear.savedMinor)
+      ) {
+        bestSavingsYear = {
+          year: yr.year,
+          savedMinor: yr.savedMinor,
+          savingsRatePct: yr.savingsRatePct
+        };
+      }
+    }
+
+    let bestEarningMonth: { month: Month; amountMinor: number } | null = null;
+    for (const [month, amountMinor] of monthEarned.entries()) {
+      if (bestEarningMonth === null || amountMinor > bestEarningMonth.amountMinor) {
+        bestEarningMonth = { month, amountMinor };
+      }
+    }
+
+    let biggestExpenseMonth: { month: Month; amountMinor: number } | null = null;
+    for (const [month, amountMinor] of monthSpent.entries()) {
+      if (biggestExpenseMonth === null || amountMinor > biggestExpenseMonth.amountMinor) {
+        biggestExpenseMonth = { month, amountMinor };
+      }
+    }
+
+    const biggestSingleExpense =
+      biggestExpense === null
+        ? null
+        : {
+            description: biggestExpense.description,
+            categoryName: rootOf(biggestExpense.categoryId)?.name ?? "Uncategorized",
+            amountMinor: biggestExpense.amountMinor,
+            occurredAt: biggestExpense.occurredAt
+          };
+
+    return {
+      span: {
+        firstTxnAt: span.firstTxnAt,
+        lastTxnAt: span.lastTxnAt,
+        totalTransactions: span.totalTransactions,
+        activeMonths: span.activeMonths,
+        activeYears: span.activeYears
+      },
+      totals: {
+        earnedMinor,
+        spentMinor,
+        investedMinor,
+        savedMinor,
+        savingsRatePct: totalSavingsRatePct,
+        investedRatePct,
+        salaryMinor: streamTotals.salary.amountMinor,
+        freelanceMinor: freelanceTotalMinor,
+        passiveMinor: streamTotals.passive.amountMinor,
+        otherIncomeMinor:
+          streamTotals.refunds.amountMinor +
+          streamTotals.gifts.amountMinor +
+          streamTotals.other.amountMinor,
+        currentNetWorthMinor
+      },
+      salaryProgression: {
+        totalMinor: streamTotals.salary.amountMinor,
+        paycheckCount: streamTotals.salary.txnCount,
+        firstSalaryAt,
+        latestSalaryAt,
+        firstYearAvgMonthlyMinor,
+        latestYearAvgMonthlyMinor,
+        growthMultiple,
+        peakMonth: peakSalaryMonth,
+        monthly: salaryMonthly,
+        yearly: salaryYearly
+      },
+      freelance: {
+        totalMinor: freelanceTotalMinor,
+        paymentCount: freelanceCount,
+        avgPaymentMinor: freelanceCount > 0 ? Math.round(freelanceTotalMinor / freelanceCount) : 0,
+        largestPaymentMinor: freelanceLargestMinor,
+        shareOfEarnedPct: earnedMinor > 0 ? (freelanceTotalMinor / earnedMinor) * 100 : null,
+        firstAt: freelanceFirstAt,
+        lastAt: freelanceLastAt,
+        yearly: freelanceYearly
+      },
+      incomeStreams,
+      yearly,
+      topCategories,
+      mostFrequentCategories,
+      records: {
+        bestEarningYear,
+        bestSavingsYear,
+        bestEarningMonth,
+        biggestExpenseMonth,
+        biggestSingleExpense
+      }
     };
   }
 

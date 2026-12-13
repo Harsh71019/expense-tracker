@@ -26,9 +26,10 @@ export const APP_HUBS: readonly AppHub[] = [
     accent: "#4f8dff",
     aurora: COMMUTE_AURORA,
     sparks: ["#4f8dff", "#2dd4a0", "#9b7bff"],
-    prefixes: ["/", "/insights", "/reports"],
+    prefixes: ["/", "/lifetime", "/insights", "/reports"],
     subLinks: [
       { label: "Dashboard", href: "/" },
+      { label: "Lifetime", href: "/lifetime" },
       { label: "Insights", href: "/insights" },
       { label: "Reports", href: "/reports" }
     ]

@@ -46,4 +46,16 @@ describe("DashboardController", () => {
     expect(getMonthlyPace).toHaveBeenCalledWith("user-a", undefined);
     expect(getInvestmentPulse).toHaveBeenCalledWith("user-a", "2026-11");
   });
+
+  it("delegates lifetime stats with the authenticated tenant", async () => {
+    const getLifetimeStats = vi.fn().mockResolvedValue({ span: { totalTransactions: 42 } });
+    const controller = new DashboardController(
+      focusedTestDouble<DashboardService>({ getLifetimeStats })
+    );
+
+    await expect(controller.getLifetimeStats({ id: "user-a" })).resolves.toEqual({
+      span: { totalTransactions: 42 }
+    });
+    expect(getLifetimeStats).toHaveBeenCalledWith("user-a");
+  });
 });

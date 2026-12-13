@@ -13,6 +13,7 @@ import {
   type DashboardStats,
   type DashboardSummary,
   type InvestmentPulse,
+  type LifetimeStats,
   type MonthlyPace,
   type MonthlySpending,
   type RecentActivityItem,
@@ -130,5 +131,10 @@ export class DashboardController {
   ): Promise<InvestmentPulse> {
     const { period } = DashboardPeriodQuerySchema.parse(query);
     return this.dashboard.getInvestmentPulse(user.id, period);
+  }
+
+  @Get("lifetime-stats")
+  getLifetimeStats(@CurrentUser() user: AuthenticatedUser): Promise<LifetimeStats> {
+    return this.dashboard.getLifetimeStats(user.id);
   }
 }

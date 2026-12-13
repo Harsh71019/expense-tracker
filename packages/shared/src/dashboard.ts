@@ -266,6 +266,168 @@ export const InvestmentPulseSchema = z.object({
   allocation: z.array(InvestmentAllocationItemSchema)
 });
 
+export const LifetimeIncomeStreamKeySchema = z.enum([
+  "salary",
+  "freelance",
+  "passive",
+  "refunds",
+  "gifts",
+  "other"
+]);
+
+export const LifetimeIncomeStreamSchema = z.object({
+  key: LifetimeIncomeStreamKeySchema,
+  label: z.string(),
+  amountMinor: z.number().int().min(0),
+  txnCount: z.number().int().min(0),
+  pct: z.number().min(0).max(100)
+});
+
+export const LifetimeSalaryMonthSchema = z.object({
+  month: MonthSchema,
+  amountMinor: z.number().int().min(0),
+  txnCount: z.number().int().min(0)
+});
+
+export const LifetimeSalaryYearSchema = z.object({
+  year: z.number().int(),
+  totalMinor: z.number().int().min(0),
+  avgMonthlyMinor: z.number().int().min(0),
+  maxMonthMinor: z.number().int().min(0),
+  monthsPaid: z.number().int().min(0),
+  yoyGrowthPct: z.number().nullable()
+});
+
+export const LifetimeSalaryProgressionSchema = z.object({
+  totalMinor: z.number().int().min(0),
+  paycheckCount: z.number().int().min(0),
+  firstSalaryAt: z.coerce.date().nullable(),
+  latestSalaryAt: z.coerce.date().nullable(),
+  firstYearAvgMonthlyMinor: z.number().int().min(0),
+  latestYearAvgMonthlyMinor: z.number().int().min(0),
+  growthMultiple: z.number().nullable(),
+  peakMonth: z
+    .object({
+      month: MonthSchema,
+      amountMinor: z.number().int().min(0)
+    })
+    .nullable(),
+  monthly: z.array(LifetimeSalaryMonthSchema),
+  yearly: z.array(LifetimeSalaryYearSchema)
+});
+
+export const LifetimeFreelanceYearSchema = z.object({
+  year: z.number().int(),
+  totalMinor: z.number().int().min(0),
+  paymentCount: z.number().int().min(0)
+});
+
+export const LifetimeFreelanceSchema = z.object({
+  totalMinor: z.number().int().min(0),
+  paymentCount: z.number().int().min(0),
+  avgPaymentMinor: z.number().int().min(0),
+  largestPaymentMinor: z.number().int().min(0),
+  shareOfEarnedPct: z.number().nullable(),
+  firstAt: z.coerce.date().nullable(),
+  lastAt: z.coerce.date().nullable(),
+  yearly: z.array(LifetimeFreelanceYearSchema)
+});
+
+export const LifetimeYearRowSchema = z.object({
+  year: z.number().int(),
+  earnedMinor: z.number().int().min(0),
+  salaryMinor: z.number().int().min(0),
+  freelanceMinor: z.number().int().min(0),
+  spentMinor: z.number().int().min(0),
+  investedMinor: z.number().int().min(0),
+  savedMinor: z.number().int(),
+  savingsRatePct: z.number().nullable(),
+  txnCount: z.number().int().min(0)
+});
+
+export const LifetimeCategoryStatSchema = z.object({
+  categoryId: CategoryIdSchema.optional(),
+  name: z.string(),
+  color: z.string().optional(),
+  amountMinor: z.number().int().min(0),
+  txnCount: z.number().int().min(0),
+  pctOfSpent: z.number().min(0).max(100)
+});
+
+export const LifetimeHabitStatSchema = z.object({
+  categoryId: CategoryIdSchema.optional(),
+  name: z.string(),
+  amountMinor: z.number().int().min(0),
+  txnCount: z.number().int().min(0),
+  avgTxnMinor: z.number().int().min(0)
+});
+
+export const LifetimeRecordsSchema = z.object({
+  bestEarningYear: z
+    .object({
+      year: z.number().int(),
+      amountMinor: z.number().int().min(0)
+    })
+    .nullable(),
+  bestSavingsYear: z
+    .object({
+      year: z.number().int(),
+      savedMinor: z.number().int(),
+      savingsRatePct: z.number().nullable()
+    })
+    .nullable(),
+  bestEarningMonth: z
+    .object({
+      month: MonthSchema,
+      amountMinor: z.number().int().min(0)
+    })
+    .nullable(),
+  biggestExpenseMonth: z
+    .object({
+      month: MonthSchema,
+      amountMinor: z.number().int().min(0)
+    })
+    .nullable(),
+  biggestSingleExpense: z
+    .object({
+      description: z.string(),
+      categoryName: z.string(),
+      amountMinor: z.number().int().min(0),
+      occurredAt: z.coerce.date()
+    })
+    .nullable()
+});
+
+export const LifetimeStatsSchema = z.object({
+  span: z.object({
+    firstTxnAt: z.coerce.date().nullable(),
+    lastTxnAt: z.coerce.date().nullable(),
+    totalTransactions: z.number().int().min(0),
+    activeMonths: z.number().int().min(0),
+    activeYears: z.number().int().min(0)
+  }),
+  totals: z.object({
+    earnedMinor: z.number().int().min(0),
+    spentMinor: z.number().int().min(0),
+    investedMinor: z.number().int().min(0),
+    savedMinor: z.number().int(),
+    savingsRatePct: z.number().nullable(),
+    investedRatePct: z.number().nullable(),
+    salaryMinor: z.number().int().min(0),
+    freelanceMinor: z.number().int().min(0),
+    passiveMinor: z.number().int().min(0),
+    otherIncomeMinor: z.number().int().min(0),
+    currentNetWorthMinor: z.number().int()
+  }),
+  salaryProgression: LifetimeSalaryProgressionSchema,
+  freelance: LifetimeFreelanceSchema,
+  incomeStreams: z.array(LifetimeIncomeStreamSchema),
+  yearly: z.array(LifetimeYearRowSchema),
+  topCategories: z.array(LifetimeCategoryStatSchema),
+  mostFrequentCategories: z.array(LifetimeHabitStatSchema),
+  records: LifetimeRecordsSchema
+});
+
 export type DashboardRange = z.infer<typeof DashboardRangeSchema>;
 export type DashboardSummary = z.infer<typeof DashboardSummarySchema>;
 export type RecentActivityQuery = z.infer<typeof RecentActivityQuerySchema>;
@@ -299,3 +461,15 @@ export type MonthlyPace = z.infer<typeof MonthlyPaceSchema>;
 export type InvestmentPulseMonth = z.infer<typeof InvestmentPulseMonthSchema>;
 export type InvestmentAllocationItem = z.infer<typeof InvestmentAllocationItemSchema>;
 export type InvestmentPulse = z.infer<typeof InvestmentPulseSchema>;
+export type LifetimeIncomeStreamKey = z.infer<typeof LifetimeIncomeStreamKeySchema>;
+export type LifetimeIncomeStream = z.infer<typeof LifetimeIncomeStreamSchema>;
+export type LifetimeSalaryMonth = z.infer<typeof LifetimeSalaryMonthSchema>;
+export type LifetimeSalaryYear = z.infer<typeof LifetimeSalaryYearSchema>;
+export type LifetimeSalaryProgression = z.infer<typeof LifetimeSalaryProgressionSchema>;
+export type LifetimeFreelanceYear = z.infer<typeof LifetimeFreelanceYearSchema>;
+export type LifetimeFreelance = z.infer<typeof LifetimeFreelanceSchema>;
+export type LifetimeYearRow = z.infer<typeof LifetimeYearRowSchema>;
+export type LifetimeCategoryStat = z.infer<typeof LifetimeCategoryStatSchema>;
+export type LifetimeHabitStat = z.infer<typeof LifetimeHabitStatSchema>;
+export type LifetimeRecords = z.infer<typeof LifetimeRecordsSchema>;
+export type LifetimeStats = z.infer<typeof LifetimeStatsSchema>;

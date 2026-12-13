@@ -11,7 +11,7 @@ import type {
   SpendMix,
   TopSpendingItem
 } from "@treasury-ops/shared";
-import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShieldCheck, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
@@ -127,6 +127,13 @@ export function DashboardOverview({
         </div>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/lifetime"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+          >
+            <Trophy className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            Lifetime
+          </Link>
           <Link
             href="/safety"
             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"

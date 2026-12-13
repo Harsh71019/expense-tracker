@@ -23,6 +23,30 @@ const INVESTMENT_ROOT_NAMES = new Set(["investment", "investments"]);
 export type DailyCashflow = Readonly<{ expenseMinor: number; incomeMinor: number }>;
 export type DailyConsumption = Readonly<{ expenseMinor: number }>;
 export type AccountDaySpend = Readonly<{ amountMinor: number; txnCount: number }>;
+export type LifetimeSpanRow = Readonly<{
+  firstTxnAt: Date | null;
+  lastTxnAt: Date | null;
+  totalTransactions: number;
+  activeMonths: number;
+  activeYears: number;
+}>;
+export type LifetimeMonthlyCategoryRow = Readonly<{
+  month: string;
+  categoryId: string | null;
+  type: "income" | "expense";
+  isAssetFunding: boolean;
+  amountMinor: number;
+  maxAmountMinor: number;
+  txnCount: number;
+  firstAt: Date | null;
+  lastAt: Date | null;
+}>;
+export type LifetimeBiggestExpenseRow = Readonly<{
+  description: string;
+  categoryId: string | null;
+  amountMinor: number;
+  occurredAt: Date;
+}>;
 
 @Injectable()
 export class DashboardRepository {
@@ -513,5 +537,153 @@ export class DashboardRepository {
       monthMap.set(row.month, Number(row.amountMinor));
     }
     return byAccount;
+  }
+
+  /**
+   * Overall lifetime date span and activity counts across posted, ordinary,
+   * non-transfer transactions for the user.
+   */
+  async lifetimeSpan(userId: string): Promise<LifetimeSpanRow> {
+    const istMonth = sql<string>`to_char(${transactions.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM')`;
+    const istYear = sql<string>`to_char(${transactions.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY')`;
+    const [row] = await this.db
+      .select({
+        firstTxnAt: sql<Date | null>`min(${transactions.occurredAt})`,
+        lastTxnAt: sql<Date | null>`max(${transactions.occurredAt})`,
+        totalTransactions: sql<number>`count(*)::int`,
+        activeMonths: sql<number>`count(distinct ${istMonth})::int`,
+        activeYears: sql<number>`count(distinct ${istYear})::int`
+      })
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          eq(transactions.status, "posted"),
+          eq(transactions.purpose, "ordinary"),
+          sql`${transactions.transferGroupId} is null`
+        )
+      );
+
+    if (row === undefined) {
+      return {
+        firstTxnAt: null,
+        lastTxnAt: null,
+        totalTransactions: 0,
+        activeMonths: 0,
+        activeYears: 0
+      };
+    }
+
+    return {
+      firstTxnAt: row.firstTxnAt === null ? null : new Date(row.firstTxnAt),
+      lastTxnAt: row.lastTxnAt === null ? null : new Date(row.lastTxnAt),
+      totalTransactions: row.totalTransactions,
+      activeMonths: row.activeMonths,
+      activeYears: row.activeYears
+    };
+  }
+
+  /**
+   * All-time monthly aggregates grouped by (IST month, categoryId, type, isAssetFunding)
+   * across posted, ordinary, non-transfer transactions.
+   */
+  async lifetimeMonthlyByCategory(userId: string): Promise<LifetimeMonthlyCategoryRow[]> {
+    const istMonth = sql<string>`to_char(${transactions.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM')`;
+    const isFunding = sql<boolean>`(${assetFundings.id} is not null)`;
+    const rows = await this.db
+      .select({
+        month: istMonth,
+        categoryId: transactions.categoryId,
+        type: transactions.type,
+        isAssetFunding: isFunding,
+        amountMinor: sql<string>`coalesce(sum(${transactions.amountMinor}), 0)::bigint`,
+        maxAmountMinor: sql<string>`coalesce(max(${transactions.amountMinor}), 0)::bigint`,
+        txnCount: sql<number>`count(*)::int`,
+        firstAt: sql<Date | null>`min(${transactions.occurredAt})`,
+        lastAt: sql<Date | null>`max(${transactions.occurredAt})`
+      })
+      .from(transactions)
+      .leftJoin(
+        assetFundings,
+        and(
+          eq(assetFundings.userId, userId),
+          eq(assetFundings.transactionId, transactions.id),
+          isActiveAssetFunding()
+        )
+      )
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          eq(transactions.status, "posted"),
+          eq(transactions.purpose, "ordinary"),
+          sql`${transactions.transferGroupId} is null`
+        )
+      )
+      .groupBy(sql`1`, transactions.categoryId, transactions.type, sql`4`);
+
+    return rows.map((row) => ({
+      month: row.month,
+      categoryId: row.categoryId,
+      type: row.type,
+      isAssetFunding: Boolean(row.isAssetFunding),
+      amountMinor: Number(row.amountMinor),
+      maxAmountMinor: Number(row.maxAmountMinor),
+      txnCount: row.txnCount,
+      firstAt: row.firstAt === null ? null : new Date(row.firstAt),
+      lastAt: row.lastAt === null ? null : new Date(row.lastAt)
+    }));
+  }
+
+  /**
+   * Largest single consumption expense of all time (excluding transfers,
+   * active asset fundings, and Investment-category outflows).
+   */
+  async lifetimeBiggestExpense(userId: string): Promise<LifetimeBiggestExpenseRow | null> {
+    const investmentIds = await this.investmentCategoryIds(userId);
+    const notInvestmentCat =
+      investmentIds.length === 0
+        ? sql`true`
+        : sql`(${transactions.categoryId} is null or ${transactions.categoryId} not in (${sql.join(
+            investmentIds.map((id) => sql`${id}`),
+            sql`, `
+          )}))`;
+
+    const [row] = await this.db
+      .select({
+        description: transactions.description,
+        categoryId: transactions.categoryId,
+        amountMinor: transactions.amountMinor,
+        occurredAt: transactions.occurredAt
+      })
+      .from(transactions)
+      .leftJoin(
+        assetFundings,
+        and(
+          eq(assetFundings.userId, userId),
+          eq(assetFundings.transactionId, transactions.id),
+          isActiveAssetFunding()
+        )
+      )
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          eq(transactions.status, "posted"),
+          eq(transactions.purpose, "ordinary"),
+          eq(transactions.type, "expense"),
+          sql`${transactions.transferGroupId} is null`,
+          sql`${assetFundings.id} is null`,
+          notInvestmentCat
+        )
+      )
+      .orderBy(desc(transactions.amountMinor))
+      .limit(1);
+
+    if (row === undefined) return null;
+    return {
+      description: row.description,
+      categoryId: row.categoryId,
+      amountMinor: row.amountMinor,
+      occurredAt: row.occurredAt
+    };
   }
 }

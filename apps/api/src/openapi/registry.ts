@@ -45,8 +45,11 @@ import {
   CashflowForecastSnapshotSchema,
   CategoryIdSchema,
   CategorySchema,
+  CategoriesOverviewQuerySchema,
+  CategoriesOverviewSchema,
   CategoryRuleIdSchema,
   CategoryRuleSchema,
+  CategoryRulesOverviewSchema,
   CategoryRecommendationQuerySchema,
   CategoryRecommendationResponseSchema,
   CreateAccountSchema,
@@ -85,6 +88,7 @@ import {
   MonthlySpendingSchema,
   SalaryPulseSchema,
   ExportCsvQuerySchema,
+  ExportPreviewSchema,
   ListTransactionsQuerySchema,
   ListCategoriesQuerySchema,
   ProblemDetailsSchema,
@@ -100,6 +104,7 @@ import {
   TransactionInsightsSchema,
   TransactionOverviewQuerySchema,
   TransactionOverviewSchema,
+  QuickPresetsResponseSchema,
   TransactionPageSchema,
   TransactionSchema,
   UpdateCategoryGroupSchema,
@@ -127,6 +132,7 @@ import {
   ValuationPageSchema,
   NetWorthSchema,
   ImportBatchSchema,
+  ImportsOverviewSchema,
   ImportReconciliationSummarySchema,
   AccountImportMappingSchema,
   ImportBatchIdSchema,
@@ -291,7 +297,9 @@ const Account = AccountSchema.meta({ id: "Account" });
 const AccountInsights = AccountInsightsSchema.meta({ id: "AccountInsights" });
 const AccountsOverview = AccountsOverviewSchema.meta({ id: "AccountsOverview" });
 const Category = CategorySchema.meta({ id: "Category" });
+const CategoriesOverview = CategoriesOverviewSchema.meta({ id: "CategoriesOverview" });
 const CategoryRule = CategoryRuleSchema.meta({ id: "CategoryRule" });
+const CategoryRulesOverview = CategoryRulesOverviewSchema.meta({ id: "CategoryRulesOverview" });
 const CategoryRecommendationResponse = CategoryRecommendationResponseSchema.meta({
   id: "CategoryRecommendationResponse"
 });
@@ -312,6 +320,9 @@ const Valuation = ValuationSchema.meta({ id: "Valuation" });
 const ValuationPage = ValuationPageSchema.meta({ id: "ValuationPage" });
 const NetWorth = NetWorthSchema.meta({ id: "NetWorth" });
 const ImportBatch = ImportBatchSchema.meta({ id: "ImportBatch" });
+const ImportsOverview = ImportsOverviewSchema.meta({ id: "ImportsOverview" });
+const ExportPreview = ExportPreviewSchema.meta({ id: "ExportPreview" });
+const QuickPresetsResponse = QuickPresetsResponseSchema.meta({ id: "QuickPresetsResponse" });
 const ImportReconciliationSummary = ImportReconciliationSummarySchema.meta({
   id: "ImportReconciliationSummary"
 });
@@ -598,6 +609,17 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/imports/overview",
+  operationId: "getImportsOverview",
+  security: secured,
+  responses: {
+    200: { description: "Import batches summary & list", ...json(ImportsOverview) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/imports",
   security: secured,
   responses: {
@@ -731,6 +753,21 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/categories/overview",
+  operationId: "getCategoriesOverview",
+  security: secured,
+  request: { query: CategoriesOverviewQuerySchema },
+  responses: {
+    200: {
+      description: "Categories with monthly spend, rule coverage, and budget metrics",
+      ...json(CategoriesOverview)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/categories",
   security: securedByKeyOrCookie,
   request: { query: ListCategoriesQuerySchema },
@@ -841,6 +878,20 @@ registry.registerPath({
 
 registry.registerPath({
   method: "get",
+  path: "/v1/category-rules/overview",
+  operationId: "getCategoryRulesOverview",
+  security: secured,
+  responses: {
+    200: {
+      description: "Category rules with 90d auto-match rate and unmatched merchants",
+      ...json(CategoryRulesOverview)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
   path: "/v1/category-rules",
   security: secured,
   responses: {
@@ -919,6 +970,20 @@ registry.registerPath({
     ...problemResponses
   }
 });
+registry.registerPath({
+  method: "get",
+  path: "/v1/transactions/quick-presets",
+  operationId: "getTransactionQuickPresets",
+  security: secured,
+  responses: {
+    200: {
+      description: "Frequent recent transaction presets for quick entry",
+      ...json(QuickPresetsResponse)
+    },
+    ...problemResponses
+  }
+});
+
 registry.registerPath({
   method: "get",
   path: "/v1/transactions/overview",
@@ -1535,6 +1600,21 @@ registry.registerPath({
   responses: {
     200: { description: "Monthly report", ...json(MonthlyReport) },
     404: { description: "Not found", ...json(ProblemDetails) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/export/preview",
+  operationId: "getExportPreview",
+  security: secured,
+  request: { query: ExportCsvQuerySchema },
+  responses: {
+    200: {
+      description: "CSV export preview metrics (row count, date span, totals)",
+      ...json(ExportPreview)
+    },
     ...problemResponses
   }
 });

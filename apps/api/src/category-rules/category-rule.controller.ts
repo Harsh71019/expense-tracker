@@ -1,8 +1,21 @@
-import { Body, Controller, Delete, Get, Headers, HttpCode, Param, Post, Res } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  Optional,
+  Param,
+  Post,
+  Res,
+  ServiceUnavailableException
+} from "@nestjs/common";
 import {
   CategoryRuleIdSchema,
   CreateCategoryRuleSchema,
-  type CategoryRule
+  type CategoryRule,
+  type CategoryRulesOverview
 } from "@treasury-ops/shared";
 import type { Response } from "express";
 import { z } from "zod";
@@ -11,6 +24,7 @@ import type { AuthenticatedUser } from "../auth/auth.guard.js";
 import { CurrentUser } from "../auth/current-user.decorator.js";
 import { CategoryRuleService } from "./category-rule.service.js";
 import { CategoryRuleMutationService } from "./category-rule-mutation.service.js";
+import { CategoryRulesOverviewService } from "./category-rules-overview.service.js";
 
 const IdempotencyKeySchema = z.string().uuid();
 
@@ -18,7 +32,8 @@ const IdempotencyKeySchema = z.string().uuid();
 export class CategoryRuleController {
   constructor(
     private readonly rules: CategoryRuleService,
-    private readonly mutations?: CategoryRuleMutationService
+    private readonly mutations?: CategoryRuleMutationService,
+    @Optional() private readonly overviewService?: CategoryRulesOverviewService
   ) {}
 
   @Post()
@@ -35,6 +50,14 @@ export class CategoryRuleController {
       response.status(200).setHeader("Idempotency-Replayed", "true");
     }
     return result.result;
+  }
+
+  @Get("overview")
+  overview(@CurrentUser() user: AuthenticatedUser): Promise<CategoryRulesOverview> {
+    if (this.overviewService === undefined) {
+      throw new ServiceUnavailableException("Category rules overview service is unavailable.");
+    }
+    return this.overviewService.getOverview(user.id);
   }
 
   @Get()

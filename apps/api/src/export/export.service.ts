@@ -1,5 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import { formatMinor, type ExportCsvQuery, type Transaction } from "@treasury-ops/shared";
+import {
+  ExportPreviewSchema,
+  formatMinor,
+  type ExportCsvQuery,
+  type ExportPreview,
+  type Transaction
+} from "@treasury-ops/shared";
 
 import { AccountRepository } from "../accounts/account.repository.js";
 import { CategoryRepository } from "../categories/category.repository.js";
@@ -56,6 +62,36 @@ export class ExportService {
     ]);
 
     return toCsvDocument([CSV_HEADER, ...rows]);
+  }
+
+  async preview(userId: string, query: ExportCsvQuery): Promise<ExportPreview> {
+    const posted = await this.fetchPosted(userId, query);
+    let totalInflowMinor = 0;
+    let totalOutflowMinor = 0;
+    let earliestOccurredAt: Date | null = null;
+    let latestOccurredAt: Date | null = null;
+
+    for (const txn of posted) {
+      if (txn.type === "income") {
+        totalInflowMinor += txn.amountMinor;
+      } else {
+        totalOutflowMinor += txn.amountMinor;
+      }
+      if (earliestOccurredAt === null || txn.occurredAt < earliestOccurredAt) {
+        earliestOccurredAt = txn.occurredAt;
+      }
+      if (latestOccurredAt === null || txn.occurredAt > latestOccurredAt) {
+        latestOccurredAt = txn.occurredAt;
+      }
+    }
+
+    return ExportPreviewSchema.parse({
+      rowCount: posted.length,
+      earliestOccurredAt,
+      latestOccurredAt,
+      totalInflowMinor,
+      totalOutflowMinor
+    });
   }
 
   private async fetchPosted(userId: string, query: ExportCsvQuery): Promise<Transaction[]> {

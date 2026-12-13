@@ -26,11 +26,16 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ChangeEvent, DragEvent, ReactNode } from "react";
 
-import { AnimatedList, AnimatedListItem, SpotlightCard } from "@/components/bits";
+import {
+  AnimatedList,
+  AnimatedListItem,
+  BorderGlow,
+  CountUp,
+  SpotlightCard
+} from "@/components/bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DialogSurface } from "@/components/ui/dialog";
-import { PageHeader } from "@/components/ui/page-header";
 import { toast } from "@/lib/toast";
 
 import {
@@ -154,35 +159,78 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
     ...userAssets.map((a) => ({ value: a.id, label: a.name }))
   ];
 
+  const batchesList = batchesQuery.data ?? [];
+
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <Link
-          href="/assets"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Assets
-        </Link>
-        <PageHeader
-          eyebrow="Wealth / CAS import"
-          title="CAS Portfolio Import"
-          size="compact"
-          description="Import mutual fund holdings and transactions from CAMS / KFintech Consolidated Account Statements."
-          action={
-            activeBatchId !== undefined ? (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  setActiveBatchId(undefined);
-                  setFile(undefined);
-                }}
-              >
-                + Upload New Statement
-              </Button>
-            ) : undefined
-          }
-        />
+    <section className="space-y-5">
+      <BorderGlow className="w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/assets"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3 py-1 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Assets
+            </Link>
+            <div>
+              <p className="font-mono text-2xs font-semibold tracking-[1.4px] text-foreground-muted uppercase">
+                Wealth / CAS import
+              </p>
+              <h1 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
+                CAS Portfolio Import
+              </h1>
+            </div>
+          </div>
+
+          {activeBatchId !== undefined ? (
+            <Button
+              type="button"
+              variant="secondary"
+              className="rounded-full"
+              onClick={() => {
+                setActiveBatchId(undefined);
+                setFile(undefined);
+              }}
+            >
+              + Upload New Statement
+            </Button>
+          ) : null}
+        </div>
+      </BorderGlow>
+
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+        <SpotlightCard spotlightColor="var(--color-accent)" className="p-4">
+          <p className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
+            Tracked Assets
+          </p>
+          <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
+            <CountUp value={userAssets.length} />
+          </p>
+        </SpotlightCard>
+        <SpotlightCard spotlightColor="var(--color-chart-1)" className="p-4">
+          <p className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
+            CAS Batches
+          </p>
+          <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
+            <CountUp value={batchesList.length} />
+          </p>
+        </SpotlightCard>
+        <SpotlightCard spotlightColor="var(--color-income)" className="p-4">
+          <p className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
+            Committed Folios
+          </p>
+          <p className="tnum mt-1.5 font-mono text-2xl font-bold text-income">
+            <CountUp value={batchesList.filter((b) => b.status === "completed").length} />
+          </p>
+        </SpotlightCard>
+        <SpotlightCard spotlightColor="var(--color-chart-4)" className="p-4">
+          <p className="font-mono text-2xs font-semibold text-foreground-muted uppercase">
+            Active Batch Rows
+          </p>
+          <p className="tnum mt-1.5 font-mono text-2xl font-bold text-foreground">
+            <CountUp value={rows.length} />
+          </p>
+        </SpotlightCard>
       </div>
 
       {activeBatchId === undefined ? (
@@ -493,7 +541,7 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
           onConfirm={() => void handleDelete()}
         />
       )}
-    </div>
+    </section>
   );
 }
 

@@ -5,6 +5,7 @@ import {
   type BatchCategorizeTransactionsResult,
   type CreateTransaction,
   type ListTransactionsQuery,
+  type QuickPresetsResponse,
   type Transaction,
   type TransactionId,
   type TransactionInsights,
@@ -190,6 +191,10 @@ export class TransactionService {
 
   getOverview(userId: string, range: TransactionOverviewRange): Promise<TransactionOverview> {
     return this.transactions.getOverview(userId, range);
+  }
+
+  getQuickPresets(userId: string): Promise<QuickPresetsResponse> {
+    return this.transactions.getQuickPresets(userId);
   }
 
   async get(userId: string, transactionId: TransactionId): Promise<Transaction> {

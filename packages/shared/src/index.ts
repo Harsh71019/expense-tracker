@@ -404,11 +404,33 @@ export type {
   UpdateCategoryGroup
 } from "./category.js";
 export {
+  CategoriesOverviewQuerySchema,
+  CategoriesOverviewSchema,
+  CategoriesOverviewSummarySchema,
+  TopCategorySpendItemSchema
+} from "./category-overview.js";
+export type {
+  CategoriesOverview,
+  CategoriesOverviewQuery,
+  CategoriesOverviewSummary,
+  TopCategorySpendItem
+} from "./category-overview.js";
+export {
+  CategoryRuleHitCountSchema,
   CategoryRuleIdSchema,
   CategoryRuleSchema,
+  CategoryRuleUnmatchedMerchantSchema,
+  CategoryRulesOverviewSchema,
   CreateCategoryRuleSchema
 } from "./category-rule.js";
-export type { CategoryRule, CategoryRuleId, CreateCategoryRule } from "./category-rule.js";
+export type {
+  CategoryRule,
+  CategoryRuleHitCount,
+  CategoryRuleId,
+  CategoryRuleUnmatchedMerchant,
+  CategoryRulesOverview,
+  CreateCategoryRule
+} from "./category-rule.js";
 export { CategorySuggestionMethodSchema, CategorySuggestionSchema } from "./category-suggestion.js";
 export type { CategorySuggestion, CategorySuggestionMethod } from "./category-suggestion.js";
 export {
@@ -535,8 +557,8 @@ export type {
 } from "./dashboard.js";
 export { ErrorCodes } from "./errors/codes.js";
 export type { ErrorCode } from "./errors/codes.js";
-export { ExportCsvQuerySchema } from "./export.js";
-export type { ExportCsvQuery } from "./export.js";
+export { ExportCsvQuerySchema, ExportPreviewSchema } from "./export.js";
+export type { ExportCsvQuery, ExportPreview } from "./export.js";
 export { ProblemDetailsSchema, ProblemFieldErrorSchema } from "./errors/problem-details.js";
 export type { ProblemDetails, ProblemFieldError } from "./errors/problem-details.js";
 export {
@@ -689,6 +711,8 @@ export {
   DateFormatSchema,
   ImportBatchIdSchema,
   ImportBatchSchema,
+  ImportsOverviewSchema,
+  ImportsOverviewSummarySchema,
   ImportReconciliationSchema,
   ImportReconciliationSummarySchema,
   ImportFailureCodeSchema,
@@ -718,6 +742,8 @@ export type {
   ImportFailureCode,
   ImportReconciliation,
   ImportReconciliationSummary,
+  ImportsOverview,
+  ImportsOverviewSummary,
   ParsedRow,
   PreviewStagedRowsQuery,
   StagedRow,
@@ -1008,6 +1034,8 @@ export {
   TransfersOverviewSchema,
   UpdateTransactionSchema
 } from "./transaction.js";
+export { QuickPresetItemSchema, QuickPresetsResponseSchema } from "./transaction-quick-preset.js";
+export type { QuickPresetItem, QuickPresetsResponse } from "./transaction-quick-preset.js";
 export type {
   BatchCategorizeTransactions,
   BatchCategorizeTransactionsResult,

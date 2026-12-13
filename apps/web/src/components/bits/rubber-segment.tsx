@@ -15,7 +15,7 @@ export type RubberSegmentProps<T extends string> = Readonly<{
   onChange: (value: T) => void;
   ariaLabel: string;
   role?: "group" | "tablist";
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   className?: string;
 }>;
 
@@ -58,7 +58,11 @@ export function RubberSegment<T extends string>({
             onClick={() => onChange(option.value)}
             className={[
               "relative z-0 flex-1 rounded-full font-mono font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:flex-none",
-              size === "sm" ? "min-h-8 px-3 py-1 text-2xs" : "min-h-10 px-4 py-1.5 text-xs",
+              size === "sm"
+                ? "min-h-8 px-3 py-1 text-2xs"
+                : size === "md"
+                  ? "min-h-10 px-4 py-1.5 text-xs"
+                  : "min-h-11 px-4 py-2 text-sm",
               active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
             ].join(" ")}
           >

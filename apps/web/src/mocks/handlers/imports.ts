@@ -95,6 +95,21 @@ function parseRow(
 
 export function importHandlers(http: MockHttp, store: MockStore): HttpHandler[] {
   return [
+    http.get("/v1/imports/overview", ({ response }) => {
+      const batches = store.importBatches;
+      return response(200).json({
+        summary: {
+          totalBatches: batches.length,
+          committedBatches: batches.filter((b) => b.status === "committed").length,
+          revertedBatches: batches.filter((b) => b.status === "reverted").length,
+          failedBatches: batches.filter((b) => b.status === "failed").length,
+          totalRowsImported: batches.reduce((s, b) => s + b.stats.committed, 0),
+          totalRowsSkipped: batches.reduce((s, b) => s + b.stats.duplicates, 0)
+        },
+        batches
+      });
+    }),
+
     http.get("/v1/imports", ({ response }) => {
       return response(200).json(store.importBatches);
     }),

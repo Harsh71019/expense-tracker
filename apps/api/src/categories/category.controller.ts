@@ -5,19 +5,23 @@ import {
   Get,
   Headers,
   HttpCode,
+  Optional,
   Param,
   Patch,
   Post,
   Put,
   Query,
-  Res
+  Res,
+  ServiceUnavailableException
 } from "@nestjs/common";
 import {
+  CategoriesOverviewQuerySchema,
   CategoryIdSchema,
   CreateCategorySchema,
   ListCategoriesQuerySchema,
   UpdateCategorySchema,
   UpdateCategoryGroupSchema,
+  type CategoriesOverview,
   type Category
 } from "@treasury-ops/shared";
 import type { Response } from "express";
@@ -26,6 +30,7 @@ import { z } from "zod";
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
 import { CurrentUser } from "../auth/current-user.decorator.js";
 import { RequireScopes } from "../auth/require-scopes.decorator.js";
+import { CategoryOverviewService } from "./category-overview.service.js";
 import { CategoryService } from "./category.service.js";
 import { CategoryMutationService } from "./category-mutation.service.js";
 
@@ -35,7 +40,8 @@ const IdempotencyKeySchema = z.string().uuid();
 export class CategoryController {
   constructor(
     private readonly categories: CategoryService,
-    private readonly mutations?: CategoryMutationService
+    private readonly mutations?: CategoryMutationService,
+    @Optional() private readonly overviewService?: CategoryOverviewService
   ) {}
   @Post()
   async create(
@@ -52,6 +58,18 @@ export class CategoryController {
     }
     return result.result;
   }
+  @Get("overview")
+  overview(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown = {}
+  ): Promise<CategoriesOverview> {
+    if (this.overviewService === undefined) {
+      throw new ServiceUnavailableException("Category overview service is unavailable.");
+    }
+    const parsed = CategoriesOverviewQuerySchema.parse(query);
+    return this.overviewService.getOverview(user.id, parsed.period);
+  }
+
   @Get()
   @RequireScopes({ categories: ["read"] })
   list(@CurrentUser() user: AuthenticatedUser, @Query() query: unknown = {}): Promise<Category[]> {

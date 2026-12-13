@@ -434,6 +434,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/imports/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getImportsOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/imports": {
     parameters: {
       query?: never;
@@ -1213,6 +1229,22 @@ export interface paths {
     };
     trace?: never;
   };
+  "/v1/categories/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getCategoriesOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/categories": {
     parameters: {
       query?: never;
@@ -1796,6 +1828,22 @@ export interface paths {
     };
     trace?: never;
   };
+  "/v1/category-rules/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getCategoryRulesOverview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/category-rules": {
     parameters: {
       query?: never;
@@ -2050,6 +2098,22 @@ export interface paths {
       cookie?: never;
     };
     get: operations["getTransactionInsights"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/transactions/quick-presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getTransactionQuickPresets"];
     put?: never;
     post?: never;
     delete?: never;
@@ -3070,6 +3134,22 @@ export interface paths {
         };
       };
     };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/export/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getExportPreview"];
     put?: never;
     post?: never;
     delete?: never;
@@ -10104,6 +10184,79 @@ export interface components {
         }[];
       }[];
     };
+    ImportsOverview: {
+      summary: {
+        totalBatches: number;
+        committedBatches: number;
+        revertedBatches: number;
+        failedBatches: number;
+        totalRowsImported: number;
+        totalRowsSkipped: number;
+      };
+      batches: {
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: uuid */
+        accountId: string;
+        filename: string;
+        fileHash: string;
+        mapping: {
+          date: string;
+          description: string;
+          /** @enum {string} */
+          dateFormat: "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY-MM-DD";
+          /** @enum {string} */
+          amountConvention: "single_signed" | "debit_credit_cols";
+          amount?: string;
+          debit?: string;
+          credit?: string;
+          reference?: string;
+          balance?: string;
+        };
+        reconciliation?: {
+          periodFrom: string;
+          periodThrough: string;
+          referenceColumn?: string;
+          balanceColumn: string;
+          statementOpeningBalanceMinor?: number;
+          statementClosingBalanceMinor?: number;
+          balanceChainValid?: boolean;
+          balanceProblemRows?: number[];
+        };
+        /** @enum {string} */
+        status:
+          | "pending"
+          | "pending_parse"
+          | "parsing"
+          | "staged"
+          | "commit_queued"
+          | "committing"
+          | "committed"
+          | "revert_queued"
+          | "reverting"
+          | "reverted"
+          | "failed";
+        /** @enum {string} */
+        failureCode?: "invalid_csv" | "parse_retries_exhausted";
+        /** Format: date-time */
+        failedAt?: string | null;
+        stats: {
+          total: number;
+          staged: number;
+          duplicates: number;
+          committed: number;
+        };
+        /** Format: date-time */
+        committedAt?: string | null;
+        /** Format: date-time */
+        revertedAt?: string | null;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+    };
     ImportBatch: {
       /** Format: uuid */
       id: string;
@@ -10378,6 +10531,136 @@ export interface components {
       isDuplicate: boolean;
       include: boolean;
     };
+    CategoriesOverview: {
+      period: string;
+      summary: {
+        activeCount: number;
+        archivedCount: number;
+        expenseCount: number;
+        incomeCount: number;
+        uncategorizedTxnCount: number;
+        uncategorizedSpentMinor: number;
+        ruleCoveredCount: number;
+        budgetedCount: number;
+      };
+      categories: {
+        name: string;
+        /** @enum {string} */
+        kind: "expense" | "income";
+        /** Format: uuid */
+        parentId?: string;
+        icon?: string;
+        color?: string;
+        /** @enum {string} */
+        group?: "essential" | "lifestyle";
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        isArchived: boolean;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
+      rollup: {
+        userId: string;
+        month: string;
+        byCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        byAccount: {
+          /** Format: uuid */
+          accountId: string;
+          netMinor: number;
+        }[];
+        totalExpenseMinor: number;
+        totalIncomeMinor: number;
+        totalCashOutflowMinor: number;
+        totalConsumptionMinor: number;
+        totalAssetFundingMinor: number;
+        consumptionByCategory: {
+          /** Format: uuid */
+          categoryId?: string;
+          spentMinor: number;
+          incomeMinor: number;
+          txnCount: number;
+        }[];
+        formulaVersion: number;
+        /** Format: date-time */
+        computedAt: string | null;
+      } | null;
+      budgets: {
+        budget: {
+          /** Format: uuid */
+          id: string;
+          userId: string;
+          /** Format: uuid */
+          categoryId: string;
+          limitMinor: number;
+          isArchived: boolean;
+          /** Format: date-time */
+          createdAt: string | null;
+          /** Format: date-time */
+          updatedAt: string | null;
+        };
+        category: {
+          /** Format: uuid */
+          id: string;
+          name: string;
+          icon: string | null;
+          color: string | null;
+          isArchived: boolean;
+        };
+        spentMinor: number;
+        remainingMinor: number;
+        utilizationBps: number;
+        pace: {
+          /** @enum {string} */
+          method: "historical_curve" | "linear_calendar" | "abstain";
+          /** @enum {number} */
+          version: 1;
+          /** Format: date-time */
+          asOf: string | null;
+          /** Format: date-time */
+          inputWatermark: string | null;
+          historyMonths: number;
+          isSufficient: boolean;
+          evidence: (
+            "eligible_history" | "insufficient_history" | "ineffective_budget" | "resource_limit"
+          )[];
+          confidenceBps: number;
+          expectedSpentMinor: number | null;
+          paceDeltaMinor: number | null;
+          paceRatioBps: number | null;
+          projectedMonthEndMinor: number | null;
+          projectedRangeLowMinor: number | null;
+          projectedRangeHighMinor: number | null;
+          projectedUtilizationBps: number | null;
+        };
+        /** @enum {string} */
+        state: "under" | "approaching" | "reached";
+        isEffective: boolean;
+      }[];
+      ruleHitCounts: {
+        /** Format: uuid */
+        categoryId: string;
+        ruleCount: number;
+      }[];
+      topSpendingCategories: {
+        /** Format: uuid */
+        categoryId: string;
+        name: string;
+        color: string | null;
+        spentMinor: number;
+        limitMinor: number | null;
+        utilizationBps: number | null;
+        txnCount: number;
+      }[];
+    };
     Category: {
       name: string;
       /** @enum {string} */
@@ -10396,6 +10679,37 @@ export interface components {
       createdAt: string | null;
       /** Format: date-time */
       updatedAt: string | null;
+    };
+    CategoryRulesOverview: {
+      totalRules: number;
+      activeCategoryCount: number;
+      coveredCategoryCount: number;
+      coveragePercent: number;
+      recentExpenseCount: number;
+      autoMatchedCount: number;
+      autoMatchRatePct: number;
+      ruleHitCounts: {
+        /** Format: uuid */
+        ruleId: string;
+        hitCount: number;
+      }[];
+      topUnmatchedMerchants: {
+        description: string;
+        count: number;
+        totalMinor: number;
+      }[];
+      rules: {
+        pattern: string;
+        /** Format: uuid */
+        categoryId: string;
+        /** Format: uuid */
+        id: string;
+        userId: string;
+        /** Format: date-time */
+        createdAt: string | null;
+        /** Format: date-time */
+        updatedAt: string | null;
+      }[];
     };
     CategoryRule: {
       pattern: string;
@@ -10521,6 +10835,22 @@ export interface components {
         transactionCount: number;
       } | null;
       lifetimeTransactionCount: number;
+    };
+    QuickPresetsResponse: {
+      presets: {
+        id: string;
+        /** @enum {string} */
+        type: "expense" | "income";
+        description: string;
+        amountMinor: number;
+        /** Format: uuid */
+        accountId: string;
+        accountName: string;
+        /** Format: uuid */
+        categoryId: string | null;
+        categoryName: string | null;
+        frequencyCount: number;
+      }[];
     };
     TransactionOverview: {
       /** @enum {string} */
@@ -11802,6 +12132,15 @@ export interface components {
         totalIncomeMinor: number;
         totalTxnCount: number;
       }[];
+    };
+    ExportPreview: {
+      rowCount: number;
+      /** Format: date-time */
+      earliestOccurredAt: string | null;
+      /** Format: date-time */
+      latestOccurredAt: string | null;
+      totalInflowMinor: number;
+      totalOutflowMinor: number;
     };
     UserProfile: {
       userId: string;
@@ -16317,6 +16656,53 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  getImportsOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Import batches summary & list */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImportsOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   listTransactions: {
     parameters: {
       query?: {
@@ -16530,6 +16916,102 @@ export interface operations {
       };
     };
   };
+  getCategoriesOverview: {
+    parameters: {
+      query?: {
+        period?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Categories with monthly spend, rule coverage, and budget metrics */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoriesOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getCategoryRulesOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Category rules with 90d auto-match rate and unmatched merchants */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoryRulesOverview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   queryCategoryRecommendations: {
     parameters: {
       query?: never;
@@ -16604,6 +17086,53 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TransactionInsights"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  getTransactionQuickPresets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Frequent recent transaction presets for quick entry */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuickPresetsResponse"];
         };
       };
       /** @description Unauthenticated */
@@ -18565,6 +19094,66 @@ export interface operations {
       };
     };
   };
+  getExportPreview: {
+    parameters: {
+      query?: {
+        accountId?: string;
+        categoryId?: string;
+        uncategorized?: "true" | "false";
+        includeSubcategories?: "true" | "false";
+        from?: string | null;
+        to?: string | null;
+        amountMinor?: number;
+        minAmountMinor?: number;
+        maxAmountMinor?: number;
+        sort?: "date_desc" | "date_asc" | "amount_desc" | "amount_asc";
+        q?: string;
+        tag?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description CSV export preview metrics (row count, date span, totals) */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExportPreview"];
+        };
+      };
+      /** @description Unauthenticated */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Validation failed */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Internal error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
   getSpendingWarningsOverview: {
     parameters: {
       query?: never;
@@ -19887,7 +20476,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T11:13:00.651Z
+           * @default 2026-12-13T17:28:47.907Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

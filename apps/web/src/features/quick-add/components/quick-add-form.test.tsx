@@ -37,6 +37,9 @@ vi.mock("../hooks/use-create-txn", () => ({
     isSuccess: mocks.success
   })
 }));
+vi.mock("../hooks/use-quick-presets", () => ({
+  useQuickPresets: () => ({ data: undefined })
+}));
 vi.mock("./account-setup", () => ({ AccountSetup: () => <h1>No accounts yet</h1> }));
 
 describe("QuickAddForm", () => {

@@ -7,6 +7,28 @@ import type { MockHttp, MockStore } from "./types";
 
 export function categoryHandlers(http: MockHttp, store: MockStore): HttpHandler[] {
   return [
+    http.get("/v1/categories/overview", ({ response }) => {
+      const active = store.categories.filter((c) => !c.isArchived);
+      return response(200).json({
+        period: "2026-07",
+        summary: {
+          activeCount: active.length,
+          archivedCount: store.categories.length - active.length,
+          expenseCount: active.filter((c) => c.kind === "expense").length,
+          incomeCount: active.filter((c) => c.kind === "income").length,
+          uncategorizedTxnCount: 0,
+          uncategorizedSpentMinor: 0,
+          ruleCoveredCount: 0,
+          budgetedCount: 0
+        },
+        categories: store.categories,
+        rollup: null,
+        budgets: [],
+        ruleHitCounts: [],
+        topSpendingCategories: []
+      });
+    }),
+
     http.get("/v1/categories", ({ request, response }) => {
       const includeArchived = new URL(request.url).searchParams.get("includeArchived") === "true";
       return response(200).json(

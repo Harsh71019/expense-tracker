@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
   MonthSchema,
+  QuickPresetsResponseSchema,
   TransactionInsightsSchema,
   TransactionOverviewSchema,
   TransactionSchema,
@@ -14,6 +15,8 @@ import {
   type ListTransactionsQuery,
   type Month,
   type ParsedRow,
+  type QuickPresetItem,
+  type QuickPresetsResponse,
   type Transaction,
   type TransactionInsights,
   type TransactionOverview,
@@ -29,6 +32,7 @@ import { z } from "zod";
 import { DATABASE_CONNECTION } from "../common/db/db.module.js";
 import type { DrizzleDb } from "../common/db/db.module.js";
 import {
+  accounts,
   assetFundings,
   categories,
   recurringReconciliations,
@@ -659,6 +663,85 @@ export class TransactionRepository {
               occurredAt: highest.occurredAt
             }
     });
+  }
+
+  async getQuickPresets(userId: string, now = new Date()): Promise<QuickPresetsResponse> {
+    const windowStart = new Date(now.getTime() - 90 * 86_400_000);
+    const [recentRows, accountRows, categoryRows] = await Promise.all([
+      this.db
+        .select({
+          description: transactions.description,
+          type: transactions.type,
+          amountMinor: transactions.amountMinor,
+          accountId: transactions.accountId,
+          categoryId: transactions.categoryId,
+          occurredAt: transactions.occurredAt
+        })
+        .from(transactions)
+        .where(
+          and(
+            eq(transactions.userId, userId),
+            eq(transactions.status, "posted"),
+            eq(transactions.purpose, "ordinary"),
+            sql`${transactions.transferGroupId} IS NULL`,
+            gte(transactions.occurredAt, windowStart)
+          )
+        )
+        .orderBy(desc(transactions.occurredAt))
+        .limit(500),
+      this.db
+        .select({ id: accounts.id, name: accounts.name, isArchived: accounts.isArchived })
+        .from(accounts)
+        .where(eq(accounts.userId, userId)),
+      this.db
+        .select({ id: categories.id, name: categories.name })
+        .from(categories)
+        .where(eq(categories.userId, userId))
+    ]);
+
+    const activeAccountName = new Map(
+      accountRows.filter((a) => !a.isArchived).map((a) => [a.id, a.name])
+    );
+    const categoryName = new Map(categoryRows.map((c) => [c.id, c.name]));
+
+    const grouped = new Map<string, { item: QuickPresetItem; latestMs: number }>();
+    for (const row of recentRows) {
+      const accountName = activeAccountName.get(row.accountId);
+      if (accountName === undefined) continue;
+      const trimmed = row.description.trim();
+      if (trimmed.length === 0) continue;
+      const key = `${row.type}:${trimmed.toLowerCase()}:${row.accountId}:${row.categoryId ?? "none"}`;
+      const existing = grouped.get(key);
+      if (existing === undefined) {
+        grouped.set(key, {
+          item: {
+            id: key,
+            type: row.type,
+            description: trimmed,
+            amountMinor: row.amountMinor,
+            accountId: row.accountId,
+            accountName,
+            categoryId: row.categoryId,
+            categoryName:
+              row.categoryId === null ? null : (categoryName.get(row.categoryId) ?? null),
+            frequencyCount: 1
+          },
+          latestMs: row.occurredAt.getTime()
+        });
+      } else {
+        existing.item = {
+          ...existing.item,
+          frequencyCount: existing.item.frequencyCount + 1
+        };
+      }
+    }
+
+    const presets = [...grouped.values()]
+      .sort((a, b) => b.item.frequencyCount - a.item.frequencyCount || b.latestMs - a.latestMs)
+      .slice(0, 6)
+      .map((entry) => entry.item);
+
+    return QuickPresetsResponseSchema.parse({ presets });
   }
 
   /**

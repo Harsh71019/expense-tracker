@@ -115,37 +115,37 @@ Commit `ab1fc61` applied a baseline glass/React Bits pass across older component
 
 ### Priority C — Operations, Ingestion & Tools
 
-- [ ] **`/add`** (`apps/web/src/app/(app)/add/page.tsx`, `apps/web/src/features/quick-add/components/quick-add-form.tsx`)
+- [x] **`/add`** (`apps/web/src/app/(app)/add/page.tsx`, `apps/web/src/features/quick-add/components/quick-add-form.tsx`)
   - *Current state:* Legacy `PageHeader` + `QuickAddForm`.
   - *New API ideas:* Optional `GET /v1/transactions/quick-presets` (recent/frequent merchant + category + account combinations for 1-tap prefill).
   - *New UI ideas:* Compact header + `RubberSegment` mode toggle (`Expense`/`Income`/`Investment`/`Transfer`) + quick-preset chips + glass entry card.
 
-- [ ] **`/review`** (`apps/web/src/app/(app)/review/page.tsx`, `apps/web/src/features/review-inbox/components/review-inbox-page.tsx`)
+- [x] **`/review`** (`apps/web/src/app/(app)/review/page.tsx`, `apps/web/src/features/review-inbox/components/review-inbox-page.tsx`)
   - *Current state:* Legacy `PageHeader` + `RubberSegment` + `StatCard`s.
   - *New API ideas:* Batch approve/dismiss endpoint (if missing) + summary metrics (avg resolution time, rule-match coverage %).
   - *New UI ideas:* Compact bar + 4-card `SpotlightCard` KPI strip + split triage view (`AnimatedList` queue on left, transaction context + suggested rule on right).
 
-- [ ] **`/categories`** (`apps/web/src/app/(app)/categories/page.tsx`, `apps/web/src/features/categories/components/category-manager.tsx`)
+- [x] **`/categories`** (`apps/web/src/app/(app)/categories/page.tsx`, `apps/web/src/features/categories/components/category-manager.tsx`)
   - *Current state:* Legacy `PageHeader` + category cards.
   - *New API ideas:* `GET /v1/categories/overview?period=YYYY-MM` (combines categories, monthly spend/budget utilization, uncategorized count, and rule hit counts in one call).
   - *New UI ideas:* Compact bar + `RubberSegment` (`All`/`Expense`/`Income`/`Investment`) + 4 KPI cards + Recharts top-category bar chart + glass category cards.
 
-- [ ] **`/category-rules`** (`apps/web/src/app/(app)/category-rules/page.tsx`, `apps/web/src/features/category-rules/components/category-rule-manager.tsx`)
+- [x] **`/category-rules`** (`apps/web/src/app/(app)/category-rules/page.tsx`, `apps/web/src/features/category-rules/components/category-rule-manager.tsx`)
   - *Current state:* Legacy `PageHeader` + rule rows + inline tester.
   - *New API ideas:* `GET /v1/category-rules/overview` (total rules, % of last 90d transactions auto-categorized, top unmatched merchants, per-rule hit counts).
   - *New UI ideas:* KPI strip (Auto-Match Rate %, Active Rules, Unmatched Merchants) + 2-column workspace (rules list + live pattern tester / suggested rules drawer).
 
-- [ ] **`/imports`** (`apps/web/src/app/(app)/imports/page.tsx`, `apps/web/src/features/imports/components/import-wizard.tsx`)
+- [x] **`/imports`** (`apps/web/src/app/(app)/imports/page.tsx`, `apps/web/src/features/imports/components/import-wizard.tsx`)
   - *Current state:* Legacy `PageHeader` + stepper + batch list.
   - *New API ideas:* `GET /v1/imports/overview` (total batches, rows imported, deduped rows, failed batches).
   - *New UI ideas:* Glass upload dropzone hero + 4 KPI cards + pill stepper + `AnimatedList` import history.
 
-- [ ] **`/portfolio-import`** (`apps/web/src/app/(app)/portfolio-import/page.tsx`, `apps/web/src/features/portfolio-imports/components/portfolio-import-wizard.tsx`)
+- [x] **`/portfolio-import`** (`apps/web/src/app/(app)/portfolio-import/page.tsx`, `apps/web/src/features/portfolio-imports/components/portfolio-import-wizard.tsx`)
   - *Current state:* Raw `<main>` wrapper + wizard.
   - *New API ideas:* Preview diff summary (new folios, matched assets, valuation delta).
   - *New UI ideas:* Align shell/header with `/assets` + CAS dropzone hero + preview diff KPI strip.
 
-- [ ] **`/export`** (`apps/web/src/app/(app)/export/page.tsx`, `apps/web/src/features/export/components/export-csv-form.tsx`)
+- [x] **`/export`** (`apps/web/src/app/(app)/export/page.tsx`, `apps/web/src/features/export/components/export-csv-form.tsx`)
   - *Current state:* Legacy `PageHeader` + form.
   - *New API ideas:* `GET /v1/export/preview` (row count, date span, total inflow/outflow estimate before download).
   - *New UI ideas:* Compact header + bento preset cards (`This Month`, `FY Tax Pack`, `Full Ledger`) + live preview KPI strip + pill download button.

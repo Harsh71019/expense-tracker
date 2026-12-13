@@ -19,6 +19,7 @@ import {
   TransactionOverviewQuerySchema,
   UpdateTransactionSchema,
   type BatchCategorizeTransactionsResult,
+  type QuickPresetsResponse,
   type Transaction,
   type TransactionInsights,
   type TransactionOverview,
@@ -59,6 +60,11 @@ export class TransactionController {
   ): Promise<TransactionOverview> {
     const { range } = TransactionOverviewQuerySchema.parse(query);
     return this.transactions.getOverview(user.id, range);
+  }
+
+  @Get("quick-presets")
+  quickPresets(@CurrentUser() user: AuthenticatedUser): Promise<QuickPresetsResponse> {
+    return this.transactions.getQuickPresets(user.id);
   }
 
   @Get(":transactionId")

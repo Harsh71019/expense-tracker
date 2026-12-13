@@ -33,6 +33,7 @@ export const qk = {
   transactionInsights: () => [...transactionRoot, "insights"] as const,
   transactionOverview: (range: TransactionOverviewRange) =>
     [...transactionRoot, "overview", range] as const,
+  transactionQuickPresets: () => [...transactionRoot, "quick-presets"] as const,
   transfers: () => ["transfers"] as const,
   transfersOverview: (range: TransfersOverviewRange) => ["transfers", "overview", range] as const,
   goals: () => goalRoot,
@@ -64,6 +65,7 @@ export const qk = {
   emiList: (filters: Partial<ListEmiPlansQuery>) => [...emiRoot, "list", filters] as const,
   emiDetail: (emiId: string) => [...emiRoot, "detail", emiId] as const,
   categories: () => ["categories"] as const,
+  categoriesOverview: (period?: string) => ["categories", "overview", period ?? "current"] as const,
   categoryList: (includeArchived: boolean) => ["categories", "list", { includeArchived }] as const,
   categoryRecommendations: () => ["category-recommendations"] as const,
   categoryRecommendationQuery: (
@@ -76,6 +78,7 @@ export const qk = {
     }>
   ) => ["category-recommendations", "query", input] as const,
   categoryRules: () => ["category-rules"] as const,
+  categoryRulesOverview: () => ["category-rules", "overview"] as const,
   recurringRules: () => ["recurring-rules"] as const,
   recurringOverview: () => ["recurring-rules", "overview"] as const,
   recurringStats: () => ["recurring-rules", "stats"] as const,
@@ -99,6 +102,7 @@ export const qk = {
     [...receivableRoot, "detail", receivableId, "events"] as const,
   receivableLinkCandidates: () => [...receivableRoot, "link-candidates"] as const,
   importBatches: () => ["import-batches"] as const,
+  importsOverview: () => ["import-batches", "overview"] as const,
   importPreview: (batchId: string) => ["import-preview", batchId] as const,
   importReconciliation: (batchId: string) => ["import-reconciliation", batchId] as const,
   importMapping: (accountId: string) => ["import-mapping", accountId] as const,

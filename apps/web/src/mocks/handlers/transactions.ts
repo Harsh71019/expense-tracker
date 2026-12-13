@@ -70,6 +70,10 @@ function matchesFilters(
 
 export function transactionHandlers(http: MockHttp, store: MockStore): HttpHandler[] {
   return [
+    http.get("/v1/transactions/quick-presets", ({ response }) => {
+      return response(200).json({ presets: [] });
+    }),
+
     http.get("/v1/transactions/insights", ({ response }) => {
       const month = istDate(new Date().toISOString()).slice(0, 7);
       const monthly = store.transactions.filter(

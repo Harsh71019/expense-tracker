@@ -79,6 +79,9 @@ vi.mock("@/features/quick-add", () => ({
   getAccounts: async () => mocks.accounts,
   useCreateTxn: () => ({ mutateAsync: async () => ({}), isPending: false })
 }));
+vi.mock("@/features/quick-add/server/get-quick-presets", () => ({
+  getQuickPresets: async () => null
+}));
 vi.mock("@/features/accounts", () => ({
   useAccounts: () => ({ data: mocks.accounts }),
   useCreateAccount: () => ({ mutateAsync: async () => ({}), isPending: false })
@@ -166,6 +169,9 @@ vi.mock("@/features/dashboard/hooks/use-investments", () => ({
   useInvestments: () => ({ data: mocks.investments })
 }));
 vi.mock("@/features/categories/server/get-categories", () => ({ getCategories: async () => [] }));
+vi.mock("@/features/categories/server/get-categories-overview", () => ({
+  getCategoriesOverview: async () => null
+}));
 vi.mock("@/features/assets/server/get-assets", () => ({ getAssets: async () => [] }));
 vi.mock("@/features/assets/server/get-assets-overview", () => ({
   getAssetsOverview: async () => null
@@ -568,7 +574,7 @@ describe("route shells", () => {
   });
 
   it("renders each planned ledger route with its appropriate placeholder", async () => {
-    render(<AddTransactionPage />);
+    render(await AddTransactionPage());
     expect(screen.getByRole("heading", { name: "Quick add" })).toBeVisible();
 
     render(await TransactionsPage({ searchParams: Promise.resolve({}) }));

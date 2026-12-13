@@ -23,6 +23,7 @@ import {
   type AccountImportMapping,
   type ImportBatch,
   type ImportReconciliationSummary,
+  type ImportsOverview,
   type StagedRow,
   type StagedRowPage
 } from "@treasury-ops/shared";
@@ -95,6 +96,11 @@ export class ImportsController {
           );
     response.setHeader("Location", `/api/v1/imports/${batch.id}`);
     return batch;
+  }
+
+  @Get("overview")
+  overview(@CurrentUser() user: AuthenticatedUser): Promise<ImportsOverview> {
+    return this.imports.getOverview(user.id);
   }
 
   @Get()

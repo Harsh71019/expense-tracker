@@ -28,6 +28,21 @@ function csvCell(value: string): string {
 
 export function exportHandlers(http: MockHttp, store: MockStore): HttpHandler[] {
   return [
+    http.get("/v1/export/preview", ({ response }) => {
+      const posted = store.transactions.filter((t) => t.status === "posted");
+      return response(200).json({
+        rowCount: posted.length,
+        earliestOccurredAt: posted.at(-1)?.occurredAt ?? null,
+        latestOccurredAt: posted[0]?.occurredAt ?? null,
+        totalInflowMinor: posted
+          .filter((t) => t.type === "income")
+          .reduce((s, t) => s + t.amountMinor, 0),
+        totalOutflowMinor: posted
+          .filter((t) => t.type === "expense")
+          .reduce((s, t) => s + t.amountMinor, 0)
+      });
+    }),
+
     http.get("/v1/export/csv", ({ query, response }) => {
       const accountId = query.get("accountId");
       const categoryId = query.get("categoryId");

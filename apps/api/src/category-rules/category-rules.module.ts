@@ -6,6 +6,7 @@ import { CategoryRuleController } from "./category-rule.controller.js";
 import { CategoryRuleRepository } from "./category-rule.repository.js";
 import { CategoryRuleService } from "./category-rule.service.js";
 import { CategoryRuleMutationService } from "./category-rule-mutation.service.js";
+import { CategoryRulesOverviewService } from "./category-rules-overview.service.js";
 import { CategorySuggestionRepository } from "./category-suggestion.repository.js";
 import { CategorySuggestionService } from "./category-suggestion.service.js";
 
@@ -16,9 +17,10 @@ import { CategorySuggestionService } from "./category-suggestion.service.js";
     CategoryRuleRepository,
     CategoryRuleService,
     CategoryRuleMutationService,
+    CategoryRulesOverviewService,
     CategorySuggestionRepository,
     CategorySuggestionService
   ],
-  exports: [CategoryRuleRepository, CategorySuggestionService]
+  exports: [CategoryRuleRepository, CategorySuggestionService, CategoryRulesOverviewService]
 })
 export class CategoryRulesModule {}

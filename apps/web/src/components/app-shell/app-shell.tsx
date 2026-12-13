@@ -39,7 +39,6 @@ import { Aurora, LineSidebar, type LineSidebarGroup } from "@/components/bits";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { KeyboardShortcutsDialog } from "@/components/ui/keyboard-shortcuts-dialog";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { CreateTxnSheet } from "@/features/transactions/components/create-txn-sheet";
 import { usePrivacy } from "@/lib/privacy/privacy-context";
 import type { Theme } from "@/lib/theme";
@@ -256,23 +255,6 @@ export function AppShell({ email, theme, children }: AppShellProps): ReactNode {
 
           {/* Footer controls */}
           <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
-            <div className={`flex items-center gap-2 ${compact ? "flex-col" : ""}`}>
-              <ThemeToggle current={theme} compact={compact} />
-              <button
-                type="button"
-                onClick={togglePrivacyMode}
-                aria-label={privacyMode ? "Show amounts" : "Hide amounts"}
-                aria-pressed={privacyMode}
-                title={privacyMode ? "Show amounts (⌘P)" : "Hide amounts (⌘P)"}
-                className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-surface-muted/45 text-xs font-medium text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  compact ? "h-11 w-11" : "h-10 min-w-0 flex-1 px-3"
-                }`}
-              >
-                <PrivacyIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {compact ? null : <span>{privacyMode ? "Hidden" : "Visible"}</span>}
-              </button>
-            </div>
-
             <Link
               href="/settings"
               title={email}
@@ -314,11 +296,11 @@ export function AppShell({ email, theme, children }: AppShellProps): ReactNode {
                 type="button"
                 onClick={togglePrivacyMode}
                 aria-label={privacyMode ? "Show amounts" : "Hide amounts"}
+                aria-pressed={privacyMode}
                 className="glass-card grid h-9 w-9 place-items-center rounded-full text-foreground-muted"
               >
                 <PrivacyIcon className="h-4 w-4" aria-hidden="true" />
               </button>
-              <ThemeToggle current={theme} compact />
               <button
                 type="button"
                 onClick={() => setShowCreateSheet(true)}
@@ -330,10 +312,25 @@ export function AppShell({ email, theme, children }: AppShellProps): ReactNode {
             </div>
           </header>
 
+          {/* Desktop top-right utility bar */}
+          <div className="hidden items-center justify-end px-4 pt-4 sm:px-6 md:flex lg:px-8 xl:px-10">
+            <button
+              type="button"
+              onClick={togglePrivacyMode}
+              aria-label={privacyMode ? "Show amounts" : "Hide amounts"}
+              aria-pressed={privacyMode}
+              title={privacyMode ? "Show amounts (⌘P)" : "Hide amounts (⌘P)"}
+              className="glass-card inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-medium text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <PrivacyIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{privacyMode ? "Hidden" : "Visible"}</span>
+            </button>
+          </div>
+
           <main
             id="main-content"
             tabIndex={-1}
-            className="app-main-mobile-padding w-full flex-1 px-4 pt-5 sm:px-6 lg:px-8 xl:px-10 outline-none"
+            className="app-main-mobile-padding w-full flex-1 px-4 pt-5 sm:px-6 md:pt-2 lg:px-8 xl:px-10 outline-none"
           >
             {children}
           </main>

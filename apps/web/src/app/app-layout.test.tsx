@@ -24,7 +24,6 @@ vi.mock("@/lib/theme-server", () => ({ getStoredTheme: async () => "light" }));
 vi.mock("@/components/mobile-bottom-nav", () => ({
   MobileBottomNav: () => <nav>Mobile navigation</nav>
 }));
-vi.mock("@/components/ui/theme-toggle", () => ({ ThemeToggle: () => <button>Theme</button> }));
 vi.mock("@/features/transactions/components/create-txn-sheet", () => ({
   CreateTxnSheet: () => null
 }));

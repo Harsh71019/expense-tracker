@@ -399,6 +399,7 @@ export class DashboardService {
       currentSalaryVersion,
       prevSalaryVersion,
       investedMap,
+      categoryInvestedMap,
       rules,
       billsPage
     ] = await Promise.all([
@@ -407,6 +408,7 @@ export class DashboardService {
       this.financialProfiles.findEffectiveSalaryVersion(userId, asOf),
       this.financialProfiles.findEffectiveSalaryVersion(userId, istMonthEndInstant(prevMonth)),
       this.dashboard.investedByMonth(userId, prevStart, monthEnd),
+      this.dashboard.categoryInvestedByMonth(userId, prevStart, monthEnd),
       this.recurringRules.list(userId),
       this.bills.findMany(userId, { limit: 200 })
     ]);
@@ -427,8 +429,16 @@ export class DashboardService {
     const prevSalaryMinor =
       prevSalaryVersion !== null ? prevSalaryVersion.netMonthlySalaryMinor : prevActualIncomeMinor;
 
-    const spentMinor = currentRollup?.totalConsumptionMinor ?? 0;
-    const prevSpentMinor = prevRollup?.totalConsumptionMinor ?? 0;
+    const categoryInvestedMinor = categoryInvestedMap.get(month) ?? 0;
+    const prevCategoryInvestedMinor = categoryInvestedMap.get(prevMonth) ?? 0;
+    const spentMinor = Math.max(
+      0,
+      (currentRollup?.totalConsumptionMinor ?? 0) - categoryInvestedMinor
+    );
+    const prevSpentMinor = Math.max(
+      0,
+      (prevRollup?.totalConsumptionMinor ?? 0) - prevCategoryInvestedMinor
+    );
     const investedMinor = investedMap.get(month) ?? 0;
     const prevInvestedMinor = investedMap.get(prevMonth) ?? 0;
 

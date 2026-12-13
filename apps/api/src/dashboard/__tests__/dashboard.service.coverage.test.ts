@@ -47,6 +47,7 @@ function createService(overrides: Overrides = {}) {
         assetsValueMinorAsOf: vi.fn().mockResolvedValue(0),
         receivablesOutstandingMinorAsOf: vi.fn().mockResolvedValue(0),
         investedByMonth: vi.fn().mockResolvedValue(new Map()),
+        categoryInvestedByMonth: vi.fn().mockResolvedValue(new Map()),
         accountSpendDaily: vi.fn().mockResolvedValue(new Map()),
         accountSpendMonthly: vi.fn().mockResolvedValue(new Map())
       } satisfies Record<string, unknown>),

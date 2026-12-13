@@ -10,6 +10,7 @@ import {
   assetFundings,
   assets,
   assetValuations,
+  categories,
   receivableEvents,
   receivables,
   transactions
@@ -17,6 +18,7 @@ import {
 import { isActiveAssetFunding } from "../common/db/asset-funding-active.js";
 
 const IST_TIME_ZONE = "Asia/Kolkata";
+const INVESTMENT_ROOT_NAMES = new Set(["investment", "investments"]);
 
 export type DailyCashflow = Readonly<{ expenseMinor: number; incomeMinor: number }>;
 export type DailyConsumption = Readonly<{ expenseMinor: number }>;
@@ -25,6 +27,48 @@ export type AccountDaySpend = Readonly<{ amountMinor: number; txnCount: number }
 @Injectable()
 export class DashboardRepository {
   constructor(@Inject(DATABASE_CONNECTION) private readonly db: DrizzleDb) {}
+
+  /**
+   * Resolves all category IDs belonging to an "Investment" / "Investments"
+   * root category (including any child categories beneath it) so SIP/FD/MF
+   * transactions tagged with an Investment category count as invested rather
+   * than consumption spending.
+   */
+  async investmentCategoryIds(userId: string): Promise<string[]> {
+    const rows = await this.db
+      .select({
+        id: categories.id,
+        name: categories.name,
+        parentId: categories.parentId
+      })
+      .from(categories)
+      .where(eq(categories.userId, userId));
+
+    const investmentIds = new Set<string>();
+    for (const row of rows) {
+      if (row.parentId === null && INVESTMENT_ROOT_NAMES.has(row.name.trim().toLowerCase())) {
+        investmentIds.add(row.id);
+      }
+    }
+    if (investmentIds.size === 0) return [];
+
+    // Include any descendant categories under an Investment root.
+    let added = true;
+    while (added) {
+      added = false;
+      for (const row of rows) {
+        if (
+          row.parentId !== null &&
+          investmentIds.has(row.parentId) &&
+          !investmentIds.has(row.id)
+        ) {
+          investmentIds.add(row.id);
+          added = true;
+        }
+      }
+    }
+    return [...investmentIds];
+  }
 
   /**
    * Daily expense/income totals for `[from, to]`, keyed by IST calendar day
@@ -73,17 +117,25 @@ export class DashboardRepository {
     );
   }
 
-  /** Daily consumption totals exclude transfer legs and active asset fundings. */
+  /** Daily consumption totals exclude transfer legs, active asset fundings, and Investment-category outflows. */
   async consumptionDaily(
     userId: string,
     from: Date,
     to: Date
   ): Promise<Map<string, DailyConsumption>> {
+    const investmentIds = await this.investmentCategoryIds(userId);
+    const notInvestmentCat =
+      investmentIds.length === 0
+        ? sql`true`
+        : sql`(${transactions.categoryId} is null or ${transactions.categoryId} not in (${sql.join(
+            investmentIds.map((id) => sql`${id}`),
+            sql`, `
+          )}))`;
     const istDay = sql<string>`to_char(${transactions.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM-DD')`;
     const rows = await this.db
       .select({
         day: istDay,
-        expenseMinor: sql<string>`coalesce(sum(case when ${transactions.type} = 'expense' and ${transactions.transferGroupId} is null and ${assetFundings.id} is null then ${transactions.amountMinor} else 0 end), 0)::bigint`
+        expenseMinor: sql<string>`coalesce(sum(case when ${transactions.type} = 'expense' and ${transactions.transferGroupId} is null and ${assetFundings.id} is null and ${notInvestmentCat} then ${transactions.amountMinor} else 0 end), 0)::bigint`
       })
       .from(transactions)
       .leftJoin(
@@ -110,15 +162,25 @@ export class DashboardRepository {
   /**
    * Category totals for `[from, to]` -- the live, arbitrary-date-range
    * sibling of MonthlyRollupRepository's byCategory query (which is bound
-   * to one calendar month).
+   * to one calendar month). Excludes Investment-category outflows from
+   * consumption spend so SIP/investment transactions don't appear in Top
+   * spending or Spend mix.
    */
   async categoryTotals(userId: string, from: Date, to: Date): Promise<CategoryRollup[]> {
+    const investmentIds = await this.investmentCategoryIds(userId);
+    const notInvestmentCat =
+      investmentIds.length === 0
+        ? sql`true`
+        : sql`(${transactions.categoryId} is null or ${transactions.categoryId} not in (${sql.join(
+            investmentIds.map((id) => sql`${id}`),
+            sql`, `
+          )}))`;
     const rows = await this.db
       .select({
         categoryId: transactions.categoryId,
-        spentMinor: sql<string>`coalesce(sum(case when ${transactions.type} = 'expense' and ${transactions.transferGroupId} is null and ${assetFundings.id} is null then ${transactions.amountMinor} else 0 end), 0)::bigint`,
+        spentMinor: sql<string>`coalesce(sum(case when ${transactions.type} = 'expense' and ${transactions.transferGroupId} is null and ${assetFundings.id} is null and ${notInvestmentCat} then ${transactions.amountMinor} else 0 end), 0)::bigint`,
         incomeMinor: sql<string>`coalesce(sum(case when ${transactions.type} = 'income' then ${transactions.amountMinor} else 0 end), 0)::bigint`,
-        txnCount: sql<number>`count(*) filter (where ${transactions.type} = 'income' or (${transactions.type} = 'expense' and ${transactions.transferGroupId} is null and ${assetFundings.id} is null))::int`
+        txnCount: sql<number>`count(*) filter (where ${transactions.type} = 'income' or (${transactions.type} = 'expense' and ${transactions.transferGroupId} is null and ${assetFundings.id} is null and ${notInvestmentCat}))::int`
       })
       .from(transactions)
       .leftJoin(
@@ -262,32 +324,86 @@ export class DashboardRepository {
   }
 
   /**
-   * Active asset-funding totals for `[from, to]`, grouped by IST calendar month
-   * ("YYYY-MM"). Mutually exclusive with `consumptionDaily` so spent + invested
-   * never double-count the same rupees.
+   * Non-funded posted ordinary expense transactions tagged under an
+   * Investment category, grouped by IST calendar month ("YYYY-MM").
+   * Strictly excludes transactions that already have an active asset_funding
+   * row so invested totals never double-count.
    */
-  async investedByMonth(userId: string, from: Date, to: Date): Promise<Map<string, number>> {
-    const istMonth = sql<string>`to_char(${assetFundings.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM')`;
+  async categoryInvestedByMonth(
+    userId: string,
+    from: Date,
+    to: Date
+  ): Promise<Map<string, number>> {
+    const investmentIds = await this.investmentCategoryIds(userId);
+    if (investmentIds.length === 0) return new Map();
+
+    const istMonth = sql<string>`to_char(${transactions.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM')`;
     const rows = await this.db
       .select({
         month: istMonth,
-        investedMinor: sql<string>`coalesce(sum(${assetFundings.amountMinor}), 0)::bigint`
+        investedMinor: sql<string>`coalesce(sum(${transactions.amountMinor}), 0)::bigint`
       })
-      .from(assetFundings)
-      .innerJoin(
-        transactions,
-        and(eq(transactions.userId, userId), eq(transactions.id, assetFundings.transactionId))
+      .from(transactions)
+      .leftJoin(
+        assetFundings,
+        and(
+          eq(assetFundings.userId, userId),
+          eq(assetFundings.transactionId, transactions.id),
+          isActiveAssetFunding()
+        )
       )
       .where(
         and(
-          eq(assetFundings.userId, userId),
-          isActiveAssetFunding(),
-          gte(assetFundings.occurredAt, from),
-          lte(assetFundings.occurredAt, to)
+          eq(transactions.userId, userId),
+          eq(transactions.status, "posted"),
+          eq(transactions.purpose, "ordinary"),
+          eq(transactions.type, "expense"),
+          sql`${transactions.transferGroupId} is null`,
+          sql`${assetFundings.id} is null`,
+          inArray(transactions.categoryId, investmentIds),
+          gte(transactions.occurredAt, from),
+          lte(transactions.occurredAt, to)
         )
       )
       .groupBy(sql`1`);
     return new Map(rows.map((row) => [row.month, Number(row.investedMinor)]));
+  }
+
+  /**
+   * Total monthly investments for `[from, to]`, grouped by IST calendar month
+   * ("YYYY-MM"): active `asset_fundings` plus non-funded Investment-category
+   * expenses (deduplicated so a funded investment transaction is counted once).
+   */
+  async investedByMonth(userId: string, from: Date, to: Date): Promise<Map<string, number>> {
+    const istMonth = sql<string>`to_char(${assetFundings.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM')`;
+    const [fundingRows, categoryMap] = await Promise.all([
+      this.db
+        .select({
+          month: istMonth,
+          investedMinor: sql<string>`coalesce(sum(${assetFundings.amountMinor}), 0)::bigint`
+        })
+        .from(assetFundings)
+        .innerJoin(
+          transactions,
+          and(eq(transactions.userId, userId), eq(transactions.id, assetFundings.transactionId))
+        )
+        .where(
+          and(
+            eq(assetFundings.userId, userId),
+            isActiveAssetFunding(),
+            gte(assetFundings.occurredAt, from),
+            lte(assetFundings.occurredAt, to)
+          )
+        )
+        .groupBy(sql`1`),
+      this.categoryInvestedByMonth(userId, from, to)
+    ]);
+
+    const totals = new Map<string, number>(categoryMap);
+    for (const row of fundingRows) {
+      totals.set(row.month, (totals.get(row.month) ?? 0) + Number(row.investedMinor));
+    }
+    return totals;
   }
 
   /**

@@ -46,6 +46,7 @@ function createService(overrides: Overrides = {}): DashboardService {
         assetsValueMinorAsOf: vi.fn().mockResolvedValue(0),
         receivablesOutstandingMinorAsOf: vi.fn().mockResolvedValue(0),
         investedByMonth: vi.fn().mockResolvedValue(new Map()),
+        categoryInvestedByMonth: vi.fn().mockResolvedValue(new Map()),
         accountSpendDaily: vi.fn().mockResolvedValue(new Map()),
         accountSpendMonthly: vi.fn().mockResolvedValue(new Map())
       } satisfies Record<string, unknown>),
@@ -109,7 +110,8 @@ describe("DashboardService redesigned endpoints", () => {
             ["2026-12", 2_500_000],
             ["2026-11", 2_000_000]
           ])
-        )
+        ),
+        categoryInvestedByMonth: vi.fn().mockResolvedValue(new Map())
       },
       recurringRules: {
         list: vi.fn().mockResolvedValue([

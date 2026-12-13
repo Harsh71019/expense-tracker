@@ -35,7 +35,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { Aurora, GradientText, LineSidebar, type LineSidebarGroup } from "@/components/bits";
+import { Aurora, LineSidebar, type LineSidebarGroup } from "@/components/bits";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { CommandPalette } from "@/components/ui/command-palette";
 import { KeyboardShortcutsDialog } from "@/components/ui/keyboard-shortcuts-dialog";
@@ -162,24 +162,24 @@ export function AppShell({ email, theme, children }: AppShellProps): ReactNode {
     <div className="relative isolate min-h-dvh overflow-x-clip">
       {/* Ambient WebGL2 Aurora sky backdrop recolored per active hub */}
       <div
-        className={`pointer-events-none fixed inset-x-0 top-0 -z-10 h-[44vh] transition-opacity duration-500 ${
-          isLight ? "opacity-25" : "opacity-30"
+        className={`pointer-events-none fixed inset-x-0 top-0 -z-10 h-[70vh] transition-opacity duration-500 ${
+          isLight ? "opacity-25" : "opacity-60"
         }`}
         aria-hidden="true"
       >
         <Aurora
-          key={`${hub.id}-${isLight ? "light" : "dark"}`}
+          key={isLight ? "light" : "dark"}
           colorStops={hub.aurora}
-          amplitude={0.85}
-          blend={0.68}
-          speed={0.42}
+          amplitude={0.9}
+          blend={0.6}
+          speed={0.5}
           lightMode={isLight}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--color-surface) 58%, transparent) 52%, var(--color-surface) 92%)"
+              "linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--color-surface) 40%, transparent) 55%, var(--color-surface) 100%)"
           }}
         />
       </div>
@@ -203,9 +203,9 @@ export function AppShell({ email, theme, children }: AppShellProps): ReactNode {
                 <IndianRupee className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
               </span>
               {compact ? null : (
-                <GradientText className="whitespace-nowrap text-[13px] font-semibold tracking-[0.08em] uppercase">
+                <span className="whitespace-nowrap text-[13px] font-semibold tracking-[0.08em] text-foreground uppercase">
                   treasury.ops
-                </GradientText>
+                </span>
               )}
             </Link>
 
@@ -296,9 +296,9 @@ export function AppShell({ email, theme, children }: AppShellProps): ReactNode {
               <span className="grid h-7 w-7 place-items-center rounded-xl border border-line-strong bg-surface-elevated text-accent">
                 <IndianRupee className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
               </span>
-              <GradientText className="text-xs font-semibold tracking-[0.18em] uppercase">
+              <span className="text-xs font-semibold tracking-[0.14em] text-foreground uppercase">
                 treasury.ops
-              </GradientText>
+              </span>
             </Link>
 
             <div className="flex items-center gap-1.5">

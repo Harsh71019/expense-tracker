@@ -77,6 +77,10 @@ vec3 ramp(float t) {
   return mix(uStops[i], uStops[i + 1], f);
 }
 
+float ditherNoise(vec2 p) {
+  return (fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+}
+
 void main() {
   vec2 frag = gl_FragCoord.xy;
   float y = 1.0 - frag.y / uResolution.y;
@@ -84,24 +88,41 @@ void main() {
   float X = (frag.x - uResolution.x * 0.5) / uResolution.y;
   float t = uTime;
 
-  float warp = snoise(vec2(X * 0.45 + t * 0.025, t * 0.05));
-  float wave = snoise(vec2(X * 0.78 + warp * 0.35 - t * 0.03, t * 0.06)) * 0.72
-    + snoise(vec2(X * 1.55 + warp * 0.5 + t * 0.04, t * 0.09)) * 0.28;
-  float hem = uHeight + wave * 0.16 * uAmplitude;
+  vec3 accumGlow = vec3(0.0);
+  float accumCover = 0.0;
 
-  float soft = 0.05 + uBlend * 0.18;
-  float rise = hem - y;
-  float body = pow(smootherstep(-soft - 0.1, 0.28 + soft * 0.6, rise), 1.75);
-  float lobes = 0.86 + 0.14 * snoise(vec2(X * 0.9 - t * 0.025, y * 0.3 + t * 0.04));
-  float alpha = clamp(body * lobes, 0.0, 1.0) * uOpacity;
+  for (int k = 0; k < 2; k++) {
+    float layer = float(k);
+    float seed = layer * 11.3;
+    float pace = t * (1.0 - layer * 0.22);
 
-  vec3 tint = ramp(u + 0.06 * sin(t * 0.08) + max(rise, 0.0) * 0.06);
+    float warp = snoise(vec2(X * 0.45 + pace * 0.02 + seed, pace * 0.05 + seed));
+    float wave = snoise(vec2(X * 0.75 + warp * 0.35 - pace * 0.03 + seed, pace * 0.07 - seed)) * 0.72
+      + snoise(vec2(X * 1.6 + warp * 0.5 + pace * 0.04 - seed, pace * 0.1 + seed * 0.5)) * 0.28;
+    float hem = uHeight + layer * 0.07 + wave * 0.15 * uAmplitude;
+
+    float soft = (0.04 + uBlend * 0.16) * (1.0 + layer * 0.85);
+    float rise = hem - y;
+    float body = pow(smootherstep(-soft - 0.08, 0.26 + soft * 0.6, rise), 1.85);
+    float lobes = 0.86 + 0.14 * snoise(vec2(X * 0.9 - pace * 0.025 + seed, y * 0.3 + pace * 0.04));
+    float alpha = clamp(body * lobes * (layer < 0.5 ? 1.0 : 0.34), 0.0, 1.0);
+
+    vec3 tint = ramp(u + 0.05 * sin(pace * 0.08 + layer * 2.1) + layer * 0.1 + max(rise, 0.0) * 0.05);
+    accumGlow = 1.0 - (1.0 - accumGlow) * (1.0 - tint * alpha);
+    accumCover = 1.0 - (1.0 - accumCover) * (1.0 - alpha);
+  }
+
+  float d = ditherNoise(frag);
+  accumGlow *= uOpacity;
+  accumCover *= uOpacity;
+
   if (uLightMode > 0.5) {
-    float lightAlpha = alpha * 0.52;
-    outColor = vec4(tint * lightAlpha, lightAlpha);
+    vec3 tint = accumCover > 0.0001 ? accumGlow / accumCover : vec3(0.0);
+    float lightAlpha = accumCover * smootherstep(0.0, 0.25, accumCover) * 0.65;
+    outColor = vec4(tint * lightAlpha + d, clamp(lightAlpha + d, 0.0, 1.0));
     return;
   }
-  outColor = vec4(tint * alpha, alpha);
+  outColor = vec4(accumGlow + d, clamp(accumCover + d, 0.0, 1.0));
 }`;
 
 function hexToRgb(hex: string): readonly [number, number, number] {
@@ -134,11 +155,11 @@ function compileShader(
  * Falls back gracefully to a static CSS gradient when WebGL2 is unavailable (e.g. JSDOM).
  */
 export function Aurora({
-  colorStops = ["#4f8dff", "#2dd4a0", "#9b7bff"],
-  amplitude = 0.95,
+  colorStops = ["#2b4cff", "#13d1a0", "#7b4dff"],
+  amplitude = 0.9,
   blend = 0.6,
   speed = 0.5,
-  height = 0.52,
+  height = 0.45,
   opacity = 1,
   lightMode = false,
   className = "",
@@ -264,8 +285,16 @@ export function Aurora({
       }
     };
 
+    const onVisibility = (): void => {
+      last = 0;
+      if (!document.hidden && !reduce && raf === 0 && alive) {
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
     observer?.observe(container);
+    document.addEventListener("visibilitychange", onVisibility);
     resize();
     if (!reduce) {
       raf = requestAnimationFrame(frame);
@@ -275,6 +304,7 @@ export function Aurora({
       alive = false;
       cancelAnimationFrame(raf);
       observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       context.deleteProgram(program);
       context.deleteBuffer(buffer);
       context.deleteVertexArray(vao);
@@ -287,10 +317,7 @@ export function Aurora({
       ref={containerRef}
       aria-hidden="true"
       className={["relative h-full w-full overflow-hidden", className].filter(Boolean).join(" ")}
-      style={{
-        background: `radial-gradient(ellipse 80% 55% at 50% -10%, color-mix(in srgb, ${normalizedStops[0] ?? "#4f8dff"} 24%, transparent), transparent 72%)`,
-        ...style
-      }}
+      style={style}
     >
       <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" aria-hidden="true" />
     </div>

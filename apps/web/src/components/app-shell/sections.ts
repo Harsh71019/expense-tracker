@@ -16,13 +16,15 @@ export type AppHub = Readonly<{
   subLinks: readonly SubLink[];
 }>;
 
+const COMMUTE_AURORA: readonly [string, string, string] = ["#2b4cff", "#13d1a0", "#7b4dff"];
+
 export const APP_HUBS: readonly AppHub[] = [
   {
     id: "overview",
     label: "Overview",
     href: "/",
     accent: "#4f8dff",
-    aurora: ["#4f8dff", "#2dd4a0", "#9b7bff"],
+    aurora: COMMUTE_AURORA,
     sparks: ["#4f8dff", "#2dd4a0", "#9b7bff"],
     prefixes: ["/", "/insights", "/reports"],
     subLinks: [
@@ -36,7 +38,7 @@ export const APP_HUBS: readonly AppHub[] = [
     label: "Money",
     href: "/transactions",
     accent: "#2dd4a0",
-    aurora: ["#2dd4a0", "#38bdf8", "#4f8dff"],
+    aurora: COMMUTE_AURORA,
     sparks: ["#2dd4a0", "#38bdf8", "#4f8dff"],
     prefixes: [
       "/transactions",
@@ -61,7 +63,7 @@ export const APP_HUBS: readonly AppHub[] = [
     label: "Plan",
     href: "/budgets",
     accent: "#ffb347",
-    aurora: ["#ffb347", "#ff7a45", "#fb5f78"],
+    aurora: COMMUTE_AURORA,
     sparks: ["#ffb347", "#ff7a45", "#fb5f78"],
     prefixes: ["/budgets", "/goals", "/cash-flow", "/spending-warnings", "/safety"],
     subLinks: [
@@ -77,7 +79,7 @@ export const APP_HUBS: readonly AppHub[] = [
     label: "Wealth",
     href: "/assets",
     accent: "#9b7bff",
-    aurora: ["#9b7bff", "#4f8dff", "#38bdf8"],
+    aurora: COMMUTE_AURORA,
     sparks: ["#9b7bff", "#4f8dff", "#38bdf8"],
     prefixes: ["/assets", "/portfolio-import"],
     subLinks: [
@@ -90,7 +92,7 @@ export const APP_HUBS: readonly AppHub[] = [
     label: "Tools",
     href: "/review",
     accent: "#38bdf8",
-    aurora: ["#38bdf8", "#9b7bff", "#ff5fa8"],
+    aurora: COMMUTE_AURORA,
     sparks: ["#38bdf8", "#9b7bff", "#ff5fa8"],
     prefixes: [
       "/review",

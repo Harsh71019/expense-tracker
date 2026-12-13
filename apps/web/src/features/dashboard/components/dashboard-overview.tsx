@@ -25,6 +25,7 @@ import { CardsPulsePanel } from "./cards-pulse-panel";
 import { InvestmentPulsePanel } from "./investment-pulse-panel";
 import { MonthBreakdownPanel } from "./month-breakdown-panel";
 import { MonthlyPacePanel } from "./monthly-pace-panel";
+import { SalaryAccountabilityCards } from "./salary-accountability-cards";
 import { SalaryPulseHero } from "./salary-pulse-hero";
 
 function shiftMonth(month: Month, delta: number): Month {
@@ -142,6 +143,15 @@ export function DashboardOverview({
         </div>
       </header>
 
+      {/* Row 0: 4 Top Salary Accountability Cards (what makes you save) */}
+      {salaryPulse !== null ? (
+        <SalaryAccountabilityCards
+          pulse={salaryPulse}
+          pace={monthlyPace}
+          topSpending={initialTopSpending}
+        />
+      ) : null}
+
       {/* Row 1: Salary & Monthly Money Pulse */}
       {salaryPulse !== null ? <SalaryPulseHero pulse={salaryPulse} /> : null}
 
@@ -149,7 +159,7 @@ export function DashboardOverview({
       {cardsOverview !== null ? <CardsPulsePanel overview={cardsOverview} /> : null}
 
       {/* Row 3: Monthly Burn Pace + Spend Mix & Top Categories */}
-      <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <div className="grid items-stretch gap-6 lg:grid-cols-[1.35fr_1fr]">
         {monthlyPace !== null ? <MonthlyPacePanel pace={monthlyPace} /> : null}
         <MonthBreakdownPanel
           spendMix={initialSpendMix}
@@ -159,7 +169,7 @@ export function DashboardOverview({
       </div>
 
       {/* Row 4: Investments Pulse + Live Activity & Upcoming Commitments */}
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid items-stretch gap-6 lg:grid-cols-2">
         {investmentPulse !== null ? <InvestmentPulsePanel pulse={investmentPulse} /> : null}
         <ActivityCommitmentsPanel recent={recentActivity} recurring={initialRecurringForecast} />
       </div>

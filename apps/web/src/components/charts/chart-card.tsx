@@ -46,7 +46,7 @@ export function ChartCard({
       spotlightColor={spotlightColor}
       spotlightSize={420}
       hoverable={true}
-      className={["p-5 sm:p-6", className].filter(Boolean).join(" ")}
+      className={["flex flex-col p-5 sm:p-6", className].filter(Boolean).join(" ")}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -80,7 +80,7 @@ export function ChartCard({
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">{legend}</div>
       ) : null}
 
-      <div className="mt-4">{view === "chart" ? children : table}</div>
+      <div className="mt-4 flex flex-1 flex-col">{view === "chart" ? children : table}</div>
     </SpotlightCard>
   );
 }

@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: var(--font-bricolage), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
 @theme {
@@ -154,16 +154,16 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --color-surface: #06070b;
-    --color-surface-muted: #0d1018;
-    --color-surface-elevated: #10121a;
-    --color-panel: rgba(16, 18, 26, 0.72);
+    --color-surface-muted: #0b0c10;
+    --color-surface-elevated: #16171d;
+    --color-panel: #111111;
     --color-border: rgba(255, 255, 255, 0.08);
     --color-line: rgba(255, 255, 255, 0.08);
     --color-line-strong: rgba(255, 255, 255, 0.16);
     --color-grid: rgba(255, 255, 255, 0.07);
-    --color-axis: rgba(255, 255, 255, 0.22);
+    --color-axis: rgba(255, 255, 255, 0.16);
     --color-foreground: #f2f3f7;
-    --color-foreground-muted: #8b93a7;
+    --color-foreground-muted: #b4b9c7;
 
     --color-accent: #4f8dff;
     --color-accent-strong: #3b7bff;
@@ -224,16 +224,16 @@
 
 :root[data-theme="dark"] {
   --color-surface: #06070b;
-  --color-surface-muted: #0d1018;
-  --color-surface-elevated: #10121a;
-  --color-panel: rgba(16, 18, 26, 0.72);
+  --color-surface-muted: #0b0c10;
+  --color-surface-elevated: #16171d;
+  --color-panel: #111111;
   --color-border: rgba(255, 255, 255, 0.08);
   --color-line: rgba(255, 255, 255, 0.08);
   --color-line-strong: rgba(255, 255, 255, 0.16);
   --color-grid: rgba(255, 255, 255, 0.07);
-  --color-axis: rgba(255, 255, 255, 0.22);
+  --color-axis: rgba(255, 255, 255, 0.16);
   --color-foreground: #f2f3f7;
-  --color-foreground-muted: #8b93a7;
+  --color-foreground-muted: #b4b9c7;
 
   --color-accent: #4f8dff;
   --color-accent-strong: #3b7bff;

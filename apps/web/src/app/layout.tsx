@@ -1,4 +1,4 @@
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
@@ -12,16 +12,16 @@ import { MockApiBoot } from "../mocks/MockApiBoot";
 
 import { PrivacyProvider } from "../lib/privacy/privacy-context";
 
-const inter = Inter({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-inter"
+  variable: "--font-bricolage"
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-jetbrains-mono"
+  variable: "--font-geist-mono"
 });
 
 export const metadata: Metadata = {
@@ -47,7 +47,7 @@ export default async function RootLayout({
       data-theme={theme ?? undefined}
       data-accent={accentDataAttribute(accent)}
       style={accentChoiceStyle(accent)}
-      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${bricolage.variable} ${geistMono.variable}`}
     >
       {/* ColorZilla injects cz-shortcut-listen on body before React hydrates. */}
       <body suppressHydrationWarning className="bg-surface font-sans text-foreground antialiased">

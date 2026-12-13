@@ -206,13 +206,17 @@ describe("DashboardOverview (redesigned)", () => {
     renderDashboard();
 
     expect(screen.getByRole("heading", { name: /December 2026/i })).toBeInTheDocument();
+    expect(screen.getByText(/Biggest Drain/i)).toBeInTheDocument();
+    expect(screen.getByText(/Invested of Salary/i)).toBeInTheDocument();
+    expect(screen.getByText(/Spent on Other/i)).toBeInTheDocument();
+    expect(screen.getByText(/Daily Safe Limit/i)).toBeInTheDocument();
     expect(screen.getByText(/Monthly Salary Pulse/i)).toBeInTheDocument();
     expect(screen.getByText(/left of current salary/i)).toBeInTheDocument();
     expect(screen.getByText(/Card-wise spending/i)).toBeInTheDocument();
     expect(screen.getByText("HDFC Regalia")).toBeInTheDocument();
     expect(screen.getByText(/Monthly burn pace/i)).toBeInTheDocument();
     expect(screen.getByText(/Spend mix & top categories/i)).toBeInTheDocument();
-    expect(screen.getByText("Groceries")).toBeInTheDocument();
+    expect(screen.getAllByText("Groceries").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/Investments pulse/i)).toBeInTheDocument();
     expect(screen.getByText("Swiggy Instamart")).toBeInTheDocument();
 

@@ -161,100 +161,111 @@ export function CardsPulsePanel({ overview }: CardsPulsePanelProps): ReactNode {
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.15fr_1fr]">
         {/* Left: All Credit Card Tiles */}
         <div className="grid gap-3 sm:grid-cols-2">
-          {overview.cards.map((card, index) => (
-            <CreditCardTile
-              key={card.accountId}
-              card={card}
-              accent={CARD_COLORS[index % CARD_COLORS.length] ?? "var(--color-chart-1)"}
-              privacyMode={privacyMode}
-            />
-          ))}
+          {overview.cards.map((card, index) => {
+            const spanFull = overview.cards.length % 2 === 1 && index === overview.cards.length - 1;
+            return (
+              <div key={card.accountId} className={spanFull ? "sm:col-span-2" : ""}>
+                <CreditCardTile
+                  card={card}
+                  accent={CARD_COLORS[index % CARD_COLORS.length] ?? "var(--color-chart-1)"}
+                  privacyMode={privacyMode}
+                />
+              </div>
+            );
+          })}
         </div>
 
         {/* Right: All Cards Comparison / 6M Trend Chart */}
-        <div className="flex flex-col justify-between rounded-2xl border border-line bg-surface-muted/30 p-4">
+        <div className="flex flex-col rounded-2xl border border-line bg-surface-muted/30 p-4">
           <div className="mb-3 flex items-center justify-between">
             <span className="font-mono text-2xs font-semibold tracking-[0.12em] text-foreground-muted uppercase">
               {mode === "month" ? "Spend by card this month" : "6-month spend across all cards"}
             </span>
           </div>
 
-          <div className="h-[240px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              {mode === "month" ? (
-                <BarChart
-                  data={monthBarData}
-                  layout="vertical"
-                  margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
-                >
-                  <CartesianGrid
-                    stroke="var(--color-grid)"
-                    strokeDasharray="3 3"
-                    horizontal={false}
-                  />
-                  <XAxis
-                    type="number"
-                    tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
-                    tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={96}
-                    tick={{ fill: "var(--color-foreground)", fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    cursor={{ fill: "var(--color-grid)" }}
-                    content={<ChartTooltip formatValue={formatMinor} />}
-                  />
-                  <Bar dataKey="spentMinor" name="Spent" radius={[0, 8, 8, 0]} maxBarSize={26}>
-                    {monthBarData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              ) : (
-                <BarChart data={trendData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
-                  <CartesianGrid
-                    stroke="var(--color-grid)"
-                    strokeDasharray="3 3"
-                    vertical={false}
-                  />
-                  <XAxis
-                    dataKey="month"
-                    tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    width={54}
-                    tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
-                    tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    cursor={{ fill: "var(--color-grid)" }}
-                    content={<ChartTooltip formatValue={formatMinor} />}
-                  />
-                  {overview.cards.map((card, index) => (
-                    <Bar
-                      key={card.accountId}
-                      dataKey={card.accountId}
-                      name={card.name}
-                      stackId="cards"
-                      fill={CARD_COLORS[index % CARD_COLORS.length] ?? "var(--color-chart-1)"}
-                      radius={index === overview.cards.length - 1 ? [6, 6, 0, 0] : [0, 0, 0, 0]}
-                      maxBarSize={32}
+          <div className="relative min-h-[260px] w-full flex-1">
+            <div className="absolute inset-0">
+              <ResponsiveContainer
+                width="100%"
+                height="100%"
+                minHeight={260}
+                initialDimension={{ width: 520, height: 260 }}
+              >
+                {mode === "month" ? (
+                  <BarChart
+                    data={monthBarData}
+                    layout="vertical"
+                    margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
+                  >
+                    <CartesianGrid
+                      stroke="var(--color-grid)"
+                      strokeDasharray="3 3"
+                      horizontal={false}
                     />
-                  ))}
-                </BarChart>
-              )}
-            </ResponsiveContainer>
+                    <XAxis
+                      type="number"
+                      tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
+                      tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      width={128}
+                      tick={{ fill: "var(--color-foreground)", fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      cursor={{ fill: "var(--color-grid)" }}
+                      content={<ChartTooltip formatValue={formatMinor} />}
+                    />
+                    <Bar dataKey="spentMinor" name="Spent" radius={[0, 8, 8, 0]} maxBarSize={26}>
+                      {monthBarData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                ) : (
+                  <BarChart data={trendData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
+                    <CartesianGrid
+                      stroke="var(--color-grid)"
+                      strokeDasharray="3 3"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="month"
+                      tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      width={64}
+                      tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
+                      tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      cursor={{ fill: "var(--color-grid)" }}
+                      content={<ChartTooltip formatValue={formatMinor} />}
+                    />
+                    {overview.cards.map((card, index) => (
+                      <Bar
+                        key={card.accountId}
+                        dataKey={card.accountId}
+                        name={card.name}
+                        stackId="cards"
+                        fill={CARD_COLORS[index % CARD_COLORS.length] ?? "var(--color-chart-1)"}
+                        radius={index === overview.cards.length - 1 ? [6, 6, 0, 0] : [0, 0, 0, 0]}
+                        maxBarSize={32}
+                      />
+                    ))}
+                  </BarChart>
+                )}
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>

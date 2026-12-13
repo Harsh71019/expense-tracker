@@ -59,6 +59,7 @@ export function InvestmentPulsePanel({ pulse }: InvestmentPulsePanelProps): Reac
     rawMonth: entry.month,
     investedMinor: entry.investedMinor
   }));
+  const hasAnyInvested = chartData.some((entry) => entry.investedMinor > 0);
 
   const returnLabel =
     pulse.totalReturnPct !== null
@@ -99,43 +100,58 @@ export function InvestmentPulsePanel({ pulse }: InvestmentPulsePanelProps): Reac
         </Link>
       }
       spotlightColor="var(--color-chart-4)"
+      className="h-full"
     >
-      <div className="flex flex-col gap-4">
-        <div className="h-[200px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
-              <CartesianGrid stroke="var(--color-grid)" strokeDasharray="3 3" vertical={false} />
-              <XAxis
-                dataKey="month"
-                tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <YAxis
-                width={54}
-                tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
-                tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
-                axisLine={false}
-                tickLine={false}
-              />
-              <Tooltip
-                cursor={{ fill: "var(--color-grid)" }}
-                content={<ChartTooltip formatValue={formatMinor} />}
-              />
-              <Bar dataKey="investedMinor" name="Invested" radius={[8, 8, 0, 0]} maxBarSize={34}>
-                {chartData.map((entry) => (
-                  <Cell
-                    key={entry.rawMonth}
-                    fill={
-                      entry.rawMonth === pulse.period
-                        ? "var(--color-chart-4)"
-                        : "color-mix(in srgb, var(--color-chart-4) 45%, transparent)"
-                    }
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+      <div className="flex flex-1 flex-col gap-4">
+        <div className="relative min-h-[240px] w-full flex-1">
+          <div className="absolute inset-0">
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minHeight={240}
+              initialDimension={{ width: 520, height: 240 }}
+            >
+              <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
+                <CartesianGrid stroke="var(--color-grid)" strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="month"
+                  tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  width={64}
+                  domain={hasAnyInvested ? [0, "auto"] : [0, 100000]}
+                  tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
+                  tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: "var(--color-grid)" }}
+                  content={<ChartTooltip formatValue={formatMinor} />}
+                />
+                <Bar
+                  dataKey="investedMinor"
+                  name="Invested"
+                  radius={[8, 8, 0, 0]}
+                  maxBarSize={34}
+                  isAnimationActive={false}
+                >
+                  {chartData.map((entry) => (
+                    <Cell
+                      key={entry.rawMonth}
+                      fill={
+                        entry.rawMonth === pulse.period
+                          ? "var(--color-chart-4)"
+                          : "color-mix(in srgb, var(--color-chart-4) 45%, transparent)"
+                      }
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         {/* Asset Kind Allocation Strip */}

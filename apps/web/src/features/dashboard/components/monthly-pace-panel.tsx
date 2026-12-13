@@ -71,57 +71,65 @@ export function MonthlyPacePanel({ pace }: MonthlyPacePanelProps): ReactNode {
       subtitle={paceSummary}
       legend={legend}
       spotlightColor="var(--color-chart-1)"
+      className="h-full"
     >
-      <div className="h-[260px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
-            <defs>
-              <linearGradient id="pace-current-grad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--color-accent)" stopOpacity={0.32} />
-                <stop offset="100%" stopColor="var(--color-accent)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid stroke="var(--color-grid)" strokeDasharray="3 3" vertical={false} />
-            <XAxis
-              dataKey="day"
-              tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
-              tickFormatter={(day: number) => (day === 1 || day % 5 === 0 ? `${day}` : "")}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              width={54}
-              tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
-              tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
-              axisLine={false}
-              tickLine={false}
-            />
-            <Tooltip
-              content={<ChartTooltip formatValue={formatMinor} />}
-              labelFormatter={(day) => `Day ${String(day)}`}
-            />
-            <Line
-              type="monotone"
-              dataKey="previousMinor"
-              name={pace.previousPeriod}
-              stroke="var(--color-foreground-muted)"
-              strokeWidth={1.75}
-              strokeDasharray="5 5"
-              dot={false}
-              connectNulls
-            />
-            <Area
-              type="monotone"
-              dataKey="currentMinor"
-              name={pace.period}
-              stroke="var(--color-accent)"
-              strokeWidth={2.5}
-              fill="url(#pace-current-grad)"
-              dot={false}
-              activeDot={{ r: 4, fill: "var(--color-accent)" }}
-            />
-          </ComposedChart>
-        </ResponsiveContainer>
+      <div className="relative min-h-[260px] w-full flex-1">
+        <div className="absolute inset-0">
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
+            minHeight={260}
+            initialDimension={{ width: 640, height: 260 }}
+          >
+            <ComposedChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+              <defs>
+                <linearGradient id="pace-current-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--color-accent)" stopOpacity={0.32} />
+                  <stop offset="100%" stopColor="var(--color-accent)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="var(--color-grid)" strokeDasharray="3 3" vertical={false} />
+              <XAxis
+                dataKey="day"
+                tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
+                tickFormatter={(day: number) => (day === 1 || day % 5 === 0 ? `${day}` : "")}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                width={64}
+                tick={{ fill: "var(--color-foreground-muted)", fontSize: 11 }}
+                tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip
+                content={<ChartTooltip formatValue={formatMinor} />}
+                labelFormatter={(day) => `Day ${String(day)}`}
+              />
+              <Line
+                type="monotone"
+                dataKey="previousMinor"
+                name={pace.previousPeriod}
+                stroke="var(--color-foreground-muted)"
+                strokeWidth={1.75}
+                strokeDasharray="5 5"
+                dot={false}
+                connectNulls
+              />
+              <Area
+                type="monotone"
+                dataKey="currentMinor"
+                name={pace.period}
+                stroke="var(--color-accent)"
+                strokeWidth={2.5}
+                fill="url(#pace-current-grad)"
+                dot={false}
+                activeDot={{ r: 4, fill: "var(--color-accent)" }}
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </ChartCard>
   );

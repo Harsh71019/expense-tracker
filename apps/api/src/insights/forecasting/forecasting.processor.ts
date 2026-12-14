@@ -33,13 +33,14 @@ export function startForecastingWorker(
           userId: data.userId
         },
         async () => {
-          const snapshot = await service.computeUser(data.userId, new Date(data.asOf));
+          const snapshots = await service.computeUser(data.userId, new Date(data.asOf));
+          const [first] = snapshots;
           logger.log(
             {
               event: "forecast.computed",
-              model: snapshot.model,
-              horizonDays: snapshot.horizonDays,
-              rowsScanned: snapshot.resources.rowsScanned
+              model: first?.model,
+              horizons: snapshots.map((snapshot) => snapshot.horizonDays),
+              rowsScanned: first?.resources.rowsScanned
             },
             "cash-flow forecast snapshot completed"
           );

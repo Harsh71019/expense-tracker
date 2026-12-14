@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CashflowForecastEventSchema,
+  CashflowForecastOverviewSchema,
   CashflowForecastQuerySchema,
+  CashflowForecastRecomputeResponseSchema,
   CashflowForecastSnapshotSchema,
   type CashflowForecastSnapshot
 } from "./cashflow-forecast.js";
@@ -123,5 +126,53 @@ describe("CashflowForecastSnapshotSchema", () => {
         }
       })
     ).toThrow();
+  });
+});
+
+describe("CashflowForecastOverviewSchema", () => {
+  const horizons = [
+    { horizonDays: 30, available: false, eligible: false },
+    { horizonDays: 60, available: false, eligible: false },
+    { horizonDays: 90, available: false, eligible: false }
+  ];
+
+  it("accepts the pending state without forecast evidence", () => {
+    expect(
+      CashflowForecastOverviewSchema.parse({ status: "pending", horizonDays: 60, horizons })
+    ).toEqual({ status: "pending", horizonDays: 60, horizons });
+  });
+
+  it("requires forecast, summary, path, events, and history when ready", () => {
+    expect(
+      CashflowForecastOverviewSchema.safeParse({ status: "ready", horizonDays: 30, horizons })
+        .success
+    ).toBe(false);
+  });
+
+  it("rejects non-positive event amounts and malformed dates", () => {
+    const event = {
+      date: "2026-08-20",
+      kind: "card_bill",
+      direction: "outflow",
+      label: "Card bill",
+      amountMinor: 100,
+      significant: false
+    };
+    expect(CashflowForecastEventSchema.safeParse(event).success).toBe(true);
+    expect(CashflowForecastEventSchema.safeParse({ ...event, amountMinor: 0 }).success).toBe(false);
+    expect(CashflowForecastEventSchema.safeParse({ ...event, amountMinor: 1.5 }).success).toBe(
+      false
+    );
+    expect(CashflowForecastEventSchema.safeParse({ ...event, date: "20-08-2026" }).success).toBe(
+      false
+    );
+  });
+
+  it("coerces the recompute acknowledgement timestamp", () => {
+    const parsed = CashflowForecastRecomputeResponseSchema.parse({
+      status: "queued",
+      requestedAt: "2026-08-16T00:00:00.000Z"
+    });
+    expect(parsed.requestedAt).toBeInstanceOf(Date);
   });
 });

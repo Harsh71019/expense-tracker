@@ -75,9 +75,27 @@ export {
   CashflowForecastInputWatermarkSchema,
   CashflowForecastShortfallSchema,
   CashflowForecastSnapshotSchema,
-  CashflowForecastQuerySchema
+  CashflowForecastQuerySchema,
+  CashflowForecastEventSchema,
+  CashflowForecastPathPointSchema,
+  CashflowForecastHorizonStatusSchema,
+  CashflowForecastHistoryPointSchema,
+  CashflowForecastOverviewSummarySchema,
+  CashflowForecastOverviewSchema,
+  CashflowForecastRecomputeResponseSchema
 } from "./cashflow-forecast.js";
-export type { CashflowForecastSnapshot, CashflowForecastQuery } from "./cashflow-forecast.js";
+export type {
+  CashflowForecastSnapshot,
+  CashflowForecastQuery,
+  CashflowForecastEvent,
+  CashflowForecastPathPoint,
+  CashflowForecastHorizonStatus,
+  CashflowForecastHistoryPoint,
+  CashflowForecastOverviewSummary,
+  CashflowForecastOverview,
+  CashflowForecastHorizon,
+  CashflowForecastRecomputeResponse
+} from "./cashflow-forecast.js";
 export type {
   AlgorithmAbstentionReason,
   AlgorithmComplexity,

@@ -1,9 +1,13 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Optional } from "@nestjs/common";
 import {
   CashflowForecastSnapshotSchema,
+  type CashflowForecastHorizon,
+  type CashflowForecastHorizonStatus,
+  type CashflowForecastOverview,
   type CashflowForecastSnapshot
 } from "@treasury-ops/shared";
 
+import { DependencyUnavailableError } from "../../common/errors/dependency-unavailable.error.js";
 import { toISTCalendarDate } from "../../common/time/ist.js";
 import { safeIntegerFromBigInt } from "../../common/statistics/index.js";
 import { calibratedRange, forecastOne, selectForecastModel } from "./forecast-models.js";
@@ -13,35 +17,19 @@ import {
   CASHFLOW_FORECAST_RESOURCE_CONTRACT,
   CASHFLOW_FORECAST_VERSION
 } from "./forecasting.constants.js";
-import { ForecastingRepository, type ForecastKnownStream } from "./forecasting.repository.js";
+import {
+  buildCashflowOverview,
+  scheduledCashEvents,
+  scheduledTotals
+} from "./forecast-schedule.js";
+import { ForecastingQueue } from "./forecasting.queue.js";
+import { ForecastingRepository, type ForecastInputs } from "./forecasting.repository.js";
+
+export const CASHFLOW_FORECAST_HORIZONS: readonly CashflowForecastHorizon[] = [30, 60, 90];
+const HISTORY_LIMIT = 30;
 
 function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * 86_400_000);
-}
-function cadenceDays(cadence: ForecastKnownStream["cadence"]): number {
-  return { weekly: 7, biweekly: 14, semimonthly: 15, monthly: 30, quarterly: 91, annual: 365 }[
-    cadence
-  ];
-}
-function scheduledAmount(
-  streams: readonly ForecastKnownStream[],
-  type: "income" | "expense",
-  asOf: Date,
-  days: number
-): number {
-  const end = addDays(asOf, days);
-  let total = 0n;
-  for (const stream of streams) {
-    if (stream.transactionType !== type || stream.nextExpectedDate === null) continue;
-    let due = new Date(`${stream.nextExpectedDate}T00:00:00.000Z`);
-    for (
-      let count = 0;
-      due <= end && count < 20;
-      count += 1, due = addDays(due, cadenceDays(stream.cadence))
-    )
-      if (due > asOf) total += BigInt(stream.amountMinor);
-  }
-  return safeIntegerFromBigInt(total, "known recurring forecast amount");
 }
 function integerSum(values: readonly number[], label: string): number {
   return safeIntegerFromBigInt(
@@ -50,54 +38,145 @@ function integerSum(values: readonly number[], label: string): number {
   );
 }
 
+interface VariableSpendEvidence {
+  readonly values: readonly number[];
+  readonly evaluation: ReturnType<typeof selectForecastModel> | null;
+  readonly sufficient: boolean;
+  readonly variableDaily: number;
+  readonly excludedTransfers: number;
+  readonly excludedPurchases: number;
+  readonly excludedRecurring: number;
+}
+
+/** Horizon-independent: daily variable-spend series and the selected model, computed once per run. */
+function prepareVariableSpendEvidence(input: ForecastInputs, asOf: Date): VariableSpendEvidence {
+  const daily = new Map<string, number>();
+  let excludedTransfers = 0;
+  let excludedPurchases = 0;
+  let excludedRecurring = 0;
+  for (const transaction of input.transactions) {
+    if (transaction.type !== "expense") continue;
+    if (transaction.transferGroupId !== null) {
+      excludedTransfers += 1;
+      continue;
+    }
+    if (transaction.accountType === "credit_card" || transaction.billId !== null) {
+      excludedPurchases += 1;
+      continue;
+    }
+    if (input.recurringTransactionIds.has(transaction.id)) {
+      excludedRecurring += 1;
+      continue;
+    }
+    const key = toISTCalendarDate(transaction.occurredAt);
+    daily.set(key, (daily.get(key) ?? 0) + transaction.amountMinor);
+  }
+  const values: number[] = [];
+  for (let offset = CASHFLOW_FORECAST_RESOURCE_CONTRACT.lookbackDays - 1; offset >= 0; offset -= 1)
+    values.push(daily.get(toISTCalendarDate(addDays(asOf, -offset))) ?? 0);
+  const evaluation = input.rowBudgetHit ? null : selectForecastModel(values);
+  const sufficient = evaluation !== null && evaluation.origins >= CASHFLOW_FORECAST_MINIMUM_ORIGINS;
+  const variableDaily =
+    sufficient && evaluation !== null ? forecastOne(evaluation.model, values) : 0;
+  return {
+    values,
+    evaluation,
+    sufficient,
+    variableDaily,
+    excludedTransfers,
+    excludedPurchases,
+    excludedRecurring
+  };
+}
+
 @Injectable()
 export class ForecastingService {
-  constructor(private readonly repository: ForecastingRepository) {}
+  constructor(
+    private readonly repository: ForecastingRepository,
+    @Optional() private readonly queue?: ForecastingQueue
+  ) {}
   async getLatest(userId: string, days: 30 | 60 | 90): Promise<CashflowForecastSnapshot | null> {
     return this.repository.findLatest(userId, days);
   }
 
-  /** Worker-only computation. It reads bounded inputs first and persists one immutable snapshot last. */
-  async computeUser(
+  /**
+   * Read-only overview: latest snapshot for the requested horizon (falling
+   * back to the nearest available one), projected daily path, live scheduled
+   * events, and the recent projection trend. Never computes a new snapshot.
+   */
+  async getOverview(
     userId: string,
-    asOf: Date,
-    horizonDays: 30 | 60 | 90 = 30
-  ): Promise<CashflowForecastSnapshot> {
-    const started = Date.now();
-    const input = await this.repository.findInputs(userId, asOf);
-    const daily = new Map<string, number>();
-    let excludedTransfers = 0;
-    let excludedPurchases = 0;
-    let excludedRecurring = 0;
-    for (const transaction of input.transactions) {
-      if (transaction.type !== "expense") continue;
-      if (transaction.transferGroupId !== null) {
-        excludedTransfers += 1;
-        continue;
+    days: CashflowForecastHorizon
+  ): Promise<CashflowForecastOverview> {
+    const latest = await Promise.all(
+      CASHFLOW_FORECAST_HORIZONS.map(async (horizon) => this.repository.findLatest(userId, horizon))
+    );
+    const horizons: CashflowForecastHorizonStatus[] = CASHFLOW_FORECAST_HORIZONS.map(
+      (horizonDays, index) => {
+        const snapshot = latest[index] ?? null;
+        return {
+          horizonDays,
+          available: snapshot !== null,
+          eligible: snapshot?.metrics.eligibleForHorizon ?? false
+        };
       }
-      if (transaction.accountType === "credit_card" || transaction.billId !== null) {
-        excludedPurchases += 1;
-        continue;
-      }
-      if (input.recurringTransactionIds.has(transaction.id)) {
-        excludedRecurring += 1;
-        continue;
-      }
-      const key = toISTCalendarDate(transaction.occurredAt);
-      daily.set(key, (daily.get(key) ?? 0) + transaction.amountMinor);
+    );
+    const requestedIndex = CASHFLOW_FORECAST_HORIZONS.indexOf(days);
+    const snapshot =
+      latest[requestedIndex] ?? latest.find((candidate) => candidate !== null) ?? null;
+    if (snapshot === null) return { status: "pending", horizonDays: days, horizons };
+
+    const [schedule, history] = await Promise.all([
+      this.repository.findScheduleInputs(userId, snapshot.asOf),
+      this.repository.findHistory(userId, snapshot.horizonDays, HISTORY_LIMIT)
+    ]);
+    return buildCashflowOverview({
+      snapshot,
+      events: scheduledCashEvents(
+        schedule.knownStreams,
+        schedule.billsDue,
+        snapshot.asOf,
+        snapshot.horizonDays
+      ),
+      history,
+      horizons
+    });
+  }
+
+  /**
+   * Queues an on-demand recompute for this user. The job id is derived from
+   * the caller's idempotency key, so replays collapse onto one job; the
+   * snapshot insert is itself idempotent on (user, asOf, horizon, digest).
+   */
+  async requestRecompute(userId: string, idempotencyKey: string, now: Date): Promise<void> {
+    if (this.queue === undefined) {
+      throw new DependencyUnavailableError("Cash-flow forecast queue is unavailable.");
     }
-    const values: number[] = [];
-    for (
-      let offset = CASHFLOW_FORECAST_RESOURCE_CONTRACT.lookbackDays - 1;
-      offset >= 0;
-      offset -= 1
-    )
-      values.push(daily.get(toISTCalendarDate(addDays(asOf, -offset))) ?? 0);
-    const evaluation = input.rowBudgetHit ? null : selectForecastModel(values);
-    const sufficient =
-      evaluation !== null && evaluation.origins >= CASHFLOW_FORECAST_MINIMUM_ORIGINS;
-    const variableDaily =
-      sufficient && evaluation !== null ? forecastOne(evaluation.model, values) : 0;
+    await this.queue.enqueue(userId, now, { requestKey: idempotencyKey });
+  }
+
+  /** Worker-only computation: reads bounded inputs once, persists one immutable snapshot per horizon. */
+  async computeUser(userId: string, asOf: Date): Promise<readonly CashflowForecastSnapshot[]> {
+    const input = await this.repository.findInputs(userId, asOf);
+    const started = Date.now();
+    const evidence = prepareVariableSpendEvidence(input, asOf);
+    const snapshots: CashflowForecastSnapshot[] = [];
+    for (const horizon of CASHFLOW_FORECAST_HORIZONS) {
+      const snapshot = this.computeHorizon(input, evidence, asOf, horizon, started);
+      snapshots.push(await this.repository.insertSnapshot(userId, snapshot));
+    }
+    return snapshots;
+  }
+
+  private computeHorizon(
+    input: ForecastInputs,
+    evidence: VariableSpendEvidence,
+    asOf: Date,
+    horizonDays: CashflowForecastHorizon,
+    started: number
+  ): CashflowForecastSnapshot {
+    const { values, evaluation, sufficient, variableDaily } = evidence;
+    const { excludedTransfers, excludedPurchases, excludedRecurring } = evidence;
     const variablePoint = safeIntegerFromBigInt(
       BigInt(variableDaily) * BigInt(horizonDays),
       "variable forecast amount"
@@ -109,14 +188,12 @@ export class ForecastingService {
             evaluation.residuals.map((value) => value * horizonDays)
           )
         : { lowerMinor: 0, upperMinor: 0, coverageBps: null };
-    const knownIncome = scheduledAmount(input.knownStreams, "income", asOf, horizonDays);
-    const knownOutflow = scheduledAmount(input.knownStreams, "expense", asOf, horizonDays);
-    const billsDue = integerSum(
-      input.billsDue
-        .filter((bill) => bill.dueDate > asOf && bill.dueDate <= addDays(asOf, horizonDays))
-        .map((bill) => Math.max(0, bill.amountDueMinor - bill.paidMinor)),
-      "credit-card bills due"
+    const totals = scheduledTotals(
+      scheduledCashEvents(input.knownStreams, input.billsDue, asOf, horizonDays)
     );
+    const knownIncome = totals.knownIncomeMinor;
+    const knownOutflow = totals.knownOutflowMinor;
+    const billsDue = totals.billsDueMinor;
     const point = integerSum(
       [input.liquidBalanceMinor, knownIncome, -knownOutflow, -billsDue, -variablePoint],
       "forecast point balance"
@@ -136,7 +213,7 @@ export class ForecastingService {
           ? { status: "completed" as const }
           : { status: "abstained" as const, reason: "insufficient_history" as const }
     };
-    const snapshot = CashflowForecastSnapshotSchema.parse({
+    return CashflowForecastSnapshotSchema.parse({
       id: crypto.randomUUID(),
       asOf,
       horizonDays,
@@ -200,6 +277,5 @@ export class ForecastingService {
       },
       computedAt: new Date()
     });
-    return this.repository.insertSnapshot(userId, snapshot);
   }
 }

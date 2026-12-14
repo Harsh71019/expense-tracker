@@ -1,9 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, asc, eq, gte, inArray, lte, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, notInArray, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import {
+  CashflowForecastHistoryPointSchema,
   CashflowForecastInputWatermarkSchema,
+  CashflowForecastRangeSchema,
   CashflowForecastSnapshotSchema,
+  type CashflowForecastHistoryPoint,
   type CashflowForecastSnapshot
 } from "@treasury-ops/shared";
 
@@ -17,7 +20,10 @@ import {
   detectedRecurringStreams,
   transactions
 } from "../../common/db/schema/index.js";
+import type { ForecastBillDue, ForecastKnownStream } from "./forecast-schedule.js";
 import { CASHFLOW_FORECAST_RESOURCE_CONTRACT } from "./forecasting.constants.js";
+
+export type { ForecastBillDue, ForecastKnownStream } from "./forecast-schedule.js";
 
 export interface ForecastTransaction {
   readonly id: string;
@@ -28,23 +34,16 @@ export interface ForecastTransaction {
   readonly transferGroupId: string | null;
   readonly billId: string | null;
 }
-export interface ForecastKnownStream {
-  readonly transactionType: "expense" | "income";
-  readonly cadence: "weekly" | "biweekly" | "semimonthly" | "monthly" | "quarterly" | "annual";
-  readonly amountMinor: number;
-  readonly nextExpectedDate: string | null;
+export interface ForecastScheduleInputs {
+  readonly knownStreams: readonly ForecastKnownStream[];
+  readonly billsDue: readonly ForecastBillDue[];
 }
 export interface ForecastInputs {
   readonly transactions: readonly ForecastTransaction[];
   readonly recurringTransactionIds: ReadonlySet<string>;
   readonly knownStreams: readonly ForecastKnownStream[];
   readonly liquidBalanceMinor: number;
-  readonly billsDue: readonly {
-    readonly id: string;
-    readonly dueDate: Date;
-    readonly amountDueMinor: number;
-    readonly paidMinor: number;
-  }[];
+  readonly billsDue: readonly ForecastBillDue[];
   readonly watermark: ReturnType<typeof CashflowForecastInputWatermarkSchema.parse>;
   readonly rowBudgetHit: boolean;
 }
@@ -110,21 +109,7 @@ export class ForecastingRepository {
                 eq(detectedRecurringStreams.state, "mature")
               )
             );
-    const streams = await this.db
-      .select({
-        transactionType: detectedRecurringStreams.transactionType,
-        cadence: detectedRecurringStreams.cadence,
-        amountMinor: detectedRecurringStreams.medianAmountMinor,
-        nextExpectedDate: detectedRecurringStreams.nextExpectedDate
-      })
-      .from(detectedRecurringStreams)
-      .where(
-        and(
-          eq(detectedRecurringStreams.userId, userId),
-          eq(detectedRecurringStreams.state, "mature"),
-          lte(detectedRecurringStreams.computedAt, asOf)
-        )
-      );
+    const schedule = await this.findScheduleInputs(userId, asOf, { computedBefore: asOf });
     const liquid = await this.db
       .select({ balanceMinor: accounts.balanceMinor })
       .from(accounts)
@@ -135,42 +120,6 @@ export class ForecastingRepository {
           notInArray(accounts.type, ["credit_card", "investment"])
         )
       );
-    const bills = await this.db
-      .select({
-        id: creditCardBills.id,
-        dueDate: creditCardBills.dueDate,
-        amountDueMinor: creditCardBills.amountDueMinor
-      })
-      .from(creditCardBills)
-      .where(
-        and(
-          eq(creditCardBills.userId, userId),
-          gte(creditCardBills.dueDate, asOf),
-          lte(creditCardBills.dueDate, new Date(asOf.getTime() + 90 * 86_400_000))
-        )
-      );
-    const billIds = bills.map((bill) => bill.id);
-    const paidRows =
-      billIds.length === 0
-        ? []
-        : await this.db
-            .select({
-              billId: transactions.billId,
-              total: sql<number>`coalesce(sum(${transactions.amountMinor}), 0)`
-            })
-            .from(transactions)
-            .where(
-              and(
-                eq(transactions.userId, userId),
-                eq(transactions.type, "expense"),
-                inArray(transactions.billId, billIds),
-                lte(transactions.occurredAt, asOf)
-              )
-            )
-            .groupBy(transactions.billId);
-    const paid = new Map(
-      paidRows.flatMap((row) => (row.billId === null ? [] : [[row.billId, row.total] as const]))
-    );
     const latestOccurredAt = bounded.at(-1)?.occurredAt ?? null;
     const latestUpdatedAt = bounded.reduce<Date | null>(
       (latest, row) => (latest === null || row.updatedAt > latest ? row.updatedAt : latest),
@@ -187,9 +136,9 @@ export class ForecastingRepository {
     return {
       transactions: bounded,
       recurringTransactionIds: new Set(members.map((member) => member.transactionId)),
-      knownStreams: streams,
+      knownStreams: schedule.knownStreams,
       liquidBalanceMinor: liquid.reduce((total, row) => total + row.balanceMinor, 0),
-      billsDue: bills.map((bill) => ({ ...bill, paidMinor: paid.get(bill.id) ?? 0 })),
+      billsDue: schedule.billsDue,
       watermark: CashflowForecastInputWatermarkSchema.parse({
         asOf,
         latestOccurredAt,
@@ -199,6 +148,116 @@ export class ForecastingRepository {
       }),
       rowBudgetHit: rows.length > bounded.length
     };
+  }
+
+  /**
+   * Known recurring streams and unpaid card bills due within 90 days of
+   * `asOf`. With `computedBefore` the stream set is pinned to what existed at
+   * that instant (worker determinism); without it the live set is returned so
+   * the read-time overview reflects schedule changes since the snapshot.
+   */
+  async findScheduleInputs(
+    userId: string,
+    asOf: Date,
+    options: Readonly<{ computedBefore?: Date }> = {}
+  ): Promise<ForecastScheduleInputs> {
+    const knownStreams = await this.db
+      .select({
+        transactionType: detectedRecurringStreams.transactionType,
+        cadence: detectedRecurringStreams.cadence,
+        amountMinor: detectedRecurringStreams.medianAmountMinor,
+        nextExpectedDate: detectedRecurringStreams.nextExpectedDate,
+        label: detectedRecurringStreams.counterpartyKey
+      })
+      .from(detectedRecurringStreams)
+      .where(
+        and(
+          eq(detectedRecurringStreams.userId, userId),
+          eq(detectedRecurringStreams.state, "mature"),
+          options.computedBefore === undefined
+            ? undefined
+            : lte(detectedRecurringStreams.computedAt, options.computedBefore)
+        )
+      );
+    const bills = await this.db
+      .select({
+        id: creditCardBills.id,
+        dueDate: creditCardBills.dueDate,
+        amountDueMinor: creditCardBills.amountDueMinor,
+        label: accounts.name
+      })
+      .from(creditCardBills)
+      .innerJoin(
+        accounts,
+        and(eq(accounts.id, creditCardBills.accountId), eq(accounts.userId, userId))
+      )
+      .where(
+        and(
+          eq(creditCardBills.userId, userId),
+          gte(creditCardBills.dueDate, asOf),
+          lte(creditCardBills.dueDate, new Date(asOf.getTime() + 90 * 86_400_000))
+        )
+      );
+    const billIds = bills.map((bill) => bill.id);
+    const paidRows =
+      billIds.length === 0
+        ? []
+        : await this.db
+            .select({
+              billId: transactions.billId,
+              total: sql<number>`coalesce(sum(${transactions.amountMinor}), 0)`.mapWith(Number)
+            })
+            .from(transactions)
+            .where(
+              and(
+                eq(transactions.userId, userId),
+                eq(transactions.type, "expense"),
+                inArray(transactions.billId, billIds),
+                lte(transactions.occurredAt, options.computedBefore ?? new Date())
+              )
+            )
+            .groupBy(transactions.billId);
+    const paid = new Map(
+      paidRows.flatMap((row) => (row.billId === null ? [] : [[row.billId, row.total] as const]))
+    );
+    return {
+      knownStreams,
+      billsDue: bills.map((bill) => ({ ...bill, paidMinor: paid.get(bill.id) ?? 0 }))
+    };
+  }
+
+  /** Recent snapshots for one horizon, oldest first, for the projection-trend sparkline. */
+  async findHistory(
+    userId: string,
+    days: 30 | 60 | 90,
+    limit: number
+  ): Promise<readonly CashflowForecastHistoryPoint[]> {
+    const rows = await this.db
+      .select({
+        asOf: cashflowForecastSnapshots.asOf,
+        pointBalanceMinor: cashflowForecastSnapshots.pointBalanceMinor,
+        range: cashflowForecastSnapshots.range
+      })
+      .from(cashflowForecastSnapshots)
+      .where(
+        and(
+          eq(cashflowForecastSnapshots.userId, userId),
+          eq(cashflowForecastSnapshots.horizonDays, days)
+        )
+      )
+      .orderBy(desc(cashflowForecastSnapshots.computedAt), desc(cashflowForecastSnapshots.id))
+      .limit(Math.min(Math.max(1, Math.trunc(limit)), 90));
+    return rows
+      .map((row) => {
+        const range = CashflowForecastRangeSchema.parse(row.range);
+        return CashflowForecastHistoryPointSchema.parse({
+          asOf: row.asOf,
+          pointBalanceMinor: row.pointBalanceMinor,
+          lowerMinor: range.lowerMinor,
+          upperMinor: range.upperMinor
+        });
+      })
+      .reverse();
   }
 
   /** Worker scheduler discovery only: returns tenant identifiers, never financial rows. */

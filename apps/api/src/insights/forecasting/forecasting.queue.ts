@@ -28,7 +28,15 @@ export class ForecastingQueue implements OnModuleDestroy {
       connection: createQueueConnection(config.env.REDIS_URL)
     });
   }
-  async enqueue(userId: string, asOf: Date): Promise<void> {
+  /**
+   * Daily runs dedupe on (user, IST date); on-demand runs dedupe on the
+   * caller's idempotency key. BullMQ allows exactly three `:` segments.
+   */
+  async enqueue(
+    userId: string,
+    asOf: Date,
+    options: Readonly<{ requestKey?: string }> = {}
+  ): Promise<void> {
     const data = CashflowForecastJobDataSchema.parse({
       userId,
       asOf: asOf.toISOString(),
@@ -36,7 +44,10 @@ export class ForecastingQueue implements OnModuleDestroy {
       correlationId: crypto.randomUUID()
     });
     await this.queue.add(COMPUTE_CASHFLOW_FORECAST_JOB_NAME, data, {
-      jobId: `${userId}:${toISTCalendarDate(asOf)}:v${CASHFLOW_FORECAST_VERSION}`,
+      jobId:
+        options.requestKey === undefined
+          ? `${userId}:${toISTCalendarDate(asOf)}:v${CASHFLOW_FORECAST_VERSION}`
+          : `${userId}:manual-${options.requestKey}:v${CASHFLOW_FORECAST_VERSION}`,
       attempts: 3,
       backoff: { type: "exponential", delay: 10_000 },
       ...QUEUE_RETENTION

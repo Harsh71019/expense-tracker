@@ -7105,6 +7105,134 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/insights/cash-flow-forecast/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          days?: 30 | 60 | 90;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Read-only cash-flow overview: latest snapshot for the horizon, daily projected path with range, scheduled events, and projection trend; status=pending until the worker has produced a snapshot */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CashflowForecastOverview"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/insights/cash-flow-forecast/recompute": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header: {
+          "Idempotency-Key": string;
+        };
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description On-demand forecast recompute queued for the worker; replays with the same Idempotency-Key collapse onto one job */
+        202: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["CashflowForecastRecomputeResponse"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/dashboard/monthly-spending": {
     parameters: {
       query?: never;
@@ -14516,6 +14644,192 @@ export interface components {
       /** Format: date-time */
       computedAt: string | null;
     } | null;
+    CashflowForecastOverview:
+      | {
+          /** @enum {string} */
+          status: "ready";
+          horizonDays: 30 | 60 | 90;
+          horizons: {
+            horizonDays: 30 | 60 | 90;
+            available: boolean;
+            eligible: boolean;
+          }[];
+          forecast: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            asOf: string | null;
+            horizonDays: 30 | 60 | 90;
+            modelVersion: number;
+            inputWatermark: {
+              /** Format: date-time */
+              asOf: string | null;
+              /** Format: date-time */
+              latestOccurredAt: string | null;
+              /** Format: date-time */
+              latestUpdatedAt: string | null;
+              rowCount: number;
+              digest: string;
+            };
+            sufficiency:
+              | {
+                  /** @enum {string} */
+                  status: "sufficient";
+                  observationCount: number;
+                  minimumRequired: number;
+                }
+              | {
+                  /** @enum {string} */
+                  status: "insufficient";
+                  /** @enum {string} */
+                  reason:
+                    | "insufficient_history"
+                    | "ambiguous"
+                    | "resource_limit"
+                    | "timeout"
+                    | "unsupported_series";
+                  observationCount: number;
+                  minimumRequired: number;
+                };
+            resources: {
+              rowsScanned: number;
+              runtimeMs: number;
+              rowBudgetHit: boolean;
+              timedOut: boolean;
+              outcome:
+                | {
+                    /** @enum {string} */
+                    status: "completed";
+                  }
+                | {
+                    /** @enum {string} */
+                    status: "degraded";
+                    /** @enum {string} */
+                    reason:
+                      | "insufficient_history"
+                      | "ambiguous"
+                      | "resource_limit"
+                      | "timeout"
+                      | "unsupported_series";
+                  }
+                | {
+                    /** @enum {string} */
+                    status: "abstained";
+                    /** @enum {string} */
+                    reason:
+                      | "insufficient_history"
+                      | "ambiguous"
+                      | "resource_limit"
+                      | "timeout"
+                      | "unsupported_series";
+                  };
+            };
+            /** @enum {string} */
+            model:
+              | "known_cashflow_only"
+              | "seasonal_naive"
+              | "trailing_median"
+              | "ses"
+              | "croston"
+              | "sba"
+              | "tsb";
+            pointBalanceMinor: number;
+            range: {
+              lowerMinor: number;
+              upperMinor: number;
+              observedCoverageBps: number | null;
+              /** @enum {string} */
+              label: "historical_range";
+            };
+            assumptions: {
+              liquidBalanceMinor: number;
+              knownRecurringInflowMinor: number;
+              knownRecurringOutflowMinor: number;
+              creditCardBillsDueMinor: number;
+              excludedCreditCardPurchaseCount: number;
+              excludedTransferCount: number;
+              variableSpendExcludedRecurringCount: number;
+              /** @enum {boolean} */
+              asOfDeterministic: true;
+            };
+            metrics: {
+              evaluatedOriginCount: number;
+              maeMinor: number | null;
+              maseBps: number | null;
+              baselineMaeMinor: number | null;
+              residualCount: number;
+              observedCoverageBps: number | null;
+              eligibleForHorizon: boolean;
+            };
+            shortfall: {
+              hasPotentialShortfall: boolean;
+              firstPotentialShortfallDate: string | null;
+              conservativeBalanceMinor: number;
+              /** @enum {string} */
+              mode: "read_only";
+            };
+            /** Format: date-time */
+            computedAt: string | null;
+          };
+          summary: {
+            startingCashMinor: number;
+            projectedEndMinor: number;
+            netDeltaMinor: number;
+            scheduledInflowMinor: number;
+            scheduledOutflowMinor: number;
+            variableSpendMinor: number;
+            lowestBalance: {
+              date: string;
+              dayOffset: number;
+              baseMinor: number;
+              lowerMinor: number;
+            };
+            firstNegativeDate: string | null;
+            daysBelowZero: number;
+            scheduleDriftMinor: number;
+          };
+          path: {
+            date: string;
+            dayOffset: number;
+            baseMinor: number;
+            lowerMinor: number;
+            upperMinor: number;
+            scheduledNetMinor: number;
+          }[];
+          events: {
+            date: string;
+            /** @enum {string} */
+            kind: "recurring_income" | "recurring_expense" | "card_bill";
+            /** @enum {string} */
+            direction: "inflow" | "outflow";
+            label: string;
+            amountMinor: number;
+            significant: boolean;
+          }[];
+          history: {
+            /** Format: date-time */
+            asOf: string | null;
+            pointBalanceMinor: number;
+            lowerMinor: number;
+            upperMinor: number;
+          }[];
+        }
+      | {
+          /** @enum {string} */
+          status: "pending";
+          horizonDays: 30 | 60 | 90;
+          horizons: {
+            horizonDays: 30 | 60 | 90;
+            available: boolean;
+            eligible: boolean;
+          }[];
+        };
+    CashflowForecastRecomputeResponse: {
+      /** @enum {string} */
+      status: "queued";
+      /** Format: date-time */
+      requestedAt: string | null;
+    };
     MonthlySpending: {
       period: string;
       /** Format: date-time */
@@ -20873,7 +21187,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-13T18:54:54.083Z
+           * @default 2026-12-14T19:15:58.646Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

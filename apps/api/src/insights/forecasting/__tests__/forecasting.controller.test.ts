@@ -121,3 +121,35 @@ describe("ForecastingController", () => {
     await expect(controller.getForecast(user, { days: "45" })).rejects.toThrow();
   });
 });
+
+describe("ForecastingController cash-flow overview and recompute", () => {
+  const user: AuthenticatedUser = { id: "user-123" };
+
+  it("parses the horizon and delegates the overview read", async () => {
+    const overview = { status: "pending" as const, horizonDays: 60 as const, horizons: [] };
+    const mockService = { getOverview: vi.fn().mockResolvedValue(overview) };
+    // @ts-expect-error - mock ForecastingService for unit testing
+    const controller = new ForecastingController(mockService);
+    await expect(controller.getForecastOverview(user, { days: "60" })).resolves.toBe(overview);
+    expect(mockService.getOverview).toHaveBeenCalledWith("user-123", 60);
+  });
+
+  it("rejects an unsupported horizon before touching the service", async () => {
+    const mockService = { getOverview: vi.fn() };
+    // @ts-expect-error - mock ForecastingService for unit testing
+    const controller = new ForecastingController(mockService);
+    await expect(controller.getForecastOverview(user, { days: "45" })).rejects.toThrow();
+    expect(mockService.getOverview).not.toHaveBeenCalled();
+  });
+
+  it("requires a UUID idempotency key and queues a recompute", async () => {
+    const mockService = { requestRecompute: vi.fn().mockResolvedValue(undefined) };
+    // @ts-expect-error - mock ForecastingService for unit testing
+    const controller = new ForecastingController(mockService);
+    await expect(controller.recomputeForecast(user, undefined)).rejects.toThrow();
+    const key = "6f9619ff-8b86-4d11-b42d-00c04fc964ff";
+    const result = await controller.recomputeForecast(user, key);
+    expect(result.status).toBe("queued");
+    expect(mockService.requestRecompute).toHaveBeenCalledWith("user-123", key, result.requestedAt);
+  });
+});

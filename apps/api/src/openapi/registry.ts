@@ -42,6 +42,8 @@ import {
   CashflowQuerySchema,
   CashflowResponseSchema,
   CashflowForecastQuerySchema,
+  CashflowForecastOverviewSchema,
+  CashflowForecastRecomputeResponseSchema,
   CashflowForecastSnapshotSchema,
   CategoryIdSchema,
   CategorySchema,
@@ -392,6 +394,12 @@ const DashboardStats = DashboardStatsSchema.meta({ id: "DashboardStats" });
 const CashflowResponse = CashflowResponseSchema.meta({ id: "CashflowResponse" });
 const CashflowForecastSnapshot = CashflowForecastSnapshotSchema.meta({
   id: "CashflowForecastSnapshot"
+});
+const CashflowForecastOverview = CashflowForecastOverviewSchema.meta({
+  id: "CashflowForecastOverview"
+});
+const CashflowForecastRecomputeResponse = CashflowForecastRecomputeResponseSchema.meta({
+  id: "CashflowForecastRecomputeResponse"
 });
 const MonthlySpending = MonthlySpendingSchema.meta({ id: "MonthlySpending" });
 const TopSpendingItem = TopSpendingItemSchema.meta({ id: "TopSpendingItem" });
@@ -2490,6 +2498,34 @@ registry.registerPath({
       description:
         "Latest immutable, read-only cash-flow forecast snapshot; null while worker evidence is unavailable",
       ...json(CashflowForecastSnapshot.nullable())
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "get",
+  path: "/v1/insights/cash-flow-forecast/overview",
+  security: secured,
+  request: { query: CashflowForecastQuerySchema },
+  responses: {
+    200: {
+      description:
+        "Read-only cash-flow overview: latest snapshot for the horizon, daily projected path with range, scheduled events, and projection trend; status=pending until the worker has produced a snapshot",
+      ...json(CashflowForecastOverview)
+    },
+    ...problemResponses
+  }
+});
+registry.registerPath({
+  method: "post",
+  path: "/v1/insights/cash-flow-forecast/recompute",
+  security: secured,
+  request: { headers: idempotencyKeyHeaders },
+  responses: {
+    202: {
+      description:
+        "On-demand forecast recompute queued for the worker; replays with the same Idempotency-Key collapse onto one job",
+      ...json(CashflowForecastRecomputeResponse)
     },
     ...problemResponses
   }

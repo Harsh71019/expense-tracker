@@ -50,6 +50,8 @@ import {
   ReceivableSchema,
   RetirementBaselineSchema,
   RetirementSimulateResponseSchema,
+  CashflowForecastOverviewSchema,
+  CashflowForecastRecomputeResponseSchema,
   ReverseAssetPositionEventResultSchema,
   ReverseAssetFundingResultSchema,
   SpendingQuotesResponseSchema
@@ -1939,6 +1941,42 @@ describe("production HTTP composition", () => {
     expect(simulation.summary.monthlyPassiveIncomeNominalMinor).toBeGreaterThan(0);
   });
 
+  it("serves the cash-flow forecast overview and queues idempotent recomputes", async () => {
+    const overviewResponse = await fetch(
+      `${baseUrl}/api/v1/insights/cash-flow-forecast/overview?days=60`,
+      { headers: { cookie: sessionA } }
+    );
+    expect(overviewResponse.status).toBe(200);
+    const overview = await parseResponse(overviewResponse, CashflowForecastOverviewSchema);
+    // The HTTP role never computes snapshots inline; until the worker runs it is pending.
+    expect(overview.status).toBe("pending");
+    expect(overview.horizons.map((horizon) => horizon.horizonDays)).toEqual([30, 60, 90]);
+
+    const invalidHorizon = await fetch(
+      `${baseUrl}/api/v1/insights/cash-flow-forecast/overview?days=45`,
+      { headers: { cookie: sessionA } }
+    );
+    expect(invalidHorizon.status).toBe(422);
+    expect(invalidHorizon.headers.get("content-type")).toContain("application/problem+json");
+
+    const missingKey = await fetch(`${baseUrl}/api/v1/insights/cash-flow-forecast/recompute`, {
+      method: "POST",
+      headers: { cookie: sessionA }
+    });
+    expect(missingKey.status).toBe(422);
+
+    const idempotencyKey = crypto.randomUUID();
+    for (const session of [sessionA, sessionA, sessionB]) {
+      const recompute = await fetch(`${baseUrl}/api/v1/insights/cash-flow-forecast/recompute`, {
+        method: "POST",
+        headers: { cookie: session, "Idempotency-Key": idempotencyKey }
+      });
+      expect(recompute.status).toBe(202);
+      const ack = await parseResponse(recompute, CashflowForecastRecomputeResponseSchema);
+      expect(ack.status).toBe("queued");
+    }
+  });
+
   it("automatically probes every secured OpenAPI operation for an auth boundary", async () => {
     const spec = new OpenApiController().getSpec();
     const securedOperations = Object.entries(spec.paths ?? {}).flatMap(([path, pathItem]) =>
@@ -1962,7 +2000,9 @@ describe("production HTTP composition", () => {
         { method: "post", path: "/v1/category-recommendations/query" },
         { method: "get", path: "/v1/dashboard/spending-quotes" },
         { method: "get", path: "/v1/retirement/baseline" },
-        { method: "post", path: "/v1/retirement/simulate" }
+        { method: "post", path: "/v1/retirement/simulate" },
+        { method: "get", path: "/v1/insights/cash-flow-forecast/overview" },
+        { method: "post", path: "/v1/insights/cash-flow-forecast/recompute" }
       ])
     );
 

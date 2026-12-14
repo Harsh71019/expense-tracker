@@ -62,6 +62,9 @@ export const qk = {
     [...billRoot, "detail", billId, "statement-rows", filters] as const,
   emis: () => emiRoot,
   emiOverview: () => [...emiRoot, "overview"] as const,
+  cashflowForecast: () => ["cashflow-forecast"] as const,
+  cashflowForecastOverview: (days: 30 | 60 | 90) =>
+    ["cashflow-forecast", "overview", days] as const,
   emiSummary: () => [...emiRoot, "summary"] as const,
   emiList: (filters: Partial<ListEmiPlansQuery>) => [...emiRoot, "list", filters] as const,
   emiDetail: (emiId: string) => [...emiRoot, "detail", emiId] as const,

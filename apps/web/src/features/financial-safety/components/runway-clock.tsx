@@ -100,10 +100,15 @@ export function RunwayClock({ evaluation, showNextAction = true }: RunwayClockPr
           aria-hidden="true"
         />
       </div>
-      <div className="mt-1 flex justify-between text-3xs font-semibold uppercase tracking-wider text-foreground-muted">
-        <span>0 mo</span>
-        <span>3 mo · critical threshold</span>
-        <span>6 mo · fortified</span>
+      <div className="mt-1.5 flex items-center justify-between gap-1 text-3xs font-semibold uppercase tracking-normal text-foreground-muted sm:gap-2 sm:tracking-wider">
+        <span className="shrink-0 whitespace-nowrap">0 mo</span>
+        <span className="whitespace-nowrap">
+          3 mo<span className="hidden min-[360px]:inline"> · critical</span>
+          <span className="hidden sm:inline"> threshold</span>
+        </span>
+        <span className="shrink-0 whitespace-nowrap">
+          6 mo<span className="hidden min-[360px]:inline"> · fortified</span>
+        </span>
       </div>
 
       <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border/50 pt-4 text-xs">

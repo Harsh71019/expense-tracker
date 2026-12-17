@@ -43,7 +43,7 @@ export function SettingsTabList({ activeTab }: Readonly<{ activeTab: SettingsTab
     <div
       role="tablist"
       aria-label="Settings sections"
-      className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-line bg-surface-muted/80 p-1 backdrop-blur-sm"
+      className="flex w-full flex-wrap items-center gap-1 rounded-2xl border border-line bg-surface-muted/80 p-1.5 backdrop-blur-sm md:inline-flex md:w-auto md:max-w-full md:flex-nowrap md:gap-0.5 md:overflow-x-auto md:rounded-full md:p-1"
     >
       {SETTINGS_TABS.map((tab, index) => {
         const active = tab.id === activeTab;

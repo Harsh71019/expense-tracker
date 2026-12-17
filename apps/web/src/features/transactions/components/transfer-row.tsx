@@ -66,7 +66,7 @@ export function TransferRow({
         >
           ⤢
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span
               className={`truncate font-semibold text-foreground ${
@@ -94,14 +94,14 @@ export function TransferRow({
       <div className="pointer-events-none relative z-10 col-start-2 row-start-2 text-right font-mono text-2xs font-medium text-foreground-muted md:col-auto md:row-auto md:text-left md:text-[12.5px]">
         {dateFormatter.format(first.occurredAt)}
       </div>
-      <div className="pointer-events-none relative z-10 col-start-2 row-start-1 flex items-center justify-end gap-1.5 md:col-auto md:row-auto md:gap-2.5">
+      <div className="pointer-events-none relative z-10 col-start-2 row-start-1 flex flex-col-reverse items-end gap-1 sm:flex-row sm:items-center sm:justify-end sm:gap-1.5 md:col-auto md:row-auto md:gap-2.5">
         {posted ? (
           <button
             type="button"
             onClick={() => onReverse(first.transferGroupId ?? "")}
             disabled={isReversing}
             aria-label={isReversing ? "Reversing transfer" : "Reverse transfer"}
-            className="pointer-events-auto grid h-9 w-9 place-items-center rounded-lg border border-border bg-surface-elevated px-2 text-xs font-semibold text-foreground-muted opacity-100 transition-opacity duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-auto md:w-auto md:py-1 md:text-xs md:opacity-0 md:group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-50"
+            className="pointer-events-auto grid h-8 w-8 place-items-center rounded-lg border border-border bg-surface-elevated px-2 text-xs font-semibold text-foreground-muted opacity-100 transition-opacity duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-auto md:w-auto md:py-1 md:text-xs md:opacity-0 md:group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-50"
           >
             <span aria-hidden="true" className="md:hidden">
               ↺

@@ -49,7 +49,7 @@ export function ChartCard({
       className={["flex flex-col p-5 sm:p-6", className].filter(Boolean).join(" ")}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[200px] flex-1">
           {eyebrow !== undefined ? (
             <p className="mb-1 font-mono text-2xs font-semibold tracking-[0.14em] text-accent uppercase">
               {eyebrow}

@@ -277,7 +277,7 @@ export function ReviewInboxPage({
             { value: "recurring", label: "Recurring Streams" },
             { value: "changes", label: "Spending Changes" }
           ]}
-          className="max-w-full flex-wrap"
+          className="max-w-full"
         />
 
         <RubberSegment
@@ -290,7 +290,7 @@ export function ReviewInboxPage({
             { value: "resolved", label: "Resolved" },
             { value: "superseded", label: "Superseded" }
           ]}
-          className="max-w-full flex-wrap"
+          className="max-w-full"
         />
       </div>
 

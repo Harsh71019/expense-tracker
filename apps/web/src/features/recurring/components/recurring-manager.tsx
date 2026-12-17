@@ -174,7 +174,7 @@ export function RecurringManager({
     <section className="flex flex-col gap-6 pt-2 animate-fade-in">
       {/* Compact Top Control Bar */}
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Recurring
           </h1>

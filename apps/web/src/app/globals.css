@@ -430,21 +430,24 @@ textarea {
   }
 }
 
-/* Modern Web Guidance: Balanced line breaking for headings & pretty paragraph wrapping */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.text-balance {
-  text-wrap: balance;
-}
+/* Modern Web Guidance: Balanced line breaking for headings & pretty paragraph wrapping.
+   Kept in @layer base so @layer utilities (.truncate / .whitespace-nowrap) still win cleanly. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .text-balance {
+    text-wrap: balance;
+  }
 
-p,
-blockquote,
-.pretty-text {
-  text-wrap: pretty;
+  p,
+  blockquote,
+  .pretty-text {
+    text-wrap: pretty;
+  }
 }
 
 /* Modern Web Guidance: Theme-aware custom scrollbar system with WebKit fallback */

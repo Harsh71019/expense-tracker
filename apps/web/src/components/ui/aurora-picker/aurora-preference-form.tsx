@@ -201,14 +201,14 @@ export function AuroraPreferenceForm({
           ) : null}
         </div>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-3">
           {([0, 1, 2] as const).map((index) => {
             const label = STOP_LABELS[index];
             const inputId = `aurora-stop-${index}`;
             const fieldName = `auroraStop${index}`;
             const stopInvalid = customIsInvalid && customParsed.invalidIndex === index;
             return (
-              <div key={inputId} className="space-y-1.5">
+              <div key={inputId} className="min-w-0 space-y-1.5">
                 <label
                   htmlFor={inputId}
                   className="block font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase"
@@ -237,7 +237,7 @@ export function AuroraPreferenceForm({
                     placeholder={DEFAULT_AURORA_STOPS[index]}
                     autoComplete="off"
                     spellCheck={false}
-                    className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-surface-muted px-3 font-mono text-base text-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
+                    className="h-11 w-full min-w-0 flex-1 rounded-lg border border-border bg-surface-muted px-3 font-mono text-base text-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
                   />
                 </div>
               </div>

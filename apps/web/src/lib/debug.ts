@@ -1,7 +1,15 @@
 type Namespace = "api" | "query" | "offline" | "form";
 
-const isDebugEnabled =
-  typeof window !== "undefined" && window.localStorage.getItem("treasury-ops:debug") === "1";
+function checkDebugEnabled(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem("treasury-ops:debug") === "1";
+  } catch {
+    return false;
+  }
+}
+
+const isDebugEnabled = checkDebugEnabled();
 
 function createLogger(namespace: Namespace): (...args: unknown[]) => void {
   if (!isDebugEnabled) {

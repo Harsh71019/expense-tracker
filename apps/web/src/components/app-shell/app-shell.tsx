@@ -107,13 +107,21 @@ export function AppShell({ email, theme, auroraStops, children }: AppShellProps)
   const [isLight, setIsLight] = useState(theme === "light");
 
   useEffect(() => {
-    setCompact(window.localStorage.getItem(SIDEBAR_COMPACT_KEY) === "true");
+    try {
+      setCompact(window.localStorage.getItem(SIDEBAR_COMPACT_KEY) === "true");
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
   }, []);
 
   function toggleCompact(): void {
     setCompact((current) => {
       const next = !current;
-      window.localStorage.setItem(SIDEBAR_COMPACT_KEY, String(next));
+      try {
+        window.localStorage.setItem(SIDEBAR_COMPACT_KEY, String(next));
+      } catch {
+        // Ignore storage quota/security errors
+      }
       return next;
     });
   }

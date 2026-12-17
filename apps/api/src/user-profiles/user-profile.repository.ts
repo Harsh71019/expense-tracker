@@ -7,9 +7,11 @@ import {
 } from "@treasury-ops/shared";
 import { eq } from "drizzle-orm";
 
+import { user } from "../common/db/auth-schema.js";
 import { DATABASE_CONNECTION } from "../common/db/db.module.js";
 import type { DrizzleDb } from "../common/db/db.module.js";
-import { userProfiles } from "../common/db/schema/index.js";
+import { withTxn } from "../common/db/db-txn.js";
+import { auditLog, userProfiles } from "../common/db/schema/index.js";
 
 @Injectable()
 export class UserProfileRepository {
@@ -45,11 +47,30 @@ export class UserProfileRepository {
 
   async update(userId: string, input: unknown): Promise<UserProfile | null> {
     const update = UserProfileUpdateSchema.parse(input);
-    const [row] = await this.db
-      .update(userProfiles)
-      .set({ ...update, updatedAt: new Date() })
-      .where(eq(userProfiles.userId, userId))
-      .returning();
-    return row === undefined ? null : UserProfileSchema.parse(row);
+    return withTxn(this.db, async (tx) => {
+      const now = new Date();
+      const [row] = await tx
+        .update(userProfiles)
+        .set({ ...update, updatedAt: now })
+        .where(eq(userProfiles.userId, userId))
+        .returning();
+      if (row === undefined) {
+        return null;
+      }
+
+      await tx
+        .update(user)
+        .set({ name: update.displayName, updatedAt: now })
+        .where(eq(user.id, userId));
+      await tx.insert(auditLog).values({
+        userId,
+        action: "profile.updated",
+        entityId: userId,
+        meta: { displayName: update.displayName },
+        at: now
+      });
+
+      return UserProfileSchema.parse(row);
+    });
   }
 }

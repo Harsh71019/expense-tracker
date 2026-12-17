@@ -121,6 +121,10 @@ export const qk = {
   spendingWarningList: (filters: SpendingWarningFilters) =>
     [...spendingWarningRoot, "list", filters] as const,
   profile: () => ["profile"] as const,
+  profileOverview: () => ["profile", "overview"] as const,
+  profileActivity: (limit = 15) => ["profile", "activity", { limit }] as const,
+  profileSessions: () => ["profile", "sessions"] as const,
+  exportPreview: () => ["export", "preview"] as const,
   financialProfile: () => financialProfileRoot,
   financialProfileState: () => [...financialProfileRoot, "state"] as const,
   financialDiagnostic: (asOf?: string) =>

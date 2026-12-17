@@ -1,5 +1,11 @@
-import { Body, Controller, Get, Patch } from "@nestjs/common";
-import { UserProfileUpdateSchema, type UserProfile } from "@treasury-ops/shared";
+import { Body, Controller, Get, Patch, Query } from "@nestjs/common";
+import {
+  ListProfileActivityQuerySchema,
+  UserProfileUpdateSchema,
+  type ProfileActivityPage,
+  type ProfileOverview,
+  type UserProfile
+} from "@treasury-ops/shared";
 
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
 import { CurrentUser } from "../auth/current-user.decorator.js";
@@ -20,5 +26,18 @@ export class UserProfileController {
     @Body() body: unknown
   ): Promise<UserProfile> {
     return this.profiles.update(user.id, UserProfileUpdateSchema.parse(body));
+  }
+
+  @Get("overview")
+  getOverview(@CurrentUser() user: AuthenticatedUser): Promise<ProfileOverview> {
+    return this.profiles.getOverview(user.id);
+  }
+
+  @Get("activity")
+  listActivity(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: unknown
+  ): Promise<ProfileActivityPage> {
+    return this.profiles.listActivity(user.id, ListProfileActivityQuerySchema.parse(query));
   }
 }

@@ -48,37 +48,62 @@ export function EditDisplayNameForm({ initialProfile }: EditDisplayNameFormProps
   const unchanged = displayName === profile.displayName;
 
   return (
-    <SpotlightCard as="section" hoverable={false} className="p-5 sm:p-6">
-      <header className="flex items-center justify-between pb-2">
-        <h2 className="text-sm font-bold tracking-tight text-foreground sm:text-base">
-          Display name
-        </h2>
-      </header>
+    <SpotlightCard
+      as="section"
+      hoverable={false}
+      className="flex h-full flex-col justify-between gap-5 p-5 sm:p-6"
+    >
+      <div>
+        <header className="pb-2">
+          <p className="font-mono text-2xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">
+            Profile details
+          </p>
+          <h2 className="mt-1 text-base font-bold tracking-tight text-foreground">
+            Display name &amp; region
+          </h2>
+        </header>
 
-      <form onSubmit={submit} className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="flex-1">
-          <Input
-            id="display-name"
-            label="Display name"
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-            maxLength={100}
-            className="min-h-11 text-base sm:text-sm"
-          />
-          {error === null ? null : (
-            <span
-              role="alert"
-              aria-live="polite"
-              className="mt-1.5 inline-block rounded-lg border border-expense/25 bg-expense/10 px-2.5 py-0.5 font-mono text-2xs text-expense"
-            >
-              {error}
-            </span>
-          )}
+        <form onSubmit={submit} className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex-1">
+            <Input
+              id="display-name"
+              label="Display name"
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              maxLength={100}
+              className="min-h-11 text-base sm:text-sm"
+            />
+            {error === null ? null : (
+              <span
+                role="alert"
+                aria-live="polite"
+                className="mt-1.5 inline-block rounded-lg border border-expense/25 bg-expense/10 px-2.5 py-0.5 font-mono text-2xs text-expense"
+              >
+                {error}
+              </span>
+            )}
+          </div>
+          <Button
+            type="submit"
+            disabled={update.isPending || unchanged || displayName.trim() === ""}
+          >
+            {update.isPending ? "Saving…" : "Save Changes"}
+          </Button>
+        </form>
+      </div>
+
+      <div className="rounded-2xl border border-line bg-surface-muted/40 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-medium text-foreground">Ledger region</span>
+          <span className="font-mono text-2xs text-foreground-muted">
+            {profile.locale} · {profile.timezone} · INR (₹)
+          </span>
         </div>
-        <Button type="submit" disabled={update.isPending || unchanged || displayName.trim() === ""}>
-          {update.isPending ? "Saving…" : "Save Changes"}
-        </Button>
-      </form>
+        <p className="mt-1.5 text-xs leading-relaxed text-foreground-muted">
+          All monthly rollups, recurring schedules, and statement dates are anchored to Indian
+          Standard Time (IST) in integer paise.
+        </p>
+      </div>
     </SpotlightCard>
   );
 }

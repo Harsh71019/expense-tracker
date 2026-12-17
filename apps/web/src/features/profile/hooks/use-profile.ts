@@ -48,7 +48,10 @@ export function useUpdateProfile(): ReturnType<
       }
     },
     onSettled: async () => {
-      await client.invalidateQueries({ queryKey: qk.profile() });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: qk.profile() }),
+        client.invalidateQueries({ queryKey: ["profile", "activity"] })
+      ]);
     }
   });
 }

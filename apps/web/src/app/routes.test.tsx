@@ -259,9 +259,20 @@ vi.mock("@/features/profile", () => ({
       {action}
     </section>
   ),
-  EditDisplayNameForm: () => null
+  EditDisplayNameForm: () => null,
+  SetupChecklistCard: () => null,
+  ChangePasswordCard: () => null,
+  ActiveSessionsCard: () => null,
+  DataExportCard: () => null,
+  RecentActivityCard: () => null
 }));
 vi.mock("@/features/profile/server/get-profile", () => ({ getProfile: async () => null }));
+vi.mock("@/features/profile/server/get-profile-overview", () => ({
+  getProfileOverview: async () => null
+}));
+vi.mock("@/features/profile/server/get-profile-activity", () => ({
+  getProfileActivity: async () => null
+}));
 vi.mock("@/features/financial-profile", () => ({
   SalaryWorkPanel: () => <h2>Salary &amp; work</h2>,
   ProtectionDebtPanel: () => (

@@ -41,6 +41,7 @@ import { ReceivableService } from "../../src/receivables/receivable.service.js";
 import { TransactionRepository } from "../../src/transactions/transaction.repository.js";
 import { TransactionService } from "../../src/transactions/transaction.service.js";
 import { TransferService } from "../../src/transactions/transfer.service.js";
+import { UserProfileOverviewRepository } from "../../src/user-profiles/user-profile-overview.repository.js";
 import { UserProfileRepository } from "../../src/user-profiles/user-profile.repository.js";
 import { UserProfileService } from "../../src/user-profiles/user-profile.service.js";
 
@@ -133,8 +134,9 @@ export async function createSeedContext(): Promise<SeedContext> {
   const balanceVerifyRepo = new BalanceVerifyRepository(db);
   const recurringRuleRepo = new RecurringRuleRepository(db);
   const userProfileRepo = new UserProfileRepository(db);
+  const userProfileOverviewRepo = new UserProfileOverviewRepository(db);
 
-  const userProfiles = new UserProfileService(userProfileRepo);
+  const userProfiles = new UserProfileService(userProfileRepo, userProfileOverviewRepo);
   const auth = createAuth(db, config, redis, userProfiles, seedLogger);
 
   const categoryRules = new CategoryRuleService(categoryRulesRepo, categories);

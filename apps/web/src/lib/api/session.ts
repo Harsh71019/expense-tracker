@@ -13,8 +13,17 @@ const SessionResponseSchema = z
   .object({
     user: z.object({
       id: z.string(),
-      email: z.string()
-    })
+      email: z.string(),
+      name: z.string().optional(),
+      emailVerified: z.boolean().optional(),
+      createdAt: z.coerce.date().optional()
+    }),
+    session: z
+      .object({
+        id: z.string(),
+        token: z.string()
+      })
+      .optional()
   })
   .nullable();
 
@@ -22,7 +31,19 @@ export type ServerSession = z.infer<typeof SessionResponseSchema>;
 
 export const getSession = cache(async (): Promise<ServerSession> => {
   if (isMockApiEnabled) {
-    return { user: { id: MOCK_USER_ID, email: MOCK_USER_EMAIL } };
+    return {
+      user: {
+        id: MOCK_USER_ID,
+        email: MOCK_USER_EMAIL,
+        name: "TreasuryOps User",
+        emailVerified: true,
+        createdAt: new Date("2026-01-01T00:00:00.000Z")
+      },
+      session: {
+        id: "mock-session-1",
+        token: "mock-session-token"
+      }
+    };
   }
 
   const cookieStore = await cookies();

@@ -78,8 +78,10 @@ export function EditReceivableSheet({
           value={counterpartyName}
           onChange={(event) => setCounterpartyName(event.target.value)}
         />
-        <div className="flex flex-col gap-1.5 font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
-          <span>Due date (optional)</span>
+        <div className="flex flex-col gap-1.5">
+          <span className="font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
+            Due date (optional)
+          </span>
           <DatePicker
             id="edit-receivable-due"
             aria-label="Due date"

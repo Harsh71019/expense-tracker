@@ -119,7 +119,7 @@ export function UploadStep({
             id="statement-month"
             type="month"
             onChange={(event) => selectMonth(event.target.value)}
-            className="tnum min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+            className="tnum min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 text-base text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
           />
         </div>
         <div>
@@ -134,7 +134,7 @@ export function UploadStep({
             type="date"
             value={periodFrom}
             onChange={(event) => onPeriodChange(event.target.value, periodThrough)}
-            className="tnum min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+            className="tnum min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 text-base text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
           />
         </div>
         <div>
@@ -150,7 +150,7 @@ export function UploadStep({
             min={periodFrom}
             value={periodThrough}
             onChange={(event) => onPeriodChange(periodFrom, event.target.value)}
-            className="tnum min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+            className="tnum min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2.5 text-base text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
           />
         </div>
       </div>

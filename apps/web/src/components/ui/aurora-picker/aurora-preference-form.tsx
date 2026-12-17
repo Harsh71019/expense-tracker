@@ -193,7 +193,7 @@ export function AuroraPreferenceForm({
         }`}
       >
         <div className="flex items-center justify-between gap-3">
-          <h4 className="text-sm font-semibold text-foreground">Custom aurora stops</h4>
+          <h3 className="text-sm font-semibold text-foreground">Custom aurora stops</h3>
           {selection === "custom" ? (
             <span className="rounded-md border border-accent/30 bg-accent-glow px-2 py-0.5 font-mono text-2xs font-semibold tracking-wider text-accent uppercase">
               Custom
@@ -237,7 +237,7 @@ export function AuroraPreferenceForm({
                     placeholder={DEFAULT_AURORA_STOPS[index]}
                     autoComplete="off"
                     spellCheck={false}
-                    className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-surface-muted px-3 font-mono text-sm text-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+                    className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-surface-muted px-3 font-mono text-base text-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
                   />
                 </div>
               </div>

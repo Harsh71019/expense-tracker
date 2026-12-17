@@ -196,7 +196,7 @@ export function SafetyBufferDrawer({
               id="buffer-months"
               value={months}
               onChange={(event) => setMonths(Number(event.target.value))}
-              className="w-full rounded-xl border border-line-strong bg-surface-muted/60 px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-line-strong bg-surface-muted/60 px-3 py-2.5 text-base text-foreground focus:border-accent focus:outline-none sm:text-sm"
             >
               {[1, 2, 3, 4, 5, 6, 9, 12].map((monthCount) => (
                 <option key={monthCount} value={monthCount}>
@@ -235,7 +235,7 @@ export function SafetyBufferDrawer({
                 id="buffer-goal"
                 value={emergencyFundGoalId}
                 onChange={(event) => setEmergencyFundGoalId(event.target.value)}
-                className="w-full rounded-xl border border-line-strong bg-surface-muted/60 px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-line-strong bg-surface-muted/60 px-3 py-2.5 text-base text-foreground focus:border-accent focus:outline-none sm:text-sm"
               >
                 {activeGoals.map((goal) => (
                   <option key={goal.id} value={goal.id}>

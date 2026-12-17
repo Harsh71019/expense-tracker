@@ -95,7 +95,7 @@ function CompactMoneyInput({
             if (event.key === "Enter") commit();
           }}
           aria-invalid={error !== null ? true : undefined}
-          className="tnum w-full rounded-xl border border-border bg-surface py-2 pr-3 pl-7 font-mono text-sm font-semibold text-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+          className="tnum w-full rounded-xl border border-border bg-surface py-2 pr-3 pl-7 font-mono text-base font-semibold text-foreground transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
         />
       </div>
       {error !== null ? (

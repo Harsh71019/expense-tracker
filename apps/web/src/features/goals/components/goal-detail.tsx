@@ -145,7 +145,7 @@ export function GoalDetail({
       <SpotlightCard
         spotlightColor={goal.status === "achieved" ? "var(--color-income)" : "var(--color-accent)"}
         spotlightSize={480}
-        className="p-6 sm:p-8"
+        className="p-4 sm:p-8"
       >
         <div className="flex flex-wrap items-start gap-5">
           <GoalProgressRing
@@ -153,7 +153,7 @@ export function GoalDetail({
             targetMinor={goal.targetMinor}
             size={116}
           />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[200px] flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-accent/30 bg-accent-glow px-2.5 py-0.5 font-mono text-2xs font-bold tracking-[0.16em] text-accent uppercase">
                 {goal.status}
@@ -166,7 +166,7 @@ export function GoalDetail({
                     : "Tagged"}
               </span>
             </div>
-            <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               <BlurText text={goal.name} />
             </h1>
             <p className="mt-1.5 text-sm text-foreground-muted">

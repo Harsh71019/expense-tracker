@@ -58,7 +58,7 @@ export function SettingsTabList({ activeTab }: Readonly<{ activeTab: SettingsTab
             tabIndex={active ? 0 : -1}
             scroll={false}
             onKeyDown={(event) => moveFocus(event, index)}
-            className={`relative z-0 shrink-0 rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`relative z-0 inline-flex min-h-11 shrink-0 items-center rounded-full px-3.5 py-2 font-mono text-xs font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
             }`}
           >

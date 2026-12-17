@@ -19,7 +19,7 @@ export function SafetyNextAction({ action }: SafetyNextActionProps): ReactNode {
   return (
     <Link
       href={action.href}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-accent-glow px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-accent/40 bg-surface-elevated/95 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:border-accent hover:bg-accent-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <span>{action.label}</span>
       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

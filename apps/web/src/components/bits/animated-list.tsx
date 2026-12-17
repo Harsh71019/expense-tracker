@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 export type AnimatedListProps = Readonly<{
   children: ReactNode;
@@ -24,20 +24,27 @@ export function AnimatedListItem({
   className = ""
 }: AnimatedListItemProps): ReactNode {
   const reduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
 
-  if (reduced) {
-    return <div className={className}>{children}</div>;
-  }
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const shouldReduce = mounted && reduced === true;
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={shouldReduce ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 0.28,
-        delay: Math.min(index * 0.04, 0.24),
-        ease: [0.16, 1, 0.3, 1]
-      }}
+      transition={
+        shouldReduce
+          ? { duration: 0 }
+          : {
+              duration: 0.28,
+              delay: Math.min(index * 0.04, 0.24),
+              ease: [0.16, 1, 0.3, 1]
+            }
+      }
       className={className}
     >
       {children}

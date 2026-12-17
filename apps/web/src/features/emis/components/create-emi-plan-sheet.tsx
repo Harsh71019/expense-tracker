@@ -160,7 +160,7 @@ export function CreateEmiPlanSheet({
                 setConversionCreditTransactionId("");
               }}
               required
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-base text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
             >
               {creditCards.length === 0 ? (
                 <option value="">No credit cards available</option>
@@ -245,7 +245,7 @@ export function CreateEmiPlanSheet({
                 id="emi-status"
                 value={status}
                 onChange={(e) => setStatus(EmiPlanStatusSchema.parse(e.target.value))}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-base text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
               >
                 <option value="active">Active</option>
                 <option value="completed">Completed</option>
@@ -265,7 +265,7 @@ export function CreateEmiPlanSheet({
               id="emi-purchase-txn"
               value={purchaseTransactionId}
               onChange={(e) => setPurchaseTransactionId(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-base text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
             >
               <option value="">Link later</option>
               {expenseTxns.map((txn) => (
@@ -287,7 +287,7 @@ export function CreateEmiPlanSheet({
               id="emi-conversion-txn"
               value={conversionCreditTransactionId}
               onChange={(e) => setConversionCreditTransactionId(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-base text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
             >
               <option value="">None / link later</option>
               {creditTxns.map((txn) => (

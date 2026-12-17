@@ -7,6 +7,7 @@ import {
   Briefcase,
   ChevronLeft,
   Compass,
+  CreditCard,
   Download,
   Eye,
   EyeOff,
@@ -58,6 +59,7 @@ const LINK_ICONS: Record<string, ReactNode> = {
   "/accounts": <Landmark className="h-4 w-4" />,
   "/transfers": <ArrowLeftRight className="h-4 w-4" />,
   "/bills": <FileSpreadsheet className="h-4 w-4" />,
+  "/emis": <CreditCard className="h-4 w-4" />,
   "/recurring": <Repeat className="h-4 w-4" />,
   "/debts-given": <HandCoins className="h-4 w-4" />,
   "/budgets": <PiggyBank className="h-4 w-4" />,
@@ -172,7 +174,6 @@ export function AppShell({ email, theme, auroraStops, children }: AppShellProps)
         aria-hidden="true"
       >
         <Aurora
-          key={isLight ? "light" : "dark"}
           colorStops={auroraStops ?? hub.aurora}
           amplitude={0.9}
           blend={0.6}
@@ -278,23 +279,26 @@ export function AppShell({ email, theme, auroraStops, children }: AppShellProps)
         {/* Content Column */}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Compact mobile top bar */}
-          <header className="flex items-center justify-between gap-2 px-4 pt-4 md:hidden">
-            <Link href="/" className="inline-flex items-center gap-2">
-              <span className="grid h-7 w-7 place-items-center rounded-xl border border-line-strong bg-surface-elevated text-accent">
+          <header className="flex items-center justify-between gap-2 px-3 pt-4 min-[360px]:px-4 md:hidden">
+            <Link
+              href="/"
+              className="inline-flex min-h-10 min-w-0 flex-1 items-center gap-1.5 py-1 min-[360px]:gap-2"
+            >
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg border border-line-strong bg-surface-elevated text-accent min-[360px]:h-7 min-[360px]:w-7 min-[360px]:rounded-xl">
                 <IndianRupee className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
               </span>
-              <span className="text-xs font-semibold tracking-[0.14em] text-foreground uppercase">
+              <span className="truncate text-[10px] font-semibold tracking-[0.04em] text-foreground uppercase min-[360px]:text-xs min-[360px]:tracking-[0.14em]">
                 treasury.ops
               </span>
             </Link>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1 min-[360px]:gap-1.5">
               <NotificationCenter />
               <button
                 type="button"
                 onClick={() => setShowCommandPalette(true)}
                 aria-label="Open command palette"
-                className="glass-card grid h-9 w-9 place-items-center rounded-full text-foreground-muted"
+                className="glass-card grid h-10 w-10 place-items-center rounded-full text-foreground-muted"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -303,7 +307,7 @@ export function AppShell({ email, theme, auroraStops, children }: AppShellProps)
                 onClick={togglePrivacyMode}
                 aria-label={privacyMode ? "Show amounts" : "Hide amounts"}
                 aria-pressed={privacyMode}
-                className="glass-card grid h-9 w-9 place-items-center rounded-full text-foreground-muted"
+                className="glass-card grid h-10 w-10 place-items-center rounded-full text-foreground-muted"
               >
                 <PrivacyIcon className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -311,7 +315,7 @@ export function AppShell({ email, theme, auroraStops, children }: AppShellProps)
                 type="button"
                 onClick={() => setShowCreateSheet(true)}
                 aria-label="Add transaction"
-                className="grid h-9 w-9 place-items-center rounded-full bg-accent text-accent-foreground shadow-glow"
+                className="grid h-10 w-10 place-items-center rounded-full bg-accent text-accent-foreground shadow-glow"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>

@@ -10,7 +10,7 @@ export function CardOpacityPicker({
   return (
     <section className="space-y-5 rounded-xl border border-border bg-surface-muted/50 p-4 sm:p-5">
       <header>
-        <h3 className="text-sm font-semibold text-foreground">Card transparency</h3>
+        <h2 className="text-sm font-semibold text-foreground">Card transparency</h2>
         <p className="mt-1 text-xs leading-relaxed text-foreground-muted sm:text-sm">
           Adjust how much of the aurora sky shines through frosted glass cards, panels, and the
           sidebar.

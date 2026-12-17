@@ -477,7 +477,7 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
                 placeholder="Exact amount"
                 value={exactAmount}
                 onChange={(e) => handleExactAmountChange(e.target.value)}
-                className="min-h-10 w-32 bg-transparent py-1.5 pl-1.5 text-sm font-mono text-foreground outline-none placeholder:text-foreground-muted/60"
+                className="min-h-10 w-32 bg-transparent py-1.5 pl-1.5 text-base font-mono text-foreground outline-none placeholder:text-foreground-muted/60 sm:text-sm"
               />
               {exactAmount !== "" && (
                 <button
@@ -501,7 +501,7 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
                   placeholder="Min ₹"
                   value={minAmount}
                   onChange={(e) => handleMinAmountChange(e.target.value)}
-                  className="min-h-10 w-20 bg-transparent py-1.5 pl-1 text-sm font-mono text-foreground outline-none placeholder:text-foreground-muted/60"
+                  className="min-h-10 w-20 bg-transparent py-1.5 pl-1 text-base font-mono text-foreground outline-none placeholder:text-foreground-muted/60 sm:text-sm"
                 />
                 {minAmount !== "" && (
                   <button
@@ -524,7 +524,7 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
                   placeholder="Max ₹"
                   value={maxAmount}
                   onChange={(e) => handleMaxAmountChange(e.target.value)}
-                  className="min-h-10 w-20 bg-transparent py-1.5 pl-1 text-sm font-mono text-foreground outline-none placeholder:text-foreground-muted/60"
+                  className="min-h-10 w-20 bg-transparent py-1.5 pl-1 text-base font-mono text-foreground outline-none placeholder:text-foreground-muted/60 sm:text-sm"
                 />
                 {maxAmount !== "" && (
                   <button

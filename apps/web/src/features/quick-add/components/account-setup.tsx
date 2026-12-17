@@ -66,8 +66,10 @@ export function AccountSetup(): ReactNode {
           onChange={(event) => setName(event.target.value)}
           autoFocus
         />
-        <div className="flex flex-col gap-1.5 font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
-          <span>Account type</span>
+        <div className="flex flex-col gap-1.5">
+          <span className="font-mono text-2xs font-bold tracking-wider text-foreground-muted uppercase">
+            Account type
+          </span>
           <Select
             name="type"
             aria-label="Account type"

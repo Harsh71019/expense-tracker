@@ -63,7 +63,7 @@ export function EditDisplayNameForm({ initialProfile }: EditDisplayNameFormProps
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
             maxLength={100}
-            className="h-10 text-xs"
+            className="min-h-11 text-base sm:text-sm"
           />
           {error === null ? null : (
             <span

@@ -333,9 +333,9 @@ export function CategoryRuleManager({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-sm text-warning">💡</span>
-              <h3 className="tnum font-mono text-2xs font-bold uppercase tracking-wider text-foreground">
+              <h2 className="tnum font-mono text-2xs font-bold uppercase tracking-wider text-foreground">
                 Categories without automation ({uncoveredCategories.length})
-              </h3>
+              </h2>
             </div>
             <span className="text-2xs text-foreground-muted">
               Click any category to create a rule for it
@@ -348,7 +348,7 @@ export function CategoryRuleManager({
                 key={cat.id}
                 type="button"
                 onClick={() => handleQuickAddForCategory(cat.id)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3 py-1 text-xs font-semibold text-foreground transition-all hover:border-accent hover:bg-accent-glow hover:text-accent"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-xs font-semibold text-foreground transition-all hover:border-accent hover:bg-accent-glow hover:text-accent"
               >
                 <span
                   style={dotStyle(cat.color)}

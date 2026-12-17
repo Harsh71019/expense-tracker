@@ -389,7 +389,7 @@ export function CategoryManager({
             placeholder="Search categories…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-10 text-xs"
+            className="min-h-11 text-base sm:text-sm"
           />
         </div>
 

@@ -199,7 +199,7 @@ export function EmiWorkspace({ initialOverview }: EmiWorkspaceProps): ReactNode 
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search plan, merchant, or card…"
                 aria-label="Search EMI plans"
-                className="h-9 w-full rounded-full border border-line bg-surface-muted/50 pr-8 pl-9 text-xs text-foreground placeholder:text-foreground-muted focus:border-accent focus:outline-none"
+                className="h-11 w-full rounded-full border border-line bg-surface-muted/50 pr-10 pl-9 text-base text-foreground placeholder:text-foreground-muted focus:border-accent focus:outline-none sm:h-9 sm:pr-8 sm:text-xs"
               />
               {searchQuery !== "" ? (
                 <button

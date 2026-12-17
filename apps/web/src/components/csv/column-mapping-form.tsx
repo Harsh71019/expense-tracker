@@ -148,9 +148,12 @@ export function ColumnMappingForm({
           />
         </div>
         <div>
-          <span className={labelClasses}>Date format</span>
+          <label htmlFor="map-date-format" className={labelClasses}>
+            Date format
+          </label>
           <Select
             id="map-date-format"
+            aria-label="Date format"
             name="dateFormat"
             options={[
               { value: "", label: "Select a format", disabled: true },

@@ -180,7 +180,7 @@ export function ApiKeyManager({
                 aria-controls={`api-keys-panel-${tab.id}`}
                 tabIndex={active ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative z-0 min-h-9 rounded-full px-4 font-mono text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                className={`relative z-0 min-h-11 rounded-full px-4 font-mono text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
                 }`}
               >

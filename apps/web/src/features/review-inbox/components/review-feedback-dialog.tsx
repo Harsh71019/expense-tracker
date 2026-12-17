@@ -131,7 +131,7 @@ export function ReviewFeedbackDialog({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g. Expected higher sensitivity for variable amounts"
-            className="mt-1.5 w-full rounded-xl border border-line bg-surface-muted/45 px-3 py-2 text-xs text-foreground placeholder:text-foreground-muted/60 focus:border-accent focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-line bg-surface-muted/45 px-3 py-2 text-base text-foreground placeholder:text-foreground-muted/60 focus:border-accent focus:outline-none sm:text-xs"
             maxLength={200}
           />
         </div>

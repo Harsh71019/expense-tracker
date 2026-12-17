@@ -243,7 +243,7 @@ export function CommandPalette({
             aria-label="Command search"
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="w-full bg-transparent text-sm font-medium text-foreground placeholder:text-foreground-muted/60 focus:outline-none"
+            className="w-full bg-transparent text-base font-medium text-foreground placeholder:text-foreground-muted/60 focus:outline-none sm:text-sm"
           />
           <kbd className="rounded border border-border bg-surface-muted px-1.5 font-mono text-2xs text-foreground-muted">
             ESC

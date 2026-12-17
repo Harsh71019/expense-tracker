@@ -369,7 +369,7 @@ export function CategoryPicker({
             }}
             placeholder="Search categories…"
             autoComplete="off"
-            className="mb-3 min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
+            className="mb-3 min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-base text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 sm:text-sm"
           />
           {categoriesError ? (
             <div className="mb-3 flex items-center justify-between gap-2 text-sm text-expense">

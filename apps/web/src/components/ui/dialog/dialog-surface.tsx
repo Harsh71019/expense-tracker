@@ -109,6 +109,7 @@ export function DialogSurface({
   const drawer = variant === "drawer";
   const floatingDrawer = drawer && floating;
   const hasCustomMaxWidth = /\bmax-w-/.test(panelClassName);
+  const hasCustomPadding = /(?:^|\s)(?:[a-z]+:)?p(?:[xytrbl])?-/.test(panelClassName);
 
   function closeFromBackdrop(event: MouseEvent<HTMLDivElement>): void {
     if (event.target === event.currentTarget) onClose();
@@ -135,10 +136,10 @@ export function DialogSurface({
         tabIndex={-1}
         className={`${
           floatingDrawer
-            ? `safe-area-bottom max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto overscroll-contain rounded-[28px] border border-line-strong bg-surface-elevated/95 px-5 pt-2 shadow-[0_28px_80px_-18px_rgba(0,0,0,0.65)] ring-1 ring-white/[0.06] backdrop-blur-2xl outline-none animate-sheet-in motion-reduce:animate-none sm:h-full sm:max-h-none ${hasCustomMaxWidth ? "" : "sm:max-w-md "}sm:p-7 sm:animate-drawer-in sm:motion-reduce:animate-none`
+            ? `safe-area-bottom max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto overscroll-contain rounded-[28px] border border-line-strong bg-surface-elevated/95 ${hasCustomPadding ? "" : "px-5 pt-2 sm:p-7 "}shadow-[0_28px_80px_-18px_rgba(0,0,0,0.65)] ring-1 ring-white/[0.06] backdrop-blur-2xl outline-none animate-sheet-in motion-reduce:animate-none sm:h-full sm:max-h-none ${hasCustomMaxWidth ? "" : "sm:max-w-md "}sm:animate-drawer-in sm:motion-reduce:animate-none`
             : drawer
-              ? "safe-area-bottom max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line-strong bg-surface-elevated/95 px-5 pt-2 backdrop-blur-2xl outline-none animate-sheet-in motion-reduce:animate-none sm:h-dvh sm:max-h-none sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l sm:pt-7 sm:animate-drawer-in sm:motion-reduce:animate-none sm:p-7"
-              : `max-h-[calc(100dvh-2rem)] w-full ${hasCustomMaxWidth ? "" : "max-w-sm "}overflow-y-auto overscroll-contain rounded-3xl border border-line-strong bg-surface-elevated/95 p-5 shadow-2xl backdrop-blur-2xl outline-none animate-scale-up motion-reduce:animate-none sm:p-7`
+              ? `safe-area-bottom max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line-strong bg-surface-elevated/95 ${hasCustomPadding ? "" : "px-5 pt-2 sm:p-7 sm:pt-7 "}backdrop-blur-2xl outline-none animate-sheet-in motion-reduce:animate-none sm:h-dvh sm:max-h-none sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l sm:animate-drawer-in sm:motion-reduce:animate-none`
+              : `max-h-[calc(100dvh-2rem)] w-full ${hasCustomMaxWidth ? "" : "max-w-sm "}overflow-y-auto overscroll-contain rounded-3xl border border-line-strong bg-surface-elevated/95 ${hasCustomPadding ? "" : "p-5 sm:p-7 "}shadow-2xl backdrop-blur-2xl outline-none animate-scale-up motion-reduce:animate-none`
         } ${panelClassName}`}
       >
         {drawer ? (

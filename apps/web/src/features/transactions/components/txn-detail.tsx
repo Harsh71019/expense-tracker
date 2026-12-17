@@ -343,8 +343,10 @@ export function TxnDetail({ initialTransaction }: { initialTransaction: Transact
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
               />
-              <div className="flex flex-col gap-1.5 font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
-                <span>Category</span>
+              <div className="flex flex-col gap-1.5">
+                <span className="font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
+                  Category
+                </span>
                 <CategoryPicker
                   categories={categories.data ?? []}
                   type={transaction.type}

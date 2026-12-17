@@ -123,7 +123,7 @@ export function NotificationCenter({ className = "" }: NotificationCenterProps):
         aria-expanded={open}
         aria-haspopup="dialog"
         title="Action notifications"
-        className="glass-card relative grid h-9 w-9 place-items-center rounded-full text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="glass-card relative grid h-10 w-10 place-items-center rounded-full text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-9 md:w-9"
       >
         <Bell className="h-4 w-4" aria-hidden="true" />
         <AnimatePresence>

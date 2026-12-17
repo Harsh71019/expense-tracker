@@ -106,7 +106,7 @@ export function SafetyLadder({ evaluation }: SafetyLadderProps): ReactNode {
               </div>
 
               {stage === "wealth_ready" && checks.length === 0 ? (
-                <p className="mt-3 pl-8 text-2xs text-foreground-muted">
+                <p className="mt-3 pl-0 text-2xs text-foreground-muted sm:pl-8">
                   Wealth Ready requires sinking-fund readiness, which explicit sinking-fund
                   classification will make assessable in a future release. It is never assumed from
                   an existing goal.
@@ -114,7 +114,7 @@ export function SafetyLadder({ evaluation }: SafetyLadderProps): ReactNode {
               ) : null}
 
               {checks.length > 0 ? (
-                <ul className="mt-3 space-y-2 pl-8">
+                <ul className="mt-3 space-y-2 pl-0 sm:pl-8">
                   {checks.map((check) => (
                     <SafetyCheckRow key={check.key} check={check} />
                   ))}

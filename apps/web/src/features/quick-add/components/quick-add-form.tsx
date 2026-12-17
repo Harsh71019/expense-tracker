@@ -273,7 +273,7 @@ export function QuickAddForm({ initialPresets }: QuickAddFormProps = {}): ReactN
             Saved to your ledger.
           </p>
         ) : null}
-        <div className="sticky bottom-[calc(var(--mobile-nav-height)+env(safe-area-inset-bottom,0px))] z-20 -mx-5 border-t border-line bg-surface-elevated/95 p-4 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <div className="sticky bottom-[calc(var(--mobile-nav-height)+0.75rem+env(safe-area-inset-bottom,0px))] z-20 -mx-5 border-t border-line bg-surface-elevated/95 p-4 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
           <Button type="submit" className="w-full py-3" disabled={create.isPending}>
             {create.isPending ? "Posting safely…" : "Add to ledger"}
           </Button>

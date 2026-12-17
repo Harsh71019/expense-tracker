@@ -208,6 +208,7 @@ export function DatePicker({
   const [viewMonth, setViewMonth] = useState(parsed.month);
   const [timeHours, setTimeHours] = useState(parsed.hours);
   const [timeMinutes, setTimeMinutes] = useState(parsed.minutes);
+  const [alignRight, setAlignRight] = useState(false);
 
   useEffect(() => {
     setInputValue(value ?? "");
@@ -249,9 +250,21 @@ export function DatePicker({
     };
   }, [isOpen]);
 
+  function updatePopoverAlignment(): void {
+    if (containerRef.current === null) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const estimatedWidth = window.innerWidth < 640 ? 280 : 300;
+    const overflowsRight = rect.left + estimatedWidth > window.innerWidth - 12;
+    setAlignRight(overflowsRight && rect.right - estimatedWidth >= 8);
+  }
+
   function toggleOpen(): void {
     if (disabled) return;
-    setIsOpen((prev) => !prev);
+    setIsOpen((prev) => {
+      const next = !prev;
+      if (next) updatePopoverAlignment();
+      return next;
+    });
   }
 
   function handleInputChange(nextText: string): void {
@@ -311,6 +324,7 @@ export function DatePicker({
       setIsOpen(false);
     } else if (event.key === "ArrowDown" && !isOpen && !disabled) {
       event.preventDefault();
+      updatePopoverAlignment();
       setIsOpen(true);
     } else if (event.key === "Escape" && isOpen) {
       event.preventDefault();
@@ -430,7 +444,7 @@ export function DatePicker({
     selectedParsed.month === viewMonth;
 
   const inputClasses = [
-    "flex min-h-11 w-full items-center justify-between rounded-lg border border-border bg-surface-muted pl-3.5 pr-9 py-2.5 font-mono text-base text-foreground outline-none transition-colors duration-150 sm:text-sm",
+    `flex min-h-11 w-full items-center justify-between rounded-lg border border-border bg-surface-muted pl-3.5 ${clearable && value ? "pr-20" : "pr-11"} py-2.5 font-mono text-base text-foreground outline-none transition-colors duration-150 sm:text-sm`,
     "hover:border-accent/50 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
     disabled ? "cursor-not-allowed opacity-50" : "cursor-text",
     className
@@ -458,7 +472,7 @@ export function DatePicker({
           className={inputClasses}
         />
 
-        <div className="absolute right-2.5 flex items-center gap-1">
+        <div className="absolute right-1 flex items-center gap-0.5">
           {clearable && value ? (
             <button
               type="button"
@@ -467,7 +481,7 @@ export function DatePicker({
                 e.stopPropagation();
                 handleClear();
               }}
-              className="rounded p-0.5 text-foreground-muted hover:bg-surface hover:text-foreground"
+              className="grid h-9 w-9 place-items-center rounded-md text-foreground-muted hover:bg-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <X size={14} />
             </button>
@@ -479,7 +493,7 @@ export function DatePicker({
             aria-expanded={isOpen}
             disabled={disabled}
             onClick={toggleOpen}
-            className="rounded p-0.5 text-foreground-muted hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="grid h-9 w-9 place-items-center rounded-md text-foreground-muted hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <CalendarIcon size={16} />
           </button>
@@ -491,7 +505,7 @@ export function DatePicker({
           id={popoverId}
           role="dialog"
           aria-label={ariaLabel ?? "Calendar picker"}
-          className="animate-fade-in absolute z-50 mt-1.5 w-[280px] sm:w-[300px] rounded-2xl border border-border bg-surface-elevated p-4 shadow-xl backdrop-blur-md"
+          className={`animate-fade-in absolute ${alignRight ? "right-0" : "left-0"} z-50 mt-1.5 w-[280px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface-elevated p-4 shadow-xl backdrop-blur-md sm:w-[300px]`}
         >
           {/* Header navigation */}
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/60">
@@ -578,7 +592,7 @@ export function DatePicker({
                   aria-label="Hours"
                   value={String(timeHours).padStart(2, "0")}
                   onChange={(e) => handleTimeChange(Number(e.target.value), timeMinutes)}
-                  className="w-10 rounded-md border border-border bg-surface px-1.5 py-1 text-center font-bold text-foreground outline-none focus:border-accent"
+                  className="w-12 rounded-md border border-border bg-surface px-1.5 py-1 text-center text-base font-bold text-foreground outline-none focus:border-accent sm:w-10 sm:text-xs"
                 />
                 <span className="text-foreground-muted font-bold">:</span>
                 <input
@@ -588,7 +602,7 @@ export function DatePicker({
                   aria-label="Minutes"
                   value={String(timeMinutes).padStart(2, "0")}
                   onChange={(e) => handleTimeChange(timeHours, Number(e.target.value))}
-                  className="w-10 rounded-md border border-border bg-surface px-1.5 py-1 text-center font-bold text-foreground outline-none focus:border-accent"
+                  className="w-12 rounded-md border border-border bg-surface px-1.5 py-1 text-center text-base font-bold text-foreground outline-none focus:border-accent sm:w-10 sm:text-xs"
                 />
               </div>
             </div>

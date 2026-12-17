@@ -119,8 +119,8 @@ export function BillUtilizationHero({
             </div>
             <div
               className="flex h-2.5 w-full overflow-hidden rounded-full bg-surface-muted/80 p-0.5"
-              role="img"
-              aria-label="Credit card balance share by card"
+              role="group"
+              aria-label="Filter bills by credit card balance share"
             >
               {cards
                 .filter((card) => card.debtMinor > 0)
@@ -136,13 +136,15 @@ export function BillUtilizationHero({
                       key={card.accountId}
                       type="button"
                       onClick={() => onSelectCard(isSelected ? undefined : card.accountId)}
+                      aria-label={`Filter bills by ${card.accountName}: ${fmtCompact(card.debtMinor)} (${card.shareOfDebtPct}%)`}
+                      aria-pressed={isSelected}
                       title={`${card.accountName}: ${fmtCompact(card.debtMinor)} (${card.shareOfDebtPct}%)`}
                       style={{
                         width: `${widthPct}%`,
                         backgroundColor: color,
                         opacity: dimmed ? 0.25 : 1
                       }}
-                      className="h-full first:rounded-l-full last:rounded-r-full transition-opacity duration-200 hover:opacity-100 focus-visible:outline-none"
+                      className="h-full first:rounded-l-full last:rounded-r-full transition-opacity duration-200 hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                     />
                   );
                 })}

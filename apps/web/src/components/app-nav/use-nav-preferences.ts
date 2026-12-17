@@ -88,14 +88,22 @@ export function useNavPreferences(): UseNavPreferences {
     prefsRef.current = loaded.prefs;
     setPrefs(loaded.prefs);
     if (loaded.shouldPersist) {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded.prefs));
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded.prefs));
+      } catch {
+        // Ignore storage quota/security errors
+      }
     }
   }, []);
 
   const persist = useCallback((next: StoredNavPrefs): void => {
     prefsRef.current = next;
     setPrefs(next);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota/security errors
+    }
   }, []);
 
   const reorder = useCallback(

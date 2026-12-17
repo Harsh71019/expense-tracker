@@ -8,7 +8,7 @@ export function AuroraPicker({ current }: Readonly<{ current: AuroraPreference }
   return (
     <section className="space-y-5 rounded-xl border border-border bg-surface-muted/50 p-4 sm:p-5">
       <header>
-        <h3 className="text-sm font-semibold text-foreground">Aurora sky</h3>
+        <h2 className="text-sm font-semibold text-foreground">Aurora sky</h2>
         <p className="mt-1 text-xs leading-relaxed text-foreground-muted sm:text-sm">
           Customize the three-color ambient aurora backdrop across the app. Choose a curated palette
           or fine-tune all three color stops.

@@ -61,7 +61,7 @@ export function MonthBreakdownPanel({
         </div>
         <Link
           href="/reports"
-          className="rounded-full border border-line bg-surface-muted/60 px-3 py-1 text-2xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+          className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-2xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
         >
           Full report →
         </Link>

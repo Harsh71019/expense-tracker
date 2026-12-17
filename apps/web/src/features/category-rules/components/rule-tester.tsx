@@ -107,7 +107,7 @@ export function RuleTester({ rules, categories, initialValue = "" }: RuleTesterP
             key={sample}
             type="button"
             onClick={() => setTestText(sample)}
-            className="rounded-lg border border-line bg-surface-muted/45 px-2.5 py-1 font-mono text-xs text-foreground-muted transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-foreground"
+            className="min-h-9 rounded-lg border border-line bg-surface-muted/45 px-3 py-1.5 font-mono text-xs text-foreground-muted transition-colors hover:border-line-strong hover:bg-surface-muted hover:text-foreground sm:min-h-0 sm:px-2.5 sm:py-1"
           >
             {sample}
           </button>

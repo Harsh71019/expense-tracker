@@ -43,7 +43,7 @@ export function SettingsTabList({ activeTab }: Readonly<{ activeTab: SettingsTab
     <div
       role="tablist"
       aria-label="Settings sections"
-      className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-line bg-surface-muted/80 p-1 backdrop-blur-sm"
+      className="flex w-full flex-wrap items-center gap-1 rounded-2xl border border-line bg-surface-muted/80 p-1.5 backdrop-blur-sm md:inline-flex md:w-auto md:max-w-full md:flex-nowrap md:gap-0.5 md:overflow-x-auto md:rounded-full md:p-1"
     >
       {SETTINGS_TABS.map((tab, index) => {
         const active = tab.id === activeTab;
@@ -58,7 +58,7 @@ export function SettingsTabList({ activeTab }: Readonly<{ activeTab: SettingsTab
             tabIndex={active ? 0 : -1}
             scroll={false}
             onKeyDown={(event) => moveFocus(event, index)}
-            className={`relative z-0 shrink-0 rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`relative z-0 inline-flex min-h-11 shrink-0 items-center rounded-full px-3.5 py-2 font-mono text-xs font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               active ? "text-foreground" : "text-foreground-muted hover:text-foreground"
             }`}
           >

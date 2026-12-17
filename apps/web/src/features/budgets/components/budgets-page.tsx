@@ -199,7 +199,7 @@ export function BudgetsPage({
                   type="button"
                   aria-label="Previous month"
                   onClick={() => setPeriod(shiftMonth(activeMonth, -1))}
-                  className="grid h-7 w-7 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
+                  className="grid h-9 w-9 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -211,7 +211,7 @@ export function BudgetsPage({
                   aria-label="Next month"
                   disabled={isCurrentMonth}
                   onClick={() => setPeriod(shiftMonth(activeMonth, 1))}
-                  className="grid h-7 w-7 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-elevated hover:text-foreground disabled:opacity-35"
+                  className="grid h-9 w-9 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-elevated hover:text-foreground disabled:opacity-35"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -219,7 +219,7 @@ export function BudgetsPage({
                   <button
                     type="button"
                     onClick={() => setPeriod(currentMonth)}
-                    className="rounded-full bg-accent-glow px-2.5 py-0.5 font-mono text-2xs font-semibold text-accent hover:bg-accent/20"
+                    className="min-h-9 rounded-full bg-accent-glow px-3 py-1 font-mono text-2xs font-semibold text-accent hover:bg-accent/20"
                   >
                     Today
                   </button>

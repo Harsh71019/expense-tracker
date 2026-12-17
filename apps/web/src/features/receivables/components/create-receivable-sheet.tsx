@@ -138,8 +138,10 @@ export function CreateReceivableSheet({ onClose }: Readonly<{ onClose: () => voi
         />
 
         {mode === "lend_now" ? (
-          <div className="flex flex-col gap-1.5 font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
-            <span>From account</span>
+          <div className="flex flex-col gap-1.5">
+            <span className="font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
+              From account
+            </span>
             <Select
               id="receivable-account"
               aria-label="From account"
@@ -161,8 +163,10 @@ export function CreateReceivableSheet({ onClose }: Readonly<{ onClose: () => voi
         />
 
         <div className="grid gap-3.5 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5 font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
-            <span>{mode === "lend_now" ? "Lent on" : "As of"}</span>
+          <div className="flex flex-col gap-1.5">
+            <span className="font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
+              {mode === "lend_now" ? "Lent on" : "As of"}
+            </span>
             <DatePicker
               id="receivable-opened"
               aria-label="Date"
@@ -170,8 +174,10 @@ export function CreateReceivableSheet({ onClose }: Readonly<{ onClose: () => voi
               onChange={setOpenedAt}
             />
           </div>
-          <div className="flex flex-col gap-1.5 font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
-            <span>Due date (optional)</span>
+          <div className="flex flex-col gap-1.5">
+            <span className="font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
+              Due date (optional)
+            </span>
             <DatePicker
               id="receivable-due"
               aria-label="Due date"

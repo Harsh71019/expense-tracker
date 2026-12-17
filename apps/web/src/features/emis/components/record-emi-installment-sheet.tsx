@@ -180,7 +180,7 @@ export function RecordEmiInstallmentSheet({
               id="inst-principal-txn"
               value={principalTransactionId}
               onChange={(e) => handleSelectPrincipalTxn(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-base text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
             >
               <option value="">Select posted principal transaction (optional)</option>
               {expenseTxns.map((txn) => (
@@ -202,7 +202,7 @@ export function RecordEmiInstallmentSheet({
               id="inst-interest-txn"
               value={interestTransactionId}
               onChange={(e) => handleSelectInterestTxn(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-base text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:text-sm"
             >
               <option value="">None (No-cost EMI / 0 interest)</option>
               {expenseTxns

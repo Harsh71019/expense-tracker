@@ -165,10 +165,10 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
     <section className="space-y-5">
       <BorderGlow className="w-full">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col items-start gap-2.5">
             <Link
               href="/assets"
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3 py-1 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Assets
             </Link>
@@ -296,12 +296,13 @@ export function PortfolioImportWizard({ userAssets }: WizardProps): ReactNode {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="e.g. ABCDE1234F or DDMMYYYY"
-                className="w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2 pr-10 text-sm text-foreground placeholder:text-foreground-muted/50 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                className="min-h-11 w-full rounded-xl border border-line bg-surface-muted/45 px-3.5 py-2 pr-12 text-base text-foreground placeholder:text-foreground-muted/50 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent sm:text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-foreground-muted hover:text-foreground"
+                aria-label={showPassword ? "Hide PDF password" : "Show PDF password"}
+                className="absolute top-1/2 right-1 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-foreground-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -652,7 +653,7 @@ function RowItem({
               proposedAction: val !== "" ? "append_event" : "create_asset"
             });
           }}
-          className="w-full rounded-lg border border-line bg-surface-muted/45 px-2 py-1 text-xs text-foreground focus:border-accent focus:outline-none"
+          className="min-h-10 w-full rounded-lg border border-line bg-surface-muted/45 px-2 py-1.5 text-base text-foreground focus:border-accent focus:outline-none sm:min-h-0 sm:py-1 sm:text-xs"
         >
           {assetOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>

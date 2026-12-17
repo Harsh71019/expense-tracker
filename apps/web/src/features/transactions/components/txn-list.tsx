@@ -667,8 +667,10 @@ function BatchCategoryBar({
           </div>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <label className="flex min-w-0 flex-1 flex-col gap-1 font-mono text-2xs font-extrabold tracking-[0.2em] text-foreground-muted uppercase sm:min-w-64">
-            <span>{type} category</span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1 sm:min-w-64">
+            <span className="font-mono text-2xs font-extrabold tracking-[0.2em] text-foreground-muted uppercase">
+              {type} category
+            </span>
             <Select
               aria-label={`Assign ${type} category`}
               options={[
@@ -681,7 +683,7 @@ function BatchCategoryBar({
               }
               onChange={onCategoryChange}
             />
-          </label>
+          </div>
           <div className="grid grid-cols-3 gap-2 sm:flex">
             <Button type="button" variant="ghost" disabled={isPending} onClick={onClear}>
               Clear

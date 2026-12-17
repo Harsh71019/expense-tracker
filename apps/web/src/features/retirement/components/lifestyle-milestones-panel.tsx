@@ -249,7 +249,7 @@ export function LifestyleMilestonesPanel({
             onChange={(event) => setItemName(event.target.value)}
             placeholder="e.g. RTX 5080 Gaming PC"
             maxLength={80}
-            className="mt-1 w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground placeholder:text-foreground-muted/50 focus:border-accent focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-border bg-surface px-3 py-2 text-base font-medium text-foreground placeholder:text-foreground-muted/50 focus:border-accent focus:outline-none sm:text-xs"
           />
         </div>
 
@@ -267,7 +267,7 @@ export function LifestyleMilestonesPanel({
               const found = CUSTOM_CATEGORIES.find((opt) => opt.value === event.target.value);
               if (found !== undefined) setItemCategory(found.value);
             }}
-            className="mt-1 w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground focus:border-accent focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-border bg-surface px-3 py-2 text-base font-medium text-foreground focus:border-accent focus:outline-none sm:text-xs"
           >
             {CUSTOM_CATEGORIES.map((option) => (
               <option key={option.value} value={option.value}>
@@ -291,7 +291,7 @@ export function LifestyleMilestonesPanel({
             value={itemPrice}
             onChange={(event) => setItemPrice(event.target.value)}
             placeholder="250000"
-            className="tnum mt-1 w-full rounded-xl border border-border bg-surface px-3 py-2 font-mono text-xs font-semibold text-foreground focus:border-accent focus:outline-none"
+            className="tnum mt-1 w-full rounded-xl border border-border bg-surface px-3 py-2 font-mono text-base font-semibold text-foreground focus:border-accent focus:outline-none sm:text-xs"
           />
         </div>
 

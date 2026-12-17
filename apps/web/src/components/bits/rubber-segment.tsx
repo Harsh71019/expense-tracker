@@ -40,7 +40,7 @@ export function RubberSegment<T extends string>({
       role={role}
       aria-label={ariaLabel}
       className={[
-        "inline-flex items-center gap-0.5 rounded-full border border-line bg-surface-muted/80 p-1 backdrop-blur-sm",
+        "inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-line bg-surface-muted/80 p-1 backdrop-blur-sm",
         className
       ]
         .filter(Boolean)
@@ -57,9 +57,9 @@ export function RubberSegment<T extends string>({
             aria-pressed={isTablist ? undefined : active}
             onClick={() => onChange(option.value)}
             className={[
-              "relative z-0 flex-1 rounded-full font-mono font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:flex-none",
+              "relative z-0 shrink-0 rounded-full font-mono whitespace-nowrap font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
               size === "sm"
-                ? "min-h-8 px-3 py-1 text-2xs"
+                ? "min-h-9 px-3 py-1.5 text-2xs sm:min-h-8 sm:py-1"
                 : size === "md"
                   ? "min-h-10 px-4 py-1.5 text-xs"
                   : "min-h-11 px-4 py-2 text-sm",

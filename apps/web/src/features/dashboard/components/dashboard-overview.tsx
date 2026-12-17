@@ -103,11 +103,11 @@ export function DashboardOverview({
               type="button"
               onClick={() => setPeriod((current) => shiftMonth(current, -1))}
               aria-label="Previous month"
-              className="grid h-7 w-7 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+              className="grid h-9 w-9 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <h1 className="min-w-[136px] px-2 text-center text-sm font-semibold tracking-tight text-foreground sm:text-base">
+            <h1 className="min-w-[126px] px-2 text-center text-sm font-semibold tracking-tight text-foreground sm:min-w-[136px] sm:text-base">
               {formatMonthHeading(period)}
             </h1>
             <button
@@ -115,7 +115,7 @@ export function DashboardOverview({
               onClick={() => setPeriod((current) => shiftMonth(current, 1))}
               disabled={isCurrentMonth}
               aria-label="Next month"
-              className="grid h-7 w-7 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+              className="grid h-9 w-9 place-items-center rounded-full text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -134,31 +134,31 @@ export function DashboardOverview({
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Link
             href="/retirement"
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface-muted/60 px-2.5 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground min-[400px]:px-3"
           >
-            <Compass className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <Compass className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
             Retirement
           </Link>
           <Link
             href="/lifetime"
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface-muted/60 px-2.5 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground min-[400px]:px-3"
           >
-            <Trophy className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <Trophy className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
             Lifetime
           </Link>
           <Link
             href="/safety"
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground"
+            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface-muted/60 px-2.5 py-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:border-line-strong hover:text-foreground min-[400px]:px-3"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-income" aria-hidden="true" />
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-income" aria-hidden="true" />
             Safety
           </Link>
           <Link
             href="/transactions"
-            className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface-elevated px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent"
+            className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-full border border-line-strong bg-surface-elevated px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-accent min-[400px]:px-3.5"
           >
             Ledger
           </Link>

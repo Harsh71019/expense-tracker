@@ -119,8 +119,10 @@ export function CreateTransferSheet({ onClose }: Readonly<{ onClose: () => void 
           onSubmit={form.handleSubmit((values) => void submit(values))}
           className="mt-6 flex flex-1 flex-col"
         >
-          <div className="mt-4 flex flex-col gap-1.5 font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
-            <span>From account</span>
+          <div className="mt-4 flex flex-col gap-1.5">
+            <span className="font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
+              From account
+            </span>
             <Select
               id="create-transfer-from"
               aria-label="From account"
@@ -151,8 +153,10 @@ export function CreateTransferSheet({ onClose }: Readonly<{ onClose: () => void 
             </button>
           </div>
 
-          <div className="flex flex-col gap-1.5 font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
-            <span>To account</span>
+          <div className="flex flex-col gap-1.5">
+            <span className="font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
+              To account
+            </span>
             <Select
               id="create-transfer-to"
               aria-label="To account"
@@ -223,8 +227,10 @@ export function CreateTransferSheet({ onClose }: Readonly<{ onClose: () => void 
             </p>
           )}
 
-          <div className="mt-5 flex flex-col gap-1.5 font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
-            <span>Date & time</span>
+          <div className="mt-5 flex flex-col gap-1.5">
+            <span className="font-mono text-2xs font-extrabold tracking-[0.25em] text-foreground-muted uppercase">
+              Date & time
+            </span>
             <DatePicker
               id="create-transfer-date"
               name="occurredAt"
@@ -256,7 +262,7 @@ export function CreateTransferSheet({ onClose }: Readonly<{ onClose: () => void 
             )}
           </div>
 
-          <div className="safe-area-bottom sticky bottom-0 mt-6 flex gap-2.5 border-t border-border bg-surface-elevated/95 pt-4 backdrop-blur sm:justify-end">
+          <div className="safe-area-bottom sticky bottom-0 -mx-5 mt-6 flex gap-2.5 border-t border-border bg-surface-elevated/95 px-5 pt-4 pb-4 backdrop-blur sm:-mx-7 sm:-mb-7 sm:justify-end sm:px-7 sm:pb-6">
             <Button
               className="flex-1 sm:flex-none"
               type="button"

@@ -134,15 +134,15 @@ export function SafetyCheckRow({ check }: SafetyCheckRowProps): ReactNode {
 
   return (
     <li className="rounded-xl border border-border/70 bg-surface p-3.5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-2.5">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+        <div className="flex min-w-0 flex-1 items-start gap-2.5">
           <div
             className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface-muted/60"
             aria-hidden="true"
           >
             {getStatusIcon(check.status)}
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold text-foreground">{title}</span>
               {getStatusBadge(check.status)}
@@ -163,7 +163,7 @@ export function SafetyCheckRow({ check }: SafetyCheckRowProps): ReactNode {
         {actionConfig ? (
           <Link
             href={actionConfig.href}
-            className="inline-flex shrink-0 items-center gap-1 text-2xs font-semibold text-accent hover:underline"
+            className="inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-accent hover:underline sm:min-h-0 sm:shrink-0 sm:text-2xs"
           >
             <span>{actionConfig.label}</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -172,7 +172,7 @@ export function SafetyCheckRow({ check }: SafetyCheckRowProps): ReactNode {
       </div>
 
       {check.limitationKeys.length > 0 ? (
-        <ul className="mt-2 list-disc space-y-0.5 pl-8 text-2xs text-foreground-muted">
+        <ul className="mt-2 list-disc space-y-0.5 pl-6 text-2xs text-foreground-muted sm:pl-8">
           {check.limitationKeys.map((key) => (
             <li key={key}>{formatLimitationKey(key)}</li>
           ))}

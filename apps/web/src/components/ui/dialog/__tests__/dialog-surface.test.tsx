@@ -117,4 +117,21 @@ describe("DialogSurface", () => {
     expect(drawer).toHaveClass("max-h-[92dvh]", "rounded-t-3xl", "animate-sheet-in");
     expect(drawer).toHaveClass("sm:h-dvh", "sm:rounded-none", "sm:animate-drawer-in");
   });
+
+  it("omits default padding when panelClassName provides custom padding", () => {
+    render(
+      <DialogSurface
+        labelledBy="custom-pad-title"
+        onClose={() => undefined}
+        panelClassName="sm:max-w-lg p-0 overflow-hidden"
+      >
+        <h2 id="custom-pad-title">Custom padding</h2>
+      </DialogSurface>
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Custom padding" });
+    expect(dialog).toHaveClass("p-0", "sm:max-w-lg");
+    expect(dialog).not.toHaveClass("p-5");
+    expect(dialog).not.toHaveClass("sm:p-7");
+  });
 });

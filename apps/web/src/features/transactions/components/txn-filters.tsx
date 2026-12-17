@@ -477,7 +477,7 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
                 placeholder="Exact amount"
                 value={exactAmount}
                 onChange={(e) => handleExactAmountChange(e.target.value)}
-                className="min-h-10 w-32 bg-transparent py-1.5 pl-1.5 text-sm font-mono text-foreground outline-none placeholder:text-foreground-muted/60"
+                className="min-h-10 w-32 bg-transparent py-1.5 pl-1.5 text-base font-mono text-foreground outline-none placeholder:text-foreground-muted/60 sm:text-sm"
               />
               {exactAmount !== "" && (
                 <button
@@ -501,7 +501,7 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
                   placeholder="Min ₹"
                   value={minAmount}
                   onChange={(e) => handleMinAmountChange(e.target.value)}
-                  className="min-h-10 w-20 bg-transparent py-1.5 pl-1 text-sm font-mono text-foreground outline-none placeholder:text-foreground-muted/60"
+                  className="min-h-10 w-20 bg-transparent py-1.5 pl-1 text-base font-mono text-foreground outline-none placeholder:text-foreground-muted/60 sm:text-sm"
                 />
                 {minAmount !== "" && (
                   <button
@@ -524,7 +524,7 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
                   placeholder="Max ₹"
                   value={maxAmount}
                   onChange={(e) => handleMaxAmountChange(e.target.value)}
-                  className="min-h-10 w-20 bg-transparent py-1.5 pl-1 text-sm font-mono text-foreground outline-none placeholder:text-foreground-muted/60"
+                  className="min-h-10 w-20 bg-transparent py-1.5 pl-1 text-base font-mono text-foreground outline-none placeholder:text-foreground-muted/60 sm:text-sm"
                 />
                 {maxAmount !== "" && (
                   <button
@@ -616,35 +616,35 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
           <button
             type="button"
             onClick={() => applyPreset("today")}
-            className="rounded-full border border-line bg-surface-muted/45 px-2.5 py-1 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-9 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:px-2.5 sm:py-1"
           >
             Today
           </button>
           <button
             type="button"
             onClick={() => applyPreset("yesterday")}
-            className="rounded-full border border-line bg-surface-muted/45 px-2.5 py-1 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-9 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:px-2.5 sm:py-1"
           >
             Yesterday
           </button>
           <button
             type="button"
             onClick={() => applyPreset("this-month")}
-            className="rounded-full border border-line bg-surface-muted/45 px-2.5 py-1 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-9 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:px-2.5 sm:py-1"
           >
             This Month
           </button>
           <button
             type="button"
             onClick={() => applyPreset("30-days")}
-            className="rounded-full border border-line bg-surface-muted/45 px-2.5 py-1 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-9 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:px-2.5 sm:py-1"
           >
             Last 30 Days
           </button>
           <button
             type="button"
             onClick={() => applyPreset("this-year")}
-            className="rounded-full border border-line bg-surface-muted/45 px-2.5 py-1 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-9 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:px-2.5 sm:py-1"
           >
             This Year
           </button>
@@ -657,28 +657,28 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
           <button
             type="button"
             onClick={() => applyAmountPreset("under-500")}
-            className="rounded-full border border-line bg-surface-muted/45 px-2.5 py-1 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-9 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:px-2.5 sm:py-1"
           >
             &lt; ₹500
           </button>
           <button
             type="button"
             onClick={() => applyAmountPreset("500-2000")}
-            className="rounded-full border border-line bg-surface-muted/45 px-2.5 py-1 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-9 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:px-2.5 sm:py-1"
           >
             ₹500 – ₹2k
           </button>
           <button
             type="button"
             onClick={() => applyAmountPreset("2000-10000")}
-            className="rounded-full border border-line bg-surface-muted/45 px-2.5 py-1 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-9 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:px-2.5 sm:py-1"
           >
             ₹2k – ₹10k
           </button>
           <button
             type="button"
             onClick={() => applyAmountPreset("over-10000")}
-            className="rounded-full border border-line bg-surface-muted/45 px-2.5 py-1 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="min-h-9 rounded-full border border-line bg-surface-muted/45 px-3 py-1.5 text-2xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0 sm:px-2.5 sm:py-1"
           >
             &gt; ₹10k
           </button>

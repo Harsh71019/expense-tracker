@@ -149,7 +149,7 @@ export function DisposalEstimateModal({
               value={quantityInput}
               onChange={(e) => setQuantityInput(e.target.value)}
               placeholder="e.g. 50.000000"
-              className="w-full rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-xs text-foreground font-mono focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-base text-foreground font-mono focus:border-accent focus:outline-none sm:text-xs"
             />
             <div className="flex gap-1 pt-1">
               {[25, 50, 75, 100].map((pct) => (
@@ -174,7 +174,7 @@ export function DisposalEstimateModal({
               value={quoteOverrideInput}
               onChange={(e) => setQuoteOverrideInput(e.target.value)}
               placeholder={quoteMicroRupees ? formatPricePerUnit(quoteMicroRupees) : "0.0000"}
-              className="w-full rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-xs text-foreground font-mono focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-base text-foreground font-mono focus:border-accent focus:outline-none sm:text-xs"
             />
             <p className="text-[10px] text-foreground-muted">Leave blank for live quote</p>
           </div>
@@ -186,7 +186,7 @@ export function DisposalEstimateModal({
               value={chargesInput}
               onChange={(e) => setChargesInput(e.target.value)}
               placeholder="0.00"
-              className="w-full rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-xs text-foreground font-mono focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-surface-muted/60 px-3 py-2 text-base text-foreground font-mono focus:border-accent focus:outline-none sm:text-xs"
             />
             <p className="text-[10px] text-foreground-muted">Brokerage, STT, stamp duty</p>
           </div>

@@ -95,7 +95,7 @@ export function AssetCard({
     <SpotlightCard
       spotlightColor={color}
       spotlightSize={360}
-      className="group/card flex h-full flex-col justify-between p-5.5"
+      className="group/card flex h-full flex-col justify-between p-4 sm:p-5.5"
     >
       <Link
         href={`/assets/${asset.id}`}
@@ -129,8 +129,8 @@ export function AssetCard({
           </div>
         </div>
 
-        <div className="mt-4.5 flex items-end justify-between gap-3.5">
-          <div>
+        <div className="mt-4.5 flex items-end justify-between gap-2.5 sm:gap-3.5">
+          <div className="min-w-0 flex-1">
             <p className="font-mono text-2xs font-semibold tracking-wider text-foreground-muted uppercase">
               Current Value
             </p>
@@ -168,7 +168,7 @@ export function AssetCard({
               </p>
             ) : null}
           </div>
-          <div className="shrink-0">
+          <div className="max-w-[72px] shrink-0 overflow-hidden min-[360px]:max-w-none">
             <Sparkline values={sparklineValues} color={color} width={88} height={42} />
           </div>
         </div>

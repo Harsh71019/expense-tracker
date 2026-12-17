@@ -37,9 +37,9 @@ interface AccentPreviewTokens {
 const DEFAULT_PRESET: PresetOption = {
   id: ACCENT_PRESETS.default,
   label: "TreasuryOps green",
-  light: DEFAULT_ACCENT_COLOR,
+  light: "#046c4e",
   dark: "#34d399",
-  lightForeground: "#04140d",
+  lightForeground: "#ffffff",
   darkForeground: "#04140d"
 };
 
@@ -148,7 +148,7 @@ function ThemePreview({
       className={`rounded-xl border p-4 ${dark ? "border-[#1c2320] bg-black" : "border-[#e2e8e3] bg-white"}`}
     >
       <p
-        className={`font-mono text-2xs font-semibold tracking-[0.16em] uppercase ${dark ? "text-[#71817a]" : "text-[#6b7a72]"}`}
+        className={`font-mono text-2xs font-semibold tracking-[0.16em] uppercase ${dark ? "text-[#9ca8a1]" : "text-[#526076]"}`}
       >
         {label}
       </p>
@@ -168,8 +168,8 @@ function ThemePreview({
         </span>
       </div>
       <div className="mt-3 flex gap-3 font-mono text-xs font-semibold">
-        <span className={dark ? "text-[#34d399]" : "text-[#16a34a]"}>+₹8,500</span>
-        <span className={dark ? "text-[#f87171]" : "text-[#dc2626]"}>−₹450</span>
+        <span className={dark ? "text-[#34d399]" : "text-[#046c4e]"}>+₹8,500</span>
+        <span className={dark ? "text-[#f87171]" : "text-[#be123c]"}>−₹450</span>
       </div>
     </div>
   );

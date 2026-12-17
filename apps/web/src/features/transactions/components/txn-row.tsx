@@ -184,7 +184,7 @@ export function TxnRow({
       <div className="col-start-2 row-start-2 text-right font-mono text-2xs font-medium text-foreground-muted md:col-auto md:row-auto md:text-left md:text-[13px]">
         <div>{dateFormatter.format(transaction.occurredAt)}</div>
         {!isCompact ? (
-          <div className="text-2xs text-foreground-muted/70 hidden sm:block">
+          <div className="text-2xs text-foreground-muted hidden sm:block">
             {timeFormatter.format(transaction.occurredAt)}
           </div>
         ) : null}

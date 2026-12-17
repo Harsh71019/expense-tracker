@@ -26,7 +26,7 @@ export default function RouteError({
       <button
         type="button"
         onClick={reset}
-        className="rounded-lg border border-border px-4 py-2 text-sm font-medium"
+        className="min-h-11 rounded-lg border border-border px-4 py-2 text-sm font-medium"
       >
         Try again
       </button>

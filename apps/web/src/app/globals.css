@@ -19,14 +19,14 @@
   --color-foreground: #0f172a;
   --color-foreground-muted: #526076;
 
-  --color-accent: #2563eb;
-  --color-accent-strong: #1d4ed8;
+  --color-accent: #1d4ed8;
+  --color-accent-strong: #1e40af;
   --color-accent-foreground: #ffffff;
-  --color-accent-glow: rgba(37, 99, 235, 0.16);
+  --color-accent-glow: rgba(29, 78, 216, 0.12);
 
-  --color-income: #059669;
-  --color-expense: #e11d48;
-  --color-warning: #d97706;
+  --color-income: #046c4e;
+  --color-expense: #be123c;
+  --color-warning: #92400e;
   --color-reversed: #64748b;
 
   /* Semantic data & chart palette (independent of user accent) */
@@ -213,14 +213,14 @@
   --color-foreground: #0f172a;
   --color-foreground-muted: #526076;
 
-  --color-accent: #2563eb;
-  --color-accent-strong: #1d4ed8;
+  --color-accent: #1d4ed8;
+  --color-accent-strong: #1e40af;
   --color-accent-foreground: #ffffff;
-  --color-accent-glow: rgba(37, 99, 235, 0.16);
+  --color-accent-glow: rgba(29, 78, 216, 0.12);
 
-  --color-income: #059669;
-  --color-expense: #e11d48;
-  --color-warning: #d97706;
+  --color-income: #046c4e;
+  --color-expense: #be123c;
+  --color-warning: #92400e;
   --color-reversed: #64748b;
 
   --color-chart-1: #2563eb;
@@ -430,21 +430,24 @@ textarea {
   }
 }
 
-/* Modern Web Guidance: Balanced line breaking for headings & pretty paragraph wrapping */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.text-balance {
-  text-wrap: balance;
-}
+/* Modern Web Guidance: Balanced line breaking for headings & pretty paragraph wrapping.
+   Kept in @layer base so @layer utilities (.truncate / .whitespace-nowrap) still win cleanly. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .text-balance {
+    text-wrap: balance;
+  }
 
-p,
-blockquote,
-.pretty-text {
-  text-wrap: pretty;
+  p,
+  blockquote,
+  .pretty-text {
+    text-wrap: pretty;
+  }
 }
 
 /* Modern Web Guidance: Theme-aware custom scrollbar system with WebKit fallback */

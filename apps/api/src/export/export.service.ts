@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import {
-  ExportPreviewSchema,
   formatMinor,
   type ExportCsvQuery,
   type ExportPreview,
@@ -13,7 +12,7 @@ import { toISTCalendarDate } from "../common/time/ist.js";
 import { TransactionRepository } from "../transactions/transaction.repository.js";
 import { neutralizeFormulaInjection, toCsvDocument } from "./csv-format.js";
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 200;
 const CSV_HEADER = [
   "Date",
   "Type",
@@ -65,40 +64,14 @@ export class ExportService {
   }
 
   async preview(userId: string, query: ExportCsvQuery): Promise<ExportPreview> {
-    const posted = await this.fetchPosted(userId, query);
-    let totalInflowMinor = 0;
-    let totalOutflowMinor = 0;
-    let earliestOccurredAt: Date | null = null;
-    let latestOccurredAt: Date | null = null;
-
-    for (const txn of posted) {
-      if (txn.type === "income") {
-        totalInflowMinor += txn.amountMinor;
-      } else {
-        totalOutflowMinor += txn.amountMinor;
-      }
-      if (earliestOccurredAt === null || txn.occurredAt < earliestOccurredAt) {
-        earliestOccurredAt = txn.occurredAt;
-      }
-      if (latestOccurredAt === null || txn.occurredAt > latestOccurredAt) {
-        latestOccurredAt = txn.occurredAt;
-      }
-    }
-
-    return ExportPreviewSchema.parse({
-      rowCount: posted.length,
-      earliestOccurredAt,
-      latestOccurredAt,
-      totalInflowMinor,
-      totalOutflowMinor
-    });
+    return this.transactions.summarizePosted(userId, query);
   }
 
   private async fetchPosted(userId: string, query: ExportCsvQuery): Promise<Transaction[]> {
     const items: Transaction[] = [];
     let cursor: string | undefined;
     for (;;) {
-      const page = await this.transactions.findMany(userId, {
+      const page = await this.transactions.findManyPosted(userId, {
         ...query,
         cursor,
         limit: PAGE_SIZE
@@ -107,7 +80,7 @@ export class ExportService {
       if (!page.pageInfo.hasMore || page.pageInfo.nextCursor === null) break;
       cursor = page.pageInfo.nextCursor;
     }
-    return items.filter((txn) => txn.status === "posted");
+    return items;
   }
 }
 

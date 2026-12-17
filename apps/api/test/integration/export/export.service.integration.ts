@@ -7,6 +7,7 @@ import { withTxn } from "../../../src/common/db/db-txn.js";
 import { ExportService } from "../../../src/export/export.service.js";
 import { TransactionRepository } from "../../../src/transactions/transaction.repository.js";
 import { TransactionService } from "../../../src/transactions/transaction.service.js";
+import { assertLedgerInvariants } from "../support/assert-ledger-invariants.js";
 import { createTestDb, insertTestUser } from "../support/postgres-test-db.js";
 import type { TestDb } from "../support/postgres-test-db.js";
 
@@ -140,5 +141,39 @@ describe("ExportService", () => {
     const rangeUserCsv = await exportService.generateCsv("user-range", {});
     expect(rangeUserCsv).not.toContain("Snacks");
     expect(rangeUserCsv).toContain("January");
+  });
+
+  it("summarizes posted transactions in SQL via preview, excluding reversed pairs and respecting filters", async () => {
+    const summary = await exportService.preview("user-export", {});
+    expect(summary).toEqual({
+      rowCount: 1,
+      earliestOccurredAt: new Date("2026-07-04T09:00:00.000Z"),
+      latestOccurredAt: new Date("2026-07-04T09:00:00.000Z"),
+      totalInflowMinor: 0,
+      totalOutflowMinor: 2_000
+    });
+
+    const emptyRangeSummary = await exportService.preview("user-range", {
+      from: new Date("2026-02-01T00:00:00.000Z"),
+      to: new Date("2026-03-01T00:00:00.000Z")
+    });
+    expect(emptyRangeSummary).toEqual({
+      rowCount: 0,
+      earliestOccurredAt: null,
+      latestOccurredAt: null,
+      totalInflowMinor: 0,
+      totalOutflowMinor: 0
+    });
+
+    const filteredSummary = await exportService.preview("user-export", {
+      categoryId,
+      tag: "snacks",
+      minAmountMinor: 1_000,
+      maxAmountMinor: 3_000
+    });
+    expect(filteredSummary.rowCount).toBe(1);
+    expect(filteredSummary.totalOutflowMinor).toBe(2_000);
+
+    await assertLedgerInvariants(testDb.db);
   });
 });

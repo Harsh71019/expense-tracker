@@ -28,6 +28,7 @@ describe("ExportController", () => {
 
     expect(mockService.generateCsv).toHaveBeenCalledWith("user-1", {});
     expect(response.status).toHaveBeenCalledWith(200);
+    expect(response.setHeader).toHaveBeenCalledWith("Cache-Control", "no-store");
     expect(response.setHeader).toHaveBeenCalledWith("Content-Type", "text/csv; charset=utf-8");
     expect(response.setHeader).toHaveBeenCalledWith(
       "Content-Disposition",

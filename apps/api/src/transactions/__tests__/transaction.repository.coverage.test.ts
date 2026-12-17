@@ -121,6 +121,41 @@ describe("TransactionRepository edge coverage", () => {
     });
   });
 
+  it("paginates posted transactions and summarizes posted aggregates with empty fallback", async () => {
+    const postedRepo = new TransactionRepository(createMockDrizzleDb([ROW]));
+    const postedPage = await postedRepo.findManyPosted("u1", { limit: 10 });
+    expect(postedPage.items).toHaveLength(1);
+    expect(postedPage.pageInfo).toEqual({ nextCursor: null, hasMore: false, limit: 10 });
+
+    const summaryRepo = new TransactionRepository(
+      createMockDrizzleDb([
+        {
+          rowCount: "3",
+          earliestOccurredAt: NOW,
+          latestOccurredAt: NOW,
+          totalInflowMinor: "12000",
+          totalOutflowMinor: "5000"
+        }
+      ])
+    );
+    await expect(summaryRepo.summarizePosted("u1", { accountId: ACCOUNT_ID })).resolves.toEqual({
+      rowCount: 3,
+      earliestOccurredAt: NOW,
+      latestOccurredAt: NOW,
+      totalInflowMinor: 12_000,
+      totalOutflowMinor: 5_000
+    });
+
+    const emptySummaryRepo = new TransactionRepository(createMockDrizzleDb());
+    await expect(emptySummaryRepo.summarizePosted("u1", {})).resolves.toEqual({
+      rowCount: 0,
+      earliestOccurredAt: null,
+      latestOccurredAt: null,
+      totalInflowMinor: 0,
+      totalOutflowMinor: 0
+    });
+  });
+
   it("filters null dedupe hashes", async () => {
     const repository = new TransactionRepository(
       createMockDrizzleDb([

@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Res } from "@nestjs/common";
+import { Controller, Get, Header, Query, Res } from "@nestjs/common";
 import { ExportCsvQuerySchema, type ExportPreview } from "@treasury-ops/shared";
 import type { Response } from "express";
 
@@ -11,6 +11,7 @@ export class ExportController {
   constructor(private readonly exportService: ExportService) {}
 
   @Get("preview")
+  @Header("Cache-Control", "no-store")
   preview(@CurrentUser() user: AuthenticatedUser, @Query() query: unknown): Promise<ExportPreview> {
     return this.exportService.preview(user.id, ExportCsvQuerySchema.parse(query));
   }
@@ -24,6 +25,7 @@ export class ExportController {
     const csv = await this.exportService.generateCsv(user.id, ExportCsvQuerySchema.parse(query));
     response
       .status(200)
+      .setHeader("Cache-Control", "no-store")
       .setHeader("Content-Type", "text/csv; charset=utf-8")
       .setHeader("Content-Disposition", 'attachment; filename="treasury-ops-export.csv"')
       .send(csv);

@@ -16,7 +16,7 @@ describe("ExportService Unit Tests", () => {
       tag: "monthly"
     };
     const mockTransactions = {
-      findMany: vi
+      findManyPosted: vi
         .fn()
         .mockResolvedValueOnce({
           items: [
@@ -69,15 +69,15 @@ describe("ExportService Unit Tests", () => {
     expect(csv).toContain("'=SUM(1+1)"); // neutralized formula injection
     expect(csv).toContain("-₹50.00");
     expect(csv).toContain("₹100.00");
-    expect(mockTransactions.findMany).toHaveBeenNthCalledWith(1, "u1", {
+    expect(mockTransactions.findManyPosted).toHaveBeenNthCalledWith(1, "u1", {
       ...query,
       cursor: undefined,
-      limit: 100
+      limit: 200
     });
-    expect(mockTransactions.findMany).toHaveBeenNthCalledWith(2, "u1", {
+    expect(mockTransactions.findManyPosted).toHaveBeenNthCalledWith(2, "u1", {
       ...query,
       cursor: "cur_1",
-      limit: 100
+      limit: 200
     });
   });
 });

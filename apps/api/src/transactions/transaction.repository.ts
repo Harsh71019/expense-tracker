@@ -1,5 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
+  ExportPreviewSchema,
   MonthSchema,
   QuickPresetsResponseSchema,
   TransactionInsightsSchema,
@@ -11,6 +12,7 @@ import {
   parseSafeIntegerMinor,
   type CreditCardBillId,
   type CreateTransaction,
+  type ExportPreview,
   type ImportBatchId,
   type ListTransactionsQuery,
   type Month,
@@ -18,6 +20,7 @@ import {
   type QuickPresetItem,
   type QuickPresetsResponse,
   type Transaction,
+  type TransactionFilters,
   type TransactionInsights,
   type TransactionOverview,
   type TransactionOverviewRange,
@@ -26,7 +29,22 @@ import {
   type TransactionType,
   type UpdateTransaction
 } from "@treasury-ops/shared";
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  max,
+  min,
+  sql,
+  type SQL
+} from "drizzle-orm";
 import { z } from "zod";
 
 import { DATABASE_CONNECTION } from "../common/db/db.module.js";
@@ -189,36 +207,48 @@ export class TransactionRepository {
     return collectSubtreeIds(buildCategoryForest(rows), categoryId);
   }
 
-  async findMany(userId: string, query: ListTransactionsQuery): Promise<TransactionPage> {
-    const cursor = query.cursor === undefined ? null : decodeCursor(query.cursor);
-    const sort = query.sort ?? "date_desc";
-    const conditions = [eq(transactions.userId, userId)];
-    if (query.accountId !== undefined) conditions.push(eq(transactions.accountId, query.accountId));
-    if (query.categoryId !== undefined) {
+  private async buildFilterConditions(userId: string, filters: TransactionFilters): Promise<SQL[]> {
+    const conditions: SQL[] = [eq(transactions.userId, userId)];
+    if (filters.accountId !== undefined) {
+      conditions.push(eq(transactions.accountId, filters.accountId));
+    }
+    if (filters.categoryId !== undefined) {
       conditions.push(
-        query.includeSubcategories === true
-          ? inArray(transactions.categoryId, await this.subtreeIds(userId, query.categoryId))
-          : eq(transactions.categoryId, query.categoryId)
+        filters.includeSubcategories === true
+          ? inArray(transactions.categoryId, await this.subtreeIds(userId, filters.categoryId))
+          : eq(transactions.categoryId, filters.categoryId)
       );
     }
-    if (query.uncategorized === true) conditions.push(isNull(transactions.categoryId));
-    if (query.from !== undefined) conditions.push(gte(transactions.occurredAt, query.from));
-    if (query.to !== undefined) conditions.push(lte(transactions.occurredAt, query.to));
-    if (query.amountMinor !== undefined) {
-      conditions.push(eq(transactions.amountMinor, query.amountMinor));
+    if (filters.uncategorized === true) conditions.push(isNull(transactions.categoryId));
+    if (filters.from !== undefined) conditions.push(gte(transactions.occurredAt, filters.from));
+    if (filters.to !== undefined) conditions.push(lte(transactions.occurredAt, filters.to));
+    if (filters.amountMinor !== undefined) {
+      conditions.push(eq(transactions.amountMinor, filters.amountMinor));
     }
-    if (query.minAmountMinor !== undefined) {
-      conditions.push(gte(transactions.amountMinor, query.minAmountMinor));
+    if (filters.minAmountMinor !== undefined) {
+      conditions.push(gte(transactions.amountMinor, filters.minAmountMinor));
     }
-    if (query.maxAmountMinor !== undefined) {
-      conditions.push(lte(transactions.amountMinor, query.maxAmountMinor));
+    if (filters.maxAmountMinor !== undefined) {
+      conditions.push(lte(transactions.amountMinor, filters.maxAmountMinor));
     }
-    if (query.q !== undefined) {
-      conditions.push(sql`${transactions.description} ILIKE ${"%" + escapeLike(query.q) + "%"}`);
+    if (filters.q !== undefined) {
+      conditions.push(sql`${transactions.description} ILIKE ${"%" + escapeLike(filters.q) + "%"}`);
     }
-    if (query.tag !== undefined) {
-      conditions.push(sql`${query.tag} = ANY(${transactions.tags})`);
+    if (filters.tag !== undefined) {
+      conditions.push(sql`${filters.tag} = ANY(${transactions.tags})`);
     }
+    return conditions;
+  }
+
+  private async findManyWithConditions(
+    userId: string,
+    query: ListTransactionsQuery,
+    extraConditions: readonly SQL[]
+  ): Promise<TransactionPage> {
+    const cursor = query.cursor === undefined ? null : decodeCursor(query.cursor);
+    const sort = query.sort ?? "date_desc";
+    const conditions = await this.buildFilterConditions(userId, query);
+    conditions.push(...extraConditions);
     if (cursor !== null) {
       if (sort === "date_desc") {
         conditions.push(
@@ -262,6 +292,38 @@ export class TransactionRepository {
     const nextCursor = hasMore && last !== undefined ? encodeCursor(last) : null;
 
     return { items, pageInfo: { nextCursor, hasMore, limit: query.limit } };
+  }
+
+  async findMany(userId: string, query: ListTransactionsQuery): Promise<TransactionPage> {
+    return this.findManyWithConditions(userId, query, []);
+  }
+
+  async findManyPosted(userId: string, query: ListTransactionsQuery): Promise<TransactionPage> {
+    return this.findManyWithConditions(userId, query, [eq(transactions.status, "posted")]);
+  }
+
+  async summarizePosted(userId: string, filters: TransactionFilters): Promise<ExportPreview> {
+    const conditions = await this.buildFilterConditions(userId, filters);
+    conditions.push(eq(transactions.status, "posted"));
+
+    const [row] = await this.db
+      .select({
+        rowCount: sql<string>`count(*)::bigint`,
+        earliestOccurredAt: min(transactions.occurredAt),
+        latestOccurredAt: max(transactions.occurredAt),
+        totalInflowMinor: sql<string>`coalesce(sum(case when ${transactions.type} = 'income' then ${transactions.amountMinor} else 0 end), 0)::bigint`,
+        totalOutflowMinor: sql<string>`coalesce(sum(case when ${transactions.type} = 'expense' then ${transactions.amountMinor} else 0 end), 0)::bigint`
+      })
+      .from(transactions)
+      .where(and(...conditions));
+
+    return ExportPreviewSchema.parse({
+      rowCount: parseSafeIntegerMinor(row?.rowCount ?? 0),
+      earliestOccurredAt: row?.earliestOccurredAt ?? null,
+      latestOccurredAt: row?.latestOccurredAt ?? null,
+      totalInflowMinor: parseSafeIntegerMinor(row?.totalInflowMinor ?? 0),
+      totalOutflowMinor: parseSafeIntegerMinor(row?.totalOutflowMinor ?? 0)
+    });
   }
 
   /**

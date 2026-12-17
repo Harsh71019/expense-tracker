@@ -28,7 +28,7 @@ describe("ExportService Extra Unit Tests", () => {
     };
 
     const mockTransactions = {
-      findMany: vi
+      findManyPosted: vi
         .fn()
         .mockResolvedValueOnce({
           items: [page1Tx],

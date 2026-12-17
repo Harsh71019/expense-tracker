@@ -8,6 +8,7 @@ import { session, user } from "../../../src/common/db/auth-schema.js";
 import type { RuntimeEnv } from "../../../src/common/config/env.js";
 import type { RuntimeConfigService } from "../../../src/common/config/runtime-config.service.js";
 import { accounts, transactions } from "../../../src/common/db/schema/index.js";
+import { UserProfileOverviewRepository } from "../../../src/user-profiles/user-profile-overview.repository.js";
 import { UserProfileRepository } from "../../../src/user-profiles/user-profile.repository.js";
 import { UserProfileService } from "../../../src/user-profiles/user-profile.service.js";
 import { createTestDb } from "../support/postgres-test-db.js";
@@ -99,7 +100,10 @@ describe("email/password registration", () => {
 
   beforeAll(async () => {
     testDb = await createTestDb();
-    profiles = new UserProfileService(new UserProfileRepository(testDb.db));
+    profiles = new UserProfileService(
+      new UserProfileRepository(testDb.db),
+      new UserProfileOverviewRepository(testDb.db)
+    );
   }, 60_000);
 
   afterEach(async () => {

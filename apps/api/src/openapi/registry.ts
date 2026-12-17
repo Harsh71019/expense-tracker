@@ -147,6 +147,9 @@ import {
   StagedRowPageSchema,
   StagedRowSchema,
   UpdateStagedRowSchema,
+  ListProfileActivityQuerySchema,
+  ProfileActivityPageSchema,
+  ProfileOverviewSchema,
   UserProfileSchema,
   UserProfileUpdateSchema,
   CreateSalaryVersionSchema,
@@ -336,6 +339,8 @@ const AccountImportMapping = AccountImportMappingSchema.meta({ id: "AccountImpor
 const StagedRow = StagedRowSchema.meta({ id: "StagedRow" });
 const StagedRowPage = StagedRowPageSchema.meta({ id: "StagedRowPage" });
 const UserProfile = UserProfileSchema.meta({ id: "UserProfile" });
+const ProfileOverview = ProfileOverviewSchema.meta({ id: "ProfileOverview" });
+const ProfileActivityPage = ProfileActivityPageSchema.meta({ id: "ProfileActivityPage" });
 const FinancialProfile = FinancialProfileSchema.meta({ id: "FinancialProfile" });
 const FinancialProfileState = FinancialProfileStateSchema.meta({ id: "FinancialProfileState" });
 const SalaryVersion = SalaryVersionSchema.meta({ id: "SalaryVersion" });
@@ -1674,6 +1679,33 @@ registry.registerPath({
   responses: {
     200: { description: "Updated user profile", ...json(UserProfile) },
     404: { description: "Profile not found", ...json(ProblemDetails) },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/profile/overview",
+  security: secured,
+  responses: {
+    200: {
+      description: "Workspace summary counts and settings setup checklist",
+      ...json(ProfileOverview)
+    },
+    ...problemResponses
+  }
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/profile/activity",
+  security: secured,
+  request: { query: ListProfileActivityQuerySchema },
+  responses: {
+    200: {
+      description: "Cursor-paginated recent account audit activity",
+      ...json(ProfileActivityPage)
+    },
     ...problemResponses
   }
 });

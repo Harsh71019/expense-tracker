@@ -1113,10 +1113,23 @@ export type {
 } from "./transaction-text.js";
 export {
   DEFAULT_USER_PROFILE,
+  ListProfileActivityQuerySchema,
+  ProfileActivityItemSchema,
+  ProfileActivityPageSchema,
+  ProfileOverviewSchema,
+  ProfileSetupStatusSchema,
   UserProfileSchema,
   UserProfileUpdateSchema
 } from "./user-profile.js";
-export type { UserProfile, UserProfileUpdate } from "./user-profile.js";
+export type {
+  ListProfileActivityQuery,
+  ProfileActivityItem,
+  ProfileActivityPage,
+  ProfileOverview,
+  ProfileSetupStatus,
+  UserProfile,
+  UserProfileUpdate
+} from "./user-profile.js";
 export {
   CategorySpendSpikeEvidenceSchema,
   DismissSpendingWarningResponseSchema,

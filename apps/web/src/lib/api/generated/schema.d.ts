@@ -3366,6 +3366,133 @@ export interface paths {
     };
     trace?: never;
   };
+  "/v1/profile/overview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Workspace summary counts and settings setup checklist */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProfileOverview"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/profile/activity": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          cursor?: string;
+          limit?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Cursor-paginated recent account audit activity */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProfileActivityPage"];
+          };
+        };
+        /** @description Unauthenticated */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Validation failed */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+        /** @description Internal error */
+        500: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ProblemDetails"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/financial-profile": {
     parameters: {
       query?: never;
@@ -12494,6 +12621,38 @@ export interface components {
       /** Format: date-time */
       updatedAt: string | null;
     };
+    ProfileOverview: {
+      accountCount: number;
+      transactionCount: number;
+      activeRecurringCount: number;
+      activeApiKeyCount: number;
+      /** Format: date-time */
+      lastTransactionAt: string | null;
+      setup: {
+        hasIncomeProfile: boolean;
+        hasProtectionProfile: boolean;
+        hasEmergencyReserves: boolean;
+        hasApiKeys: boolean;
+      };
+    };
+    ProfileActivityPage: {
+      items: {
+        /** Format: uuid */
+        id: string;
+        action: string;
+        entityId: string;
+        /** Format: date-time */
+        at: string | null;
+        meta: {
+          [key: string]: unknown;
+        } | null;
+      }[];
+      pageInfo: {
+        nextCursor: string | null;
+        hasMore: boolean;
+        limit: number;
+      };
+    };
     FinancialProfileState: {
       configured: boolean;
       profile: {
@@ -21187,7 +21346,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-14T19:15:58.646Z
+           * @default 2026-12-17T18:23:14.044Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

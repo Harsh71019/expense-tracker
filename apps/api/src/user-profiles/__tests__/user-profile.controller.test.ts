@@ -81,4 +81,45 @@ describe("UserProfileController", () => {
       "User profile not found."
     );
   });
+
+  it("calls getOverview on the profiles service", async () => {
+    const overview = {
+      accountCount: 3,
+      transactionCount: 42,
+      activeRecurringCount: 2,
+      activeApiKeyCount: 1,
+      lastTransactionAt: new Date("2026-07-11T05:30:00.000Z"),
+      setup: {
+        hasIncomeProfile: true,
+        hasProtectionProfile: false,
+        hasEmergencyReserves: true,
+        hasApiKeys: true
+      }
+    };
+    const mockService = {
+      getOverview: vi.fn().mockResolvedValue(overview)
+    };
+    // @ts-expect-error - mock UserProfileService for unit testing
+    const controller = new UserProfileController(mockService);
+
+    const result = await controller.getOverview(user);
+    expect(result).toEqual(overview);
+    expect(mockService.getOverview).toHaveBeenCalledWith("user-1");
+  });
+
+  it("calls listActivity on the profiles service with parsed query", async () => {
+    const page = {
+      items: [],
+      pageInfo: { nextCursor: null, hasMore: false, limit: 10 }
+    };
+    const mockService = {
+      listActivity: vi.fn().mockResolvedValue(page)
+    };
+    // @ts-expect-error - mock UserProfileService for unit testing
+    const controller = new UserProfileController(mockService);
+
+    const result = await controller.listActivity(user, { limit: "10" });
+    expect(result).toEqual(page);
+    expect(mockService.listActivity).toHaveBeenCalledWith("user-1", { limit: 10 });
+  });
 });

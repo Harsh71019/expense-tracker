@@ -468,7 +468,9 @@ export class ReviewInboxRepository {
               status: "superseded",
               updatedAt: now
             })
-            .where(eq(reviewInboxItems.id, supersedesItemId));
+            .where(
+              and(eq(reviewInboxItems.id, supersedesItemId), eq(reviewInboxItems.userId, userId))
+            );
         }
 
         // 4. Insert new review item

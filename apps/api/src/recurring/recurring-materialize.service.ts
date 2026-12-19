@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { Inject, Injectable, Optional } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { computeNextOccurrence, type RecurringRule } from "@treasury-ops/shared";
@@ -105,6 +107,10 @@ export class RecurringMaterializeService {
         await this.accounts.applyBalanceDelta(rule.userId, rule.template.accountId, deltaMinor, tx)
       );
 
+      const idempotencyKey = deterministicRecurringIdempotencyKey(
+        rule.id,
+        toISTCalendarDate(rule.nextRunAt)
+      );
       const posted = await this.transactions.create(
         rule.userId,
         {
@@ -116,7 +122,7 @@ export class RecurringMaterializeService {
           description: rule.template.description,
           tags: rule.template.tags
         },
-        undefined,
+        idempotencyKey,
         tx,
         undefined,
         "recurring",
@@ -158,4 +164,21 @@ export class RecurringMaterializeService {
       "recurring rule materialized"
     );
   }
+}
+
+/**
+ * Deterministic RFC 4122 v5-shaped UUID derived from `(ruleId, istDate)` so
+ * `transactions.idempotency_key` (a Postgres `uuid` column) enforces
+ * defense-in-depth idempotency for cron-generated recurring postings.
+ */
+function deterministicRecurringIdempotencyKey(ruleId: string, istDate: string): string {
+  const bytes = createHash("sha256")
+    .update(`recurring:${ruleId}:${istDate}`)
+    .digest()
+    .subarray(0, 16);
+  // Set version 5 (0101) and RFC 4122 variant (10xx)
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x50;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+  const hex = bytes.toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 }

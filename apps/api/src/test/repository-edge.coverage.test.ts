@@ -25,6 +25,7 @@ function sequentialSelectDb(results: readonly unknown[][]) {
   const db = createMockDrizzleDb();
   const select = vi.fn();
   db.select = select;
+  db.selectDistinctOn = select;
   for (const rows of results) {
     select.mockReturnValueOnce(createMockDrizzleDb(rows));
   }

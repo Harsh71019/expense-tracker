@@ -459,6 +459,75 @@ export class SpendingWarningsRepository {
         });
     });
   }
+
+  async getOverviewCounts(userId: string): Promise<
+    Readonly<{
+      activeCount: number;
+      dismissedCount: number;
+      highSeverityCount: number;
+      attentionSeverityCount: number;
+      byKind: Readonly<{
+        overall_spend_spike: number;
+        category_spend_spike: number;
+        unusually_large_expense: number;
+      }>;
+    }>
+  > {
+    const rows = await this.db
+      .select({
+        status: spendingWarnings.status,
+        kind: spendingWarnings.kind,
+        severity: spendingWarnings.severity,
+        count: sql<number>`count(*)::int`
+      })
+      .from(spendingWarnings)
+      .where(
+        and(
+          eq(spendingWarnings.userId, userId),
+          inArray(spendingWarnings.status, ["active", "dismissed"])
+        )
+      )
+      .groupBy(spendingWarnings.status, spendingWarnings.kind, spendingWarnings.severity);
+
+    let activeCount = 0;
+    let dismissedCount = 0;
+    let highSeverityCount = 0;
+    let attentionSeverityCount = 0;
+    const byKind = {
+      overall_spend_spike: 0,
+      category_spend_spike: 0,
+      unusually_large_expense: 0
+    };
+
+    for (const row of rows) {
+      if (row.status === "dismissed") {
+        dismissedCount += row.count;
+        continue;
+      }
+      if (row.status !== "active") continue;
+      activeCount += row.count;
+      if (row.severity === "high") {
+        highSeverityCount += row.count;
+      } else {
+        attentionSeverityCount += row.count;
+      }
+      if (
+        row.kind === "overall_spend_spike" ||
+        row.kind === "category_spend_spike" ||
+        row.kind === "unusually_large_expense"
+      ) {
+        byKind[row.kind] += row.count;
+      }
+    }
+
+    return {
+      activeCount,
+      dismissedCount,
+      highSeverityCount,
+      attentionSeverityCount,
+      byKind
+    };
+  }
 }
 
 function encodeCursor(lastDetectedAt: Date, id: string): string {

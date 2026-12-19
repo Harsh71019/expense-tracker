@@ -28,7 +28,7 @@ describe("SafetyBufferService", () => {
     list: ReturnType<typeof vi.fn>;
   };
   let mockForecasting: {
-    findInputs: ReturnType<typeof vi.fn>;
+    findScheduleInputs: ReturnType<typeof vi.fn>;
   };
   let mockIdempotency: {
     execute: ReturnType<typeof vi.fn>;
@@ -55,7 +55,7 @@ describe("SafetyBufferService", () => {
       ])
     };
     mockForecasting = {
-      findInputs: vi.fn().mockResolvedValue({
+      findScheduleInputs: vi.fn().mockResolvedValue({
         knownStreams: [
           { transactionType: "expense", amountMinor: 2_000_000 },
           { transactionType: "income", amountMinor: 5_000_000 }

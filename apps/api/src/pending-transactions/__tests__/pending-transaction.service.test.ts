@@ -106,25 +106,27 @@ describe("PendingTransactionService create and list", () => {
 describe("PendingTransactionService confirm", () => {
   const resultingTransaction = focusedTestDouble<Transaction>({ id: RESULTING_TXN_ID });
 
-  it("creates the real ledger transaction and marks the pending row confirmed", async () => {
+  it("creates the real ledger transaction and marks the pending row confirmed in one transaction", async () => {
     const confirmed = {
       ...PENDING,
       status: "confirmed" as const,
       resultingTransactionId: RESULTING_TXN_ID
     };
     const pending = {
-      findById: vi.fn().mockResolvedValue(PENDING),
+      findByIdForUpdate: vi.fn().mockResolvedValue(PENDING),
       markConfirmed: vi.fn().mockResolvedValue(confirmed)
     };
     const transactions = {
-      create: vi.fn().mockResolvedValue({ transaction: resultingTransaction, replayed: false })
+      createInTx: vi.fn().mockResolvedValue(resultingTransaction)
     };
     const context = createService({ pending, transactions });
 
     await expect(
       context.service.confirm(USER_ID, PENDING_ID, { amountMinor: 199_900 }, "key-1")
     ).resolves.toEqual(confirmed);
-    expect(transactions.create).toHaveBeenCalledWith(
+    expect(context.db.transaction).toHaveBeenCalledTimes(1);
+    expect(pending.findByIdForUpdate).toHaveBeenCalledWith(USER_ID, PENDING_ID, context.tx);
+    expect(transactions.createInTx).toHaveBeenCalledWith(
       USER_ID,
       {
         accountId: ACCOUNT_ID,
@@ -134,8 +136,9 @@ describe("PendingTransactionService confirm", () => {
         description: PENDING.description,
         tags: []
       },
-      "key-1",
-      "manual"
+      "manual",
+      context.tx,
+      { idempotencyKey: "key-1" }
     );
     expect(pending.markConfirmed).toHaveBeenCalledWith(
       USER_ID,
@@ -143,10 +146,19 @@ describe("PendingTransactionService confirm", () => {
       RESULTING_TXN_ID,
       context.tx
     );
+    expect(context.audit.record).toHaveBeenCalledWith(
+      USER_ID,
+      "pending_transaction.confirm",
+      PENDING_ID,
+      context.tx,
+      { resultingTransactionId: RESULTING_TXN_ID }
+    );
   });
 
   it("rejects a missing pending transaction", async () => {
-    const context = createService({ pending: { findById: vi.fn().mockResolvedValue(null) } });
+    const context = createService({
+      pending: { findByIdForUpdate: vi.fn().mockResolvedValue(null) }
+    });
     await expect(
       context.service.confirm(USER_ID, PENDING_ID, { amountMinor: 100 }, "key-1")
     ).rejects.toBeInstanceOf(EntityNotFoundError);
@@ -158,21 +170,23 @@ describe("PendingTransactionService confirm", () => {
       status: "confirmed" as const,
       resultingTransactionId: RESULTING_TXN_ID
     };
-    const transactions = { create: vi.fn() };
+    const transactions = { createInTx: vi.fn() };
     const context = createService({
-      pending: { findById: vi.fn().mockResolvedValue(alreadyConfirmed) },
+      pending: { findByIdForUpdate: vi.fn().mockResolvedValue(alreadyConfirmed) },
       transactions
     });
 
     await expect(
       context.service.confirm(USER_ID, PENDING_ID, { amountMinor: 100 }, "key-1")
     ).resolves.toEqual(alreadyConfirmed);
-    expect(transactions.create).not.toHaveBeenCalled();
+    expect(transactions.createInTx).not.toHaveBeenCalled();
   });
 
   it("rejects confirming a dismissed pending transaction", async () => {
     const dismissed = { ...PENDING, status: "dismissed" as const };
-    const context = createService({ pending: { findById: vi.fn().mockResolvedValue(dismissed) } });
+    const context = createService({
+      pending: { findByIdForUpdate: vi.fn().mockResolvedValue(dismissed) }
+    });
 
     await expect(
       context.service.confirm(USER_ID, PENDING_ID, { amountMinor: 100 }, "key-1")
@@ -186,11 +200,12 @@ describe("PendingTransactionService confirm", () => {
       resultingTransactionId: RESULTING_TXN_ID
     };
     const pending = {
-      findById: vi.fn().mockResolvedValueOnce(PENDING).mockResolvedValueOnce(concurrentlyConfirmed),
+      findByIdForUpdate: vi.fn().mockResolvedValue(PENDING),
+      findById: vi.fn().mockResolvedValue(concurrentlyConfirmed),
       markConfirmed: vi.fn().mockResolvedValue(null)
     };
     const transactions = {
-      create: vi.fn().mockResolvedValue({ transaction: resultingTransaction, replayed: false })
+      createInTx: vi.fn().mockResolvedValue(resultingTransaction)
     };
     const context = createService({ pending, transactions });
 

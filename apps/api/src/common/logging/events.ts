@@ -56,6 +56,7 @@ export const LogEvent = {
   SchedulerRunOverlong: "scheduler.run_overlong",
   SchedulerRunMissing: "scheduler.run_missing",
   NtfyPushFailed: "ntfy.push_failed",
+  QueueWorkerError: "queue.worker_error",
   ApiStarted: "api.started",
   WorkerStarted: "worker.started"
 } as const;

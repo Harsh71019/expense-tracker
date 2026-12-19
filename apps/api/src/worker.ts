@@ -138,6 +138,16 @@ async function bootstrapWorker(): Promise<void> {
   };
   process.once("SIGTERM", () => void shutdown("SIGTERM"));
   process.once("SIGINT", () => void shutdown("SIGINT"));
+  process.on("unhandledRejection", (reason: unknown) => {
+    logger.fatal(
+      { event: "worker.unhandled_rejection", err: reason },
+      "unhandled promise rejection"
+    );
+  });
+  process.once("uncaughtException", (error: Error) => {
+    logger.fatal({ event: "worker.uncaught_exception", err: error }, "uncaught exception");
+    process.exit(1);
+  });
 
   logger.log({ event: LogEvent.WorkerStarted, sha: config.env.GIT_SHA }, "worker process started");
   await app.get(NtfyOpsNotifierService).notify({

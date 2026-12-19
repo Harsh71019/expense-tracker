@@ -18,6 +18,7 @@ import { AssetRepository } from "../assets/asset.repository.js";
 import { AuditRepository } from "../audit/audit.repository.js";
 import { DATABASE_CONNECTION, type DrizzleDb } from "../common/db/db.module.js";
 import { withTxn } from "../common/db/db-txn.js";
+import { DomainError } from "../common/errors/domain-error.js";
 import { EntityNotFoundError } from "../common/errors/entity-not-found.error.js";
 import {
   DuplicatePortfolioImportError,
@@ -175,11 +176,17 @@ export class PortfolioImportService {
         });
       });
     } catch (error: unknown) {
-      const failureCode = determineFailureCode(error);
-      await withTxn(this.db, async (tx) => {
-        await this.batches.markFailed(userId, batchId, failureCode, tx);
-        await this.payloads.deleteByBatchId(userId, batchId, tx);
-      });
+      // Only mark failed and delete the encrypted payload immediately on non-retryable
+      // domain errors (e.g., wrong PDF password, invalid/scanned PDF). Transient DB or
+      // infra errors leave the payload intact so BullMQ retries can succeed, and
+      // portfolio-import.processor.ts calls markJobFailed on terminal exhaustion.
+      if (error instanceof DomainError && !error.retryable) {
+        const failureCode = determineFailureCode(error);
+        await withTxn(this.db, async (tx) => {
+          await this.batches.markFailed(userId, batchId, failureCode, tx);
+          await this.payloads.deleteByBatchId(userId, batchId, tx);
+        });
+      }
       throw error;
     }
   }

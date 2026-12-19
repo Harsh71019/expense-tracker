@@ -297,7 +297,7 @@ export class DashboardRepository {
 
     const assetIds = assetRows.map((row) => row.id);
     const valuationRows = await this.db
-      .select({
+      .selectDistinctOn([assetValuations.assetId], {
         assetId: assetValuations.assetId,
         valueMinor: assetValuations.valueMinor
       })
@@ -394,38 +394,56 @@ export class DashboardRepository {
   }
 
   /**
+   * Active `asset_fundings` totals for `[from, to]`, grouped by IST calendar
+   * month ("YYYY-MM").
+   */
+  async assetFundingInvestedByMonth(
+    userId: string,
+    from: Date,
+    to: Date
+  ): Promise<Map<string, number>> {
+    const istMonth = sql<string>`to_char(${assetFundings.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM')`;
+    const fundingRows = await this.db
+      .select({
+        month: istMonth,
+        investedMinor: sql<string>`coalesce(sum(${assetFundings.amountMinor}), 0)::bigint`
+      })
+      .from(assetFundings)
+      .innerJoin(
+        transactions,
+        and(eq(transactions.userId, userId), eq(transactions.id, assetFundings.transactionId))
+      )
+      .where(
+        and(
+          eq(assetFundings.userId, userId),
+          isActiveAssetFunding(),
+          gte(assetFundings.occurredAt, from),
+          lte(assetFundings.occurredAt, to)
+        )
+      )
+      .groupBy(sql`1`);
+
+    const totals = new Map<string, number>();
+    for (const row of fundingRows) {
+      totals.set(row.month, Number(row.investedMinor));
+    }
+    return totals;
+  }
+
+  /**
    * Total monthly investments for `[from, to]`, grouped by IST calendar month
    * ("YYYY-MM"): active `asset_fundings` plus non-funded Investment-category
    * expenses (deduplicated so a funded investment transaction is counted once).
    */
   async investedByMonth(userId: string, from: Date, to: Date): Promise<Map<string, number>> {
-    const istMonth = sql<string>`to_char(${assetFundings.occurredAt} AT TIME ZONE ${IST_TIME_ZONE}, 'YYYY-MM')`;
-    const [fundingRows, categoryMap] = await Promise.all([
-      this.db
-        .select({
-          month: istMonth,
-          investedMinor: sql<string>`coalesce(sum(${assetFundings.amountMinor}), 0)::bigint`
-        })
-        .from(assetFundings)
-        .innerJoin(
-          transactions,
-          and(eq(transactions.userId, userId), eq(transactions.id, assetFundings.transactionId))
-        )
-        .where(
-          and(
-            eq(assetFundings.userId, userId),
-            isActiveAssetFunding(),
-            gte(assetFundings.occurredAt, from),
-            lte(assetFundings.occurredAt, to)
-          )
-        )
-        .groupBy(sql`1`),
+    const [fundingMap, categoryMap] = await Promise.all([
+      this.assetFundingInvestedByMonth(userId, from, to),
       this.categoryInvestedByMonth(userId, from, to)
     ]);
 
     const totals = new Map<string, number>(categoryMap);
-    for (const row of fundingRows) {
-      totals.set(row.month, (totals.get(row.month) ?? 0) + Number(row.investedMinor));
+    for (const [month, amountMinor] of fundingMap) {
+      totals.set(month, (totals.get(month) ?? 0) + amountMinor);
     }
     return totals;
   }

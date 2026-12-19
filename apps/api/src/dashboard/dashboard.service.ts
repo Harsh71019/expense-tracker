@@ -132,20 +132,22 @@ export class DashboardService {
   async getStats(userId: string, period: Month | undefined): Promise<DashboardStats> {
     const month = period ?? toISTMonth(new Date());
     const months = monthWindow(month, TREND_MONTHS);
-    const monthRollups = await Promise.all(months.map((m) => this.rollups.getOrCompute(userId, m)));
+    const currentMonth = toISTMonth(new Date());
+
+    const [monthRollups, netWorthTrend] = await Promise.all([
+      Promise.all(months.map((m) => this.rollups.getOrCompute(userId, m))),
+      Promise.all(
+        months.map((m) => {
+          const asOf = m === currentMonth ? new Date() : istMonthEndInstant(m);
+          return this.netWorthMinorAsOf(userId, asOf);
+        })
+      )
+    ]);
 
     const spentTrend = monthRollups.map((r) => r?.totalConsumptionMinor ?? 0);
     const incomeTrend = monthRollups.map((r) => r?.totalIncomeMinor ?? 0);
     const savingsRateTrend = spentTrend.map((spent, i) =>
       savingsRatePct(incomeTrend[i] ?? 0, spent)
-    );
-
-    const currentMonth = toISTMonth(new Date());
-    const netWorthTrend = await Promise.all(
-      months.map((m) => {
-        const asOf = m === currentMonth ? new Date() : istMonthEndInstant(m);
-        return this.netWorthMinorAsOf(userId, asOf);
-      })
     );
 
     const last = months.length - 1;
@@ -280,7 +282,8 @@ export class DashboardService {
   async getSpendMix(userId: string, range: DashboardRange): Promise<SpendMix> {
     const [totals, categories] = await Promise.all([
       this.categoryTotalsForRange(userId, range),
-      this.categories.list(userId)
+      // Include archived categories so historical spend keeps its essential/lifestyle classification.
+      this.categories.list(userId, true)
     ]);
     const categoriesById = new Map(categories.map((category) => [category.id, category]));
 
@@ -409,7 +412,7 @@ export class DashboardService {
       prevRollup,
       currentSalaryVersion,
       prevSalaryVersion,
-      investedMap,
+      fundingInvestedMap,
       categoryInvestedMap,
       rules,
       billsPage
@@ -418,7 +421,7 @@ export class DashboardService {
       this.rollups.getOrCompute(userId, prevMonth),
       this.financialProfiles.findEffectiveSalaryVersion(userId, asOf),
       this.financialProfiles.findEffectiveSalaryVersion(userId, istMonthEndInstant(prevMonth)),
-      this.dashboard.investedByMonth(userId, prevStart, monthEnd),
+      this.dashboard.assetFundingInvestedByMonth(userId, prevStart, monthEnd),
       this.dashboard.categoryInvestedByMonth(userId, prevStart, monthEnd),
       this.recurringRules.list(userId),
       this.bills.findMany(userId, { limit: 200 })
@@ -450,8 +453,8 @@ export class DashboardService {
       0,
       (prevRollup?.totalConsumptionMinor ?? 0) - prevCategoryInvestedMinor
     );
-    const investedMinor = investedMap.get(month) ?? 0;
-    const prevInvestedMinor = investedMap.get(prevMonth) ?? 0;
+    const investedMinor = (fundingInvestedMap.get(month) ?? 0) + categoryInvestedMinor;
+    const prevInvestedMinor = (fundingInvestedMap.get(prevMonth) ?? 0) + prevCategoryInvestedMinor;
 
     const savedMinor = salaryMinor - spentMinor;
     const prevSavedMinor = prevSalaryMinor - prevSpentMinor;

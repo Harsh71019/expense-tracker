@@ -45,7 +45,7 @@ describe("AuthGuard", () => {
     };
 
     const mockUserProfileService = {
-      ensure: vi.fn().mockResolvedValue({})
+      ensureExists: vi.fn().mockResolvedValue(undefined)
     };
 
     const mockLoggingContext = { set: vi.fn() };
@@ -77,7 +77,7 @@ describe("AuthGuard", () => {
     const result = await guard.canActivate(mockContext);
 
     expect(result).toBe(true);
-    expect(mockUserProfileService.ensure).toHaveBeenCalledWith("user-1", "Harsh");
+    expect(mockUserProfileService.ensureExists).toHaveBeenCalledWith("user-1", "Harsh");
     expect(mockLoggingContext.set).toHaveBeenCalledWith({ userId: "user-1" });
     expect(mockRequest.authUser).toEqual({ id: "user-1" });
   });

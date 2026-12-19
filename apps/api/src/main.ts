@@ -49,6 +49,13 @@ async function bootstrap(): Promise<void> {
   };
   process.once("SIGTERM", () => void shutdown("SIGTERM"));
   process.once("SIGINT", () => void shutdown("SIGINT"));
+  process.on("unhandledRejection", (reason: unknown) => {
+    logger.fatal({ event: "api.unhandled_rejection", err: reason }, "unhandled promise rejection");
+  });
+  process.once("uncaughtException", (error: Error) => {
+    logger.fatal({ event: "api.uncaught_exception", err: error }, "uncaught exception");
+    process.exit(1);
+  });
 
   logger.log({ event: LogEvent.ApiStarted, sha: config.env.GIT_SHA }, "api process started");
   await app.get(NtfyOpsNotifierService).notify({

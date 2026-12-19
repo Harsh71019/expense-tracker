@@ -1352,8 +1352,13 @@ export class TransactionRepository {
     return rows.map(toTransaction);
   }
 
-  async findLegsByTransferGroupId(userId: string, transferGroupId: string): Promise<Transaction[]> {
-    const rows = await this.db
+  async findLegsByTransferGroupId(
+    userId: string,
+    transferGroupId: string,
+    tx?: DbTx
+  ): Promise<Transaction[]> {
+    const executor = tx ?? this.db;
+    const rows = await executor
       .select()
       .from(transactions)
       .where(

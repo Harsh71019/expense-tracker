@@ -1,4 +1,4 @@
-const FORMULA_INJECTION_PREFIXES = ["=", "+", "-", "@"];
+const FORMULA_INJECTION_PATTERN = /^[\t\r\n ]*[=+\-@]|^[\t\r]/;
 
 /**
  * AGENTS.md §8: "CSV export must keep formula-injection neutralization
@@ -9,12 +9,11 @@ const FORMULA_INJECTION_PREFIXES = ["=", "+", "-", "@"];
  * can never carry attacker-chosen content, and neutralizing it anyway would
  * just prefix a stray `'` on every negative amount for zero security
  * benefit — a real, everyday cost in a ledger export that's roughly half
- * expenses.
+ * expenses. Also neutralizes leading tab/CR/whitespace prefixes that Excel
+ * and LibreOffice Calc can interpret as formula triggers.
  */
 export function neutralizeFormulaInjection(value: string): string {
-  return FORMULA_INJECTION_PREFIXES.some((prefix) => value.startsWith(prefix))
-    ? `'${value}`
-    : value;
+  return FORMULA_INJECTION_PATTERN.test(value) ? `'${value}` : value;
 }
 
 /** RFC 4180 field quoting — wraps in quotes and escapes embedded quotes if needed. */

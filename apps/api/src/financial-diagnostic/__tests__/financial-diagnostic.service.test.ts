@@ -214,7 +214,15 @@ describe("FinancialDiagnosticService", () => {
     expect(protectionService.getState).toHaveBeenCalledWith("user-1", ASOF);
     expect(debtService.list).toHaveBeenCalledWith("user-1", { status: "active", limit: 200 });
     expect(safetyBufferService.getState).toHaveBeenCalledWith("user-1", ASOF);
-    expect(safetyEvaluationService.getEvaluation).toHaveBeenCalledWith("user-1", ASOF);
+    expect(safetyEvaluationService.getEvaluation).toHaveBeenCalledWith("user-1", ASOF, {
+      protectionState: mockProtectionState,
+      financialProfileState: mockProfileState,
+      debtFacts: {
+        activeDebtCount: 0,
+        highCostDebtCount: 0
+      },
+      safetyBufferState: mockSafetyBuffer
+    });
 
     expect(loggerMock.log).toHaveBeenCalled();
     const firstCall = loggerMock.log.mock.calls[0];

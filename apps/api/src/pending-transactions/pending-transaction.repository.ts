@@ -55,6 +55,19 @@ export class PendingTransactionRepository {
     return row === undefined ? null : toStoredPendingTransaction(row);
   }
 
+  async findByIdForUpdate(
+    userId: string,
+    id: PendingTransactionId,
+    tx: DbTx
+  ): Promise<StoredPendingTransaction | null> {
+    const [row] = await tx
+      .select()
+      .from(pendingTransactions)
+      .where(and(eq(pendingTransactions.id, id), eq(pendingTransactions.userId, userId)))
+      .for("update");
+    return row === undefined ? null : toStoredPendingTransaction(row);
+  }
+
   async list(
     userId: string,
     status: PendingTransactionStatus

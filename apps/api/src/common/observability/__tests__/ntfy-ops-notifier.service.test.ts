@@ -46,10 +46,33 @@ describe("NtfyOpsNotifierService", () => {
         method: "POST",
         body: "done",
         headers: {
-          Title: "✅ job",
+          Title: `=?UTF-8?B?${Buffer.from("✅ job", "utf8").toString("base64")}?=`,
           Priority: "high",
           Tags: "white_check_mark,rotating_light"
         }
+      })
+    );
+    const callInit = fetchSpy.mock.calls[0]?.[1];
+    expect(() => new Headers(callInit?.headers)).not.toThrow();
+  });
+
+  it("keeps plain ASCII titles unencoded", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(null, { status: 200 }));
+    const config = { env: { NTFY_URL: "http://ntfy.local", NTFY_TOPIC: "treasury_ops" } };
+    const logger = { error: vi.fn() };
+    const service = new NtfyOpsNotifierService(
+      focusedTestDouble(config),
+      focusedTestDouble(logger)
+    );
+
+    await service.notify({ title: "Daily backup ok", message: "done" });
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "http://ntfy.local/treasury_ops",
+      expect.objectContaining({
+        headers: { Title: "Daily backup ok" }
       })
     );
   });

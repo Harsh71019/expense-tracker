@@ -121,30 +121,18 @@ export class SpendingWarningsService {
   }
 
   async getOverview(userId: string): Promise<SpendingWarningsOverview> {
-    const [page, state] = await Promise.all([
+    const [page, state, counts] = await Promise.all([
       this.repository.list(userId, { limit: 50 }),
-      this.repository.getAnalysisState(userId)
+      this.repository.getAnalysisState(userId),
+      this.repository.getOverviewCounts(userId)
     ]);
     const analysis = buildCoverage(state);
     const items = page.items;
-    const byKind = {
-      overall_spend_spike: 0,
-      category_spend_spike: 0,
-      unusually_large_expense: 0
-    };
-    let highSeverityCount = 0;
-    let attentionSeverityCount = 0;
     const categorySpikes: SpendingWarningsOverviewCategorySpike[] = [];
     let categoryDeltaSum = 0;
     let overallDeltaMax = 0;
 
     for (const warning of items) {
-      byKind[warning.kind] += 1;
-      if (warning.severity === "high") {
-        highSeverityCount += 1;
-      } else {
-        attentionSeverityCount += 1;
-      }
       if (warning.evidence.kind === "category_spend_spike") {
         categoryDeltaSum += warning.evidence.deltaMinor;
         categorySpikes.push({
@@ -164,16 +152,16 @@ export class SpendingWarningsService {
 
     return SpendingWarningsOverviewSchema.parse({
       summary: {
-        activeCount: items.length,
-        highSeverityCount,
-        attentionSeverityCount,
-        dismissedCount: 0,
+        activeCount: counts.activeCount,
+        highSeverityCount: counts.highSeverityCount,
+        attentionSeverityCount: counts.attentionSeverityCount,
+        dismissedCount: counts.dismissedCount,
         estimatedMonthlySavingsMinor,
         topAffectedCategoryName: categorySpikes[0]?.categoryName ?? null,
         lastAnalyzedAt: analysis.computedAt ?? null,
         status: analysis.status
       },
-      byKind,
+      byKind: counts.byKind,
       categorySpikes: categorySpikes.slice(0, 8),
       analysis,
       items

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { apiClient } from "@/lib/api/client";
 import { toAppError } from "@/lib/api/problem";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 import { generateRequestId } from "@/lib/request-id";
 import { toast } from "@/lib/toast";
 
@@ -20,6 +21,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-IN", {
 type Props = Readonly<{ initialPage: DetectedStreamPage; accounts: Account[] }>;
 
 export function DetectedStreamReviewPanel({ initialPage, accounts }: Props): ReactNode {
+  const { privacyMode } = usePrivacy();
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
   const [busyStreamId, setBusyStreamId] = useState<string | null>(null);
   const [items, setItems] = useState(initialPage.items);
@@ -99,7 +101,7 @@ export function DetectedStreamReviewPanel({ initialPage, accounts }: Props): Rea
                 }
               >
                 {stream.transactionType === "income" ? "Inflow" : "Outflow"} ·{" "}
-                {formatMinor(stream.medianAmountMinor)}
+                {privacyMode ? "₹ ••••••" : formatMinor(stream.medianAmountMinor)}
               </p>
               <p className="mt-1 text-xs text-foreground-muted">
                 {stream.cadence} · {stream.amountBehavior} amount · {stream.confidenceBps / 100}%
@@ -113,7 +115,7 @@ export function DetectedStreamReviewPanel({ initialPage, accounts }: Props): Rea
           <p className="mt-3 text-xs text-foreground-muted">
             Evidence: {stream.evidence.memberCount} matching payments, cadence stability{" "}
             {stream.evidence.cadenceScore.dateStabilityBps / 100}%, amount variation{" "}
-            {formatMinor(stream.madAmountMinor)}.{" "}
+            {privacyMode ? "₹ ••••••" : formatMinor(stream.madAmountMinor)}.{" "}
             {stream.nextExpectedDate === null
               ? "No next date estimated."
               : `Expected ${dateFormatter.format(new Date(`${stream.nextExpectedDate}T00:00:00+05:30`))}.`}{" "}

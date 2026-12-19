@@ -161,6 +161,7 @@ export function ProtectionProfileForm({
               label="Your own term cover (sum assured)"
               value={values.independentTermCoverMinor}
               onChange={(minor) => update("independentTermCoverMinor", minor)}
+              maskInPrivacyMode
               {...(errors["protection-independent-term"] === undefined
                 ? {}
                 : { error: errors["protection-independent-term"] })}
@@ -197,6 +198,7 @@ export function ProtectionProfileForm({
               label="Employer term cover (sum assured)"
               value={values.employerTermCoverMinor}
               onChange={(minor) => update("employerTermCoverMinor", minor)}
+              maskInPrivacyMode
               {...(errors["protection-employer-term"] === undefined
                 ? {}
                 : { error: errors["protection-employer-term"] })}
@@ -230,6 +232,7 @@ export function ProtectionProfileForm({
               label="Your own base cover"
               value={values.independentHealthBaseCoverMinor}
               onChange={(minor) => update("independentHealthBaseCoverMinor", minor)}
+              maskInPrivacyMode
               {...(errors["protection-health-base"] === undefined
                 ? {}
                 : { error: errors["protection-health-base"] })}
@@ -239,6 +242,7 @@ export function ProtectionProfileForm({
               label="Super top-up cover (optional)"
               value={values.independentHealthSuperTopUpMinor}
               onChange={(minor) => update("independentHealthSuperTopUpMinor", minor)}
+              maskInPrivacyMode
               {...(errors["protection-health-topup"] === undefined
                 ? {}
                 : { error: errors["protection-health-topup"] })}
@@ -272,6 +276,7 @@ export function ProtectionProfileForm({
               label="Employer health cover"
               value={values.employerHealthCoverMinor}
               onChange={(minor) => update("employerHealthCoverMinor", minor)}
+              maskInPrivacyMode
               {...(errors["protection-employer-health"] === undefined
                 ? {}
                 : { error: errors["protection-employer-health"] })}

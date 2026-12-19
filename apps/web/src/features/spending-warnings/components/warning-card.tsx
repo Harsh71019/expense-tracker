@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { SpotlightCard } from "@/components/bits";
 import { Button } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 import { useDismissSpendingWarning } from "../hooks/use-dismiss-spending-warning";
 import {
@@ -33,6 +34,7 @@ export function WarningCard({
   warning: SpendingWarning;
   onDismissed: (warningId: string, message: string) => void;
 }>): ReactNode {
+  const { privacyMode } = usePrivacy();
   const dismiss = useDismissSpendingWarning();
   const headingId = `spending-warning-${warning.id}-title`;
   const evidence = warning.evidence;
@@ -101,7 +103,7 @@ export function WarningCard({
         </header>
 
         <p className="mt-3 text-xs leading-relaxed text-foreground-muted sm:text-sm">
-          {evidenceSummary(warning)}
+          {evidenceSummary(warning, { privacyMode })}
         </p>
 
         {/* Statistical Facts Grid */}

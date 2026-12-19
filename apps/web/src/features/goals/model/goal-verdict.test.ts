@@ -37,4 +37,49 @@ describe("goalVerdict", () => {
       "success"
     );
   });
+
+  it("reports overdue instead of on-track when targetDate is in the past", () => {
+    const overdueGoal: Goal = {
+      ...goal,
+      targetDate: new Date("2026-03-01T00:00:00.000Z")
+    };
+    const verdict = goalVerdict(overdueGoal, undefined, new Date("2026-07-01T00:00:00.000Z"));
+    expect(verdict.label).toMatch(/^Overdue since /);
+    expect(verdict.label).not.toMatch(/On track/i);
+    expect(verdict.tone).toBe("danger");
+  });
+
+  it("aligns future targetDate verdict with feasibility allocation status", () => {
+    const futureGoal: Goal = {
+      ...goal,
+      targetDate: new Date("2026-12-01T00:00:00.000Z")
+    };
+    const now = new Date("2026-07-01T00:00:00.000Z");
+    const baseAlloc = {
+      goalId: goal.id,
+      goalName: goal.name,
+      priority: 0,
+      targetDate: futureGoal.targetDate ?? null,
+      targetMinor: goal.targetMinor,
+      progressMinor: goal.progressMinor,
+      remainingMinor: goal.targetMinor - goal.progressMinor,
+      requiredMonthlyMinor: 20_000,
+      allocatedMonthlyMinor: 10_000,
+      monthlyFundingGapMinor: 10_000,
+      monthlyFundingSurplusMinor: 0,
+      projectedRange: { optimisticDate: null, baselineDate: null, pessimisticDate: null },
+      explainability: "Synthetic"
+    } as const;
+
+    expect(goalVerdict(futureGoal, undefined, now).label).toMatch(/^Target /);
+    expect(
+      goalVerdict(futureGoal, undefined, now, { ...baseAlloc, status: "feasible" }).label
+    ).toMatch(/^On track for /);
+    expect(
+      goalVerdict(futureGoal, undefined, now, { ...baseAlloc, status: "delayed" })
+    ).toMatchObject({ tone: "warning" });
+    expect(
+      goalVerdict(futureGoal, undefined, now, { ...baseAlloc, status: "at_risk" })
+    ).toMatchObject({ tone: "danger" });
+  });
 });

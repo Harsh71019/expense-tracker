@@ -1,8 +1,8 @@
-import type { Goal, GoalPlan } from "@treasury-ops/shared";
+import type { Goal, GoalPlan, GoalScenarioAllocation } from "@treasury-ops/shared";
 
 export type GoalVerdict = Readonly<{
   label: string;
-  tone: "success" | "neutral" | "muted";
+  tone: "success" | "neutral" | "warning" | "danger" | "muted";
 }>;
 
 const targetDateFormatter = new Intl.DateTimeFormat("en-IN", {
@@ -12,13 +12,43 @@ const targetDateFormatter = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata"
 });
 
-export function goalVerdict(goal: Goal, plan: GoalPlan | undefined, now: Date): GoalVerdict {
+export function goalVerdict(
+  goal: Goal,
+  plan: GoalPlan | undefined,
+  now: Date,
+  allocation?: GoalScenarioAllocation | undefined
+): GoalVerdict {
   if (goal.status === "achieved") return { label: "Achieved 🎉", tone: "success" };
   if (goal.status === "abandoned") return { label: "Abandoned", tone: "muted" };
 
   if (goal.targetDate !== undefined) {
+    const formattedDate = targetDateFormatter.format(goal.targetDate);
+    if (goal.targetDate.getTime() < now.getTime() || allocation?.status === "overdue") {
+      return {
+        label: `Overdue since ${formattedDate}`,
+        tone: "danger"
+      };
+    }
+    if (allocation?.status === "at_risk") {
+      return {
+        label: `At risk for ${formattedDate}`,
+        tone: "danger"
+      };
+    }
+    if (allocation?.status === "delayed") {
+      return {
+        label: `Behind for ${formattedDate}`,
+        tone: "warning"
+      };
+    }
+    if (allocation?.status === "feasible") {
+      return {
+        label: `On track for ${formattedDate}`,
+        tone: "neutral"
+      };
+    }
     return {
-      label: `On track for ${targetDateFormatter.format(goal.targetDate)}`,
+      label: `Target ${formattedDate}`,
       tone: "neutral"
     };
   }

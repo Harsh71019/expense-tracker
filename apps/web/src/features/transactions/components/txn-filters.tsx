@@ -469,7 +469,9 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
 
           {amountMode === "exact" ? (
             <div className="relative flex items-center rounded-xl border border-line bg-surface-muted/45 px-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
-              <span className="font-mono text-xs text-foreground-muted">₹</span>
+              <span aria-hidden="true" className="font-mono text-xs text-foreground-muted">
+                ₹
+              </span>
               <input
                 type="text"
                 name="transactionExactAmount"
@@ -493,12 +495,14 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
           ) : (
             <div className="flex items-center gap-1.5">
               <div className="relative flex items-center rounded-xl border border-line bg-surface-muted/45 px-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
-                <span className="font-mono text-xs text-foreground-muted">₹</span>
+                <span aria-hidden="true" className="font-mono text-xs text-foreground-muted">
+                  ₹
+                </span>
                 <input
                   type="text"
                   name="transactionMinAmount"
                   aria-label="Minimum amount"
-                  placeholder="Min ₹"
+                  placeholder="Min"
                   value={minAmount}
                   onChange={(e) => handleMinAmountChange(e.target.value)}
                   className="min-h-10 w-20 bg-transparent py-1.5 pl-1 text-base font-mono text-foreground outline-none placeholder:text-foreground-muted/60 sm:text-sm"
@@ -516,12 +520,14 @@ export function TxnFilters({ filters }: Readonly<{ filters: ListTransactionsQuer
               </div>
               <span className="text-xs text-foreground-muted">→</span>
               <div className="relative flex items-center rounded-xl border border-line bg-surface-muted/45 px-2.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
-                <span className="font-mono text-xs text-foreground-muted">₹</span>
+                <span aria-hidden="true" className="font-mono text-xs text-foreground-muted">
+                  ₹
+                </span>
                 <input
                   type="text"
                   name="transactionMaxAmount"
                   aria-label="Maximum amount"
-                  placeholder="Max ₹"
+                  placeholder="Max"
                   value={maxAmount}
                   onChange={(e) => handleMaxAmountChange(e.target.value)}
                   className="min-h-10 w-20 bg-transparent py-1.5 pl-1 text-base font-mono text-foreground outline-none placeholder:text-foreground-muted/60 sm:text-sm"

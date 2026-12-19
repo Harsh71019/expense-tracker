@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 
 import { SpotlightCard } from "@/components/bits";
 import { Money, SignedMoney } from "@/components/ui/money";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 import { goalVerdict } from "../model/goal-verdict";
 import { GoalProgressRing } from "./goal-progress-ring";
@@ -32,6 +33,8 @@ type GoalCardProps = Readonly<{
 const toneClasses = {
   success: "border-income/30 bg-income/10 text-income",
   neutral: "border-accent/30 bg-accent-glow text-accent",
+  warning: "border-warning/30 bg-warning/10 text-warning",
+  danger: "border-expense/30 bg-expense/10 text-expense",
   muted: "border-line bg-surface-muted/70 text-foreground-muted"
 } as const;
 
@@ -65,8 +68,9 @@ export function GoalCard({
   onAbandon,
   onContribute
 }: GoalCardProps): ReactNode {
+  const { privacyMode } = usePrivacy();
   const [menuOpen, setMenuOpen] = useState(false);
-  const verdict = goalVerdict(goal, plan, new Date());
+  const verdict = goalVerdict(goal, plan, new Date(), allocation);
   const binding =
     goal.fundingMode === "manual_envelope"
       ? "✉️ Manual envelope"
@@ -153,7 +157,7 @@ export function GoalCard({
             <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface-muted/45 px-3 py-2 text-2xs text-foreground-muted">
               <span>Allocated:</span>
               <span className="tnum font-mono font-semibold text-foreground">
-                {formatMinor(allocation.allocatedMonthlyMinor)}/mo
+                {privacyMode ? "₹ ••••••" : formatMinor(allocation.allocatedMonthlyMinor)}/mo
               </span>
               {allocation.projectedRange.baselineDate ? (
                 <span className="tnum">

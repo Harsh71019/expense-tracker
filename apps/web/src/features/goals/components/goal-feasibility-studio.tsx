@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 
 import { RubberSegment, SpotlightCard } from "@/components/bits";
 import { SignedMoney } from "@/components/ui/money";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 import { SafetyBufferDrawer } from "./safety-buffer-drawer";
 
 type GoalFeasibilityStudioProps = Readonly<{
@@ -47,6 +48,10 @@ function formatDate(date: Date | string | null): string {
   return d.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
 }
 
+function maskCurrencyTokens(text: string): string {
+  return text.replace(/₹[\d,]+(?:\.\d+)?/g, "₹ ••••");
+}
+
 export function GoalFeasibilityStudio({
   feasibility,
   safetyBuffer,
@@ -54,8 +59,10 @@ export function GoalFeasibilityStudio({
   selectedScenarioType,
   onSelectScenarioType
 }: GoalFeasibilityStudioProps): ReactNode {
+  const { privacyMode } = usePrivacy();
   const searchParams = useSearchParams();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const fmt = (minor: number): string => (privacyMode ? "₹ ••••••" : formatMinor(minor));
 
   useEffect(() => {
     if (searchParams.get("safety-buffer") === "open") {
@@ -112,7 +119,7 @@ export function GoalFeasibilityStudio({
             <span aria-hidden="true">🛡️</span>
             <span>Cushion:</span>
             <span className="tnum font-mono font-bold text-accent">
-              {formatMinor(feasibility.safetyBufferTargetMinor)}
+              {fmt(feasibility.safetyBufferTargetMinor)}
             </span>
           </button>
         </div>
@@ -125,7 +132,7 @@ export function GoalFeasibilityStudio({
             Available Monthly Cash
           </p>
           <p className="tnum mt-2 font-mono text-lg font-bold text-foreground">
-            {formatMinor(feasibility.conservativeAvailableMonthlyMinor)}/mo
+            {fmt(feasibility.conservativeAvailableMonthlyMinor)}/mo
           </p>
           <span className="mt-0.5 block text-2xs text-foreground-muted">Conservative forecast</span>
         </div>
@@ -135,7 +142,7 @@ export function GoalFeasibilityStudio({
             Required Monthly Total
           </p>
           <p className="tnum mt-2 font-mono text-lg font-bold text-foreground">
-            {formatMinor(feasibility.totalRequiredMonthlyMinor)}/mo
+            {fmt(feasibility.totalRequiredMonthlyMinor)}/mo
           </p>
           <span className="mt-0.5 block text-2xs text-foreground-muted">
             Across active deadlines
@@ -157,7 +164,7 @@ export function GoalFeasibilityStudio({
             Safety Cushion Reserve
           </p>
           <p className="tnum mt-2 font-mono text-lg font-bold text-foreground">
-            {formatMinor(feasibility.liquidBalanceMinor)}
+            {fmt(feasibility.liquidBalanceMinor)}
           </p>
           <span
             className={`tnum mt-0.5 block text-2xs font-medium ${
@@ -165,7 +172,7 @@ export function GoalFeasibilityStudio({
             }`}
           >
             {feasibility.liquidBufferGapMinor > 0
-              ? `${formatMinor(feasibility.liquidBufferGapMinor)} gap to buffer`
+              ? `${fmt(feasibility.liquidBufferGapMinor)} gap to buffer`
               : "Buffer fully funded"}
           </span>
         </div>
@@ -205,7 +212,9 @@ export function GoalFeasibilityStudio({
                       <td className="px-3.5 py-3">
                         <span className="font-semibold text-foreground">{alloc.goalName}</span>
                         <p className="mt-0.5 text-2xs text-foreground-muted">
-                          {alloc.explainability}
+                          {privacyMode
+                            ? maskCurrencyTokens(alloc.explainability)
+                            : alloc.explainability}
                         </p>
                       </td>
                       <td className="tnum px-3.5 py-3 text-foreground-muted">
@@ -213,11 +222,11 @@ export function GoalFeasibilityStudio({
                       </td>
                       <td className="tnum px-3.5 py-3 text-right font-mono font-medium text-foreground">
                         {alloc.requiredMonthlyMinor !== null
-                          ? formatMinor(alloc.requiredMonthlyMinor)
+                          ? fmt(alloc.requiredMonthlyMinor)
                           : "—"}
                       </td>
                       <td className="tnum px-3.5 py-3 text-right font-mono font-bold text-foreground">
-                        {formatMinor(alloc.allocatedMonthlyMinor)}
+                        {fmt(alloc.allocatedMonthlyMinor)}
                       </td>
                       <td className="px-3.5 py-3 text-foreground-muted">
                         {alloc.projectedRange.baselineDate ? (

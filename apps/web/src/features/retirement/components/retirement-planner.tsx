@@ -47,9 +47,12 @@ function CompactMoneyInput({
   onChangeMinor,
   helper
 }: CompactMoneyInputProps): ReactNode {
+  const { privacyMode } = usePrivacy();
   const id = useId();
   const [draft, setDraft] = useState(() => formatMinorInput(valueMinor));
   const [error, setError] = useState<string | null>(null);
+  const [isFocused, setIsFocused] = useState(false);
+  const isMasked = privacyMode && !isFocused;
 
   useEffect(() => {
     setDraft(formatMinorInput(valueMinor));
@@ -88,9 +91,15 @@ function CompactMoneyInput({
           id={id}
           type="text"
           inputMode="decimal"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={commit}
+          value={isMasked ? "••••••" : draft}
+          onFocus={() => setIsFocused(true)}
+          onChange={(event) => {
+            if (!isMasked) setDraft(event.target.value);
+          }}
+          onBlur={() => {
+            setIsFocused(false);
+            commit();
+          }}
           onKeyDown={(event) => {
             if (event.key === "Enter") commit();
           }}

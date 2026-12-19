@@ -10,7 +10,7 @@ import { CreateTxnSheet } from "@/features/transactions/components/create-txn-sh
 
 const MOBILE_NAV_ITEMS = [
   { href: "/", label: "Home", icon: House },
-  { href: "/transactions", label: "Transactions", icon: ReceiptText },
+  { href: "/transactions", label: "Transactions", shortLabel: "Txns", icon: ReceiptText },
   { href: "/reports", label: "Reports", icon: ChartPie },
   { href: "/more", label: "More", icon: LayoutGrid }
 ] as const;
@@ -38,6 +38,7 @@ export function MobileBottomNav(): ReactNode {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-label={item.label}
                 aria-current={isActiveRoute(pathname, item.href) ? "page" : undefined}
                 className={`flex min-h-14 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-2xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   isActiveRoute(pathname, item.href)
@@ -46,7 +47,16 @@ export function MobileBottomNav(): ReactNode {
                 }`}
               >
                 <Icon size={20} strokeWidth={2.2} aria-hidden="true" />
-                <span className="max-w-full truncate">{item.label}</span>
+                {"shortLabel" in item ? (
+                  <>
+                    <span className="min-[360px]:hidden">{item.shortLabel}</span>
+                    <span className="hidden max-w-full truncate min-[360px]:inline">
+                      {item.label}
+                    </span>
+                  </>
+                ) : (
+                  <span className="max-w-full truncate">{item.label}</span>
+                )}
               </Link>
             );
           })}
@@ -70,6 +80,7 @@ export function MobileBottomNav(): ReactNode {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-label={item.label}
                 aria-current={isActiveRoute(pathname, item.href) ? "page" : undefined}
                 className={`flex min-h-14 min-w-0 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-2xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   isActiveRoute(pathname, item.href)
@@ -78,7 +89,16 @@ export function MobileBottomNav(): ReactNode {
                 }`}
               >
                 <Icon size={20} strokeWidth={2.2} aria-hidden="true" />
-                <span className="max-w-full truncate">{item.label}</span>
+                {"shortLabel" in item ? (
+                  <>
+                    <span className="min-[360px]:hidden">{item.shortLabel}</span>
+                    <span className="hidden max-w-full truncate min-[360px]:inline">
+                      {item.label}
+                    </span>
+                  </>
+                ) : (
+                  <span className="max-w-full truncate">{item.label}</span>
+                )}
               </Link>
             );
           })}

@@ -41,6 +41,7 @@ import { useReverseTransfer } from "@/features/transfers/hooks/use-transfers";
 import { downloadCsvFile, generateTransactionsCsv } from "../model/export-csv";
 import { serializeTransactionFilters } from "../model/filters";
 import { toast } from "@/lib/toast";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 import { PendingTransactionsPanel } from "@/features/pending-transactions";
 
 const RANGE_OPTIONS = [
@@ -62,6 +63,7 @@ export function TxnList({
   initialPendingTransactions: PendingTransaction[];
 }>): ReactNode {
   const router = useRouter();
+  const { privacyMode } = usePrivacy();
   const [range, setRange] = useState<TransactionOverviewRange>(initialOverview?.range ?? "30d");
   const list = useTxnList(filters, initialPage);
   const overviewQuery = useTransactionOverview(range, initialOverview);
@@ -333,13 +335,13 @@ export function TxnList({
             <span>
               Inflow:{" "}
               <span className="tnum font-mono font-bold text-income">
-                +{formatMinor(totalInflow)}
+                {privacyMode ? "+₹ ••••••" : `+${formatMinor(totalInflow)}`}
               </span>
             </span>
             <span>
               Outflow:{" "}
               <span className="tnum font-mono font-bold text-expense">
-                −{formatMinor(totalOutflow)}
+                {privacyMode ? "−₹ ••••••" : `−${formatMinor(totalOutflow)}`}
               </span>
             </span>
             <span>
@@ -347,8 +349,9 @@ export function TxnList({
               <span
                 className={`tnum font-mono font-bold ${netFlow >= 0 ? "text-income" : "text-expense"}`}
               >
-                {netFlow >= 0 ? "+" : "−"}
-                {formatMinor(Math.abs(netFlow))}
+                {privacyMode
+                  ? "₹ ••••••"
+                  : `${netFlow >= 0 ? "+" : "−"}${formatMinor(Math.abs(netFlow))}`}
               </span>
             </span>
           </div>

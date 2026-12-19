@@ -1,7 +1,8 @@
-import { formatMinor, groupCategoryRollupNodes, type MonthlyReport } from "@treasury-ops/shared";
+import { groupCategoryRollupNodes, type MonthlyReport } from "@treasury-ops/shared";
 import type { CSSProperties, ReactNode } from "react";
 
 import { SpotlightCard } from "@/components/bits";
+import { Money } from "@/components/ui/money";
 import { CategoryRollupRows, IconGlyph, tint } from "@/features/categories";
 
 import { rollupCategoryMeta } from "../model/rollup-category";
@@ -37,9 +38,7 @@ export function CategoryBreakdownPanel({ rollup }: CategoryBreakdownPanelProps):
                   {root.totalTxnCount} txn{root.totalTxnCount === 1 ? "" : "s"}
                 </span>
                 <div className="flex-1" />
-                <span className="tnum font-mono text-sm font-semibold text-foreground">
-                  {formatMinor(root.totalSpentMinor)}
-                </span>
+                <Money minor={root.totalSpentMinor} size="sm" className="tnum" />
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-surface-muted">
                 <div

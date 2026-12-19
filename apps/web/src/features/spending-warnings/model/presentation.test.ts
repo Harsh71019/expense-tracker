@@ -220,3 +220,23 @@ describe("investigationHref", () => {
     expect(investigationLinkLabel("overall_spend_spike")).toBe("Review transactions");
   });
 });
+
+describe("evidenceSummary privacy mode", () => {
+  it("masks rupee amounts across all warning kinds while preserving percentages and counts", () => {
+    const overall = evidenceSummary(overallWarning, { privacyMode: true });
+    expect(overall).not.toContain("12,400");
+    expect(overall).not.toContain("7,380");
+    expect(overall).toContain("₹ ••••••");
+    expect(overall).toContain("68%");
+
+    const category = evidenceSummary(categoryWarning, { privacyMode: true });
+    expect(category).not.toContain("4,800");
+    expect(category).not.toContain("2,100");
+    expect(category).toContain("₹ ••••••");
+
+    const large = evidenceSummary(largeExpenseWarning, { privacyMode: true });
+    expect(large).not.toContain("9,500");
+    expect(large).toContain("₹ ••••••");
+    expect(large).toContain("18 earlier expenses");
+  });
+});

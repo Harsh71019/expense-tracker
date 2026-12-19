@@ -1,20 +1,14 @@
 "use client";
 
-import {
-  formatMinor,
-  formatSignedCompactMinor,
-  type TopCategorySpendItem
-} from "@treasury-ops/shared";
+import { formatMinor, type TopCategorySpendItem } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-import { ChartCard, ChartTooltip } from "@/components/charts";
+import { ChartCard, ChartTooltip, formatChartAxisMinor } from "@/components/charts";
 import { usePrivacy } from "@/lib/privacy/privacy-context";
 
-function formatYAxisTick(value: number, privacyMode: boolean): string {
-  if (privacyMode) return "•••";
-  if (value === 0) return "₹0";
-  return formatSignedCompactMinor(Math.round(value));
+function truncateCategoryLabel(label: string): string {
+  return label.length > 18 ? `${label.slice(0, 17)}…` : label;
 }
 
 export function CategoriesChart({
@@ -56,6 +50,8 @@ export function CategoriesChart({
     </div>
   );
 
+  const chartHeight = Math.max(220, categories.length * 42);
+
   return (
     <ChartCard
       eyebrow="Distribution"
@@ -67,20 +63,25 @@ export function CategoriesChart({
       <div
         role="img"
         aria-label="Top expense categories bar chart"
-        className="h-[220px] w-full min-w-0"
+        style={{ height: `${chartHeight}px` }}
+        className="w-full min-w-0"
       >
         <ResponsiveContainer
           width="100%"
           height="100%"
-          initialDimension={{ width: 640, height: 220 }}
+          initialDimension={{ width: 640, height: chartHeight }}
         >
-          <BarChart data={[...categories]} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--color-grid)" />
+          <BarChart
+            layout="vertical"
+            data={[...categories]}
+            margin={{ top: 8, right: 16, left: 4, bottom: 8 }}
+          >
+            <CartesianGrid strokeDasharray="3 5" horizontal={false} stroke="var(--color-grid)" />
             <XAxis
-              dataKey="name"
+              type="number"
               axisLine={false}
               tickLine={false}
-              tickMargin={8}
+              tickFormatter={(v: number) => formatChartAxisMinor(v, privacyMode)}
               tick={{
                 fill: "var(--color-foreground-muted)",
                 fontSize: 11,
@@ -88,10 +89,12 @@ export function CategoriesChart({
               }}
             />
             <YAxis
+              type="category"
+              dataKey="name"
               axisLine={false}
               tickLine={false}
-              width={56}
-              tickFormatter={(v: number) => formatYAxisTick(v, privacyMode)}
+              width={136}
+              tickFormatter={truncateCategoryLabel}
               tick={{
                 fill: "var(--color-foreground-muted)",
                 fontSize: 11,
@@ -103,14 +106,14 @@ export function CategoriesChart({
               dataKey="spentMinor"
               name="Spent"
               fill="var(--color-accent)"
-              radius={[6, 6, 0, 0]}
+              radius={[0, 6, 6, 0]}
               isAnimationActive={false}
             />
             <Bar
               dataKey="limitMinor"
               name="Budget limit"
               fill="var(--color-surface-muted)"
-              radius={[6, 6, 0, 0]}
+              radius={[0, 6, 6, 0]}
               isAnimationActive={false}
             />
           </BarChart>

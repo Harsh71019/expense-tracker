@@ -80,24 +80,29 @@ export function warningTitle(warning: SpendingWarning): string {
  * One-sentence, kind-specific explanation using the shared money formatter
  * (never hand-divides by 100) — mirrors the evidence examples in plan §4.
  */
-export function evidenceSummary(warning: SpendingWarning): string {
+export function evidenceSummary(
+  warning: SpendingWarning,
+  options?: Readonly<{ privacyMode?: boolean }>
+): string {
   const evidence = warning.evidence;
+  const fmt = (minor: number): string =>
+    options?.privacyMode === true ? "₹ ••••••" : formatMinor(minor);
 
   if (evidence.kind === "overall_spend_spike") {
     const days = windowDays(evidence.windowStart, evidence.windowEnd);
     const percent = percentAboveBaseline(evidence.ratioBasisPoints);
-    return `${formatMinor(evidence.currentMinor)} in the last ${days} days, ${percent}% above your recent weekly median of ${formatMinor(evidence.baselineMedianMinor)}.`;
+    return `${fmt(evidence.currentMinor)} in the last ${days} days, ${percent}% above your recent weekly median of ${fmt(evidence.baselineMedianMinor)}.`;
   }
 
   if (evidence.kind === "category_spend_spike") {
     const days = windowDays(evidence.windowStart, evidence.windowEnd);
     const categoryName = evidence.categoryName ?? "Uncategorized";
-    return `${categoryName} was ${formatMinor(evidence.currentMinor)} in ${days} days, compared with a recent median of ${formatMinor(evidence.baselineMedianMinor)}.`;
+    return `${categoryName} was ${fmt(evidence.currentMinor)} in ${days} days, compared with a recent median of ${fmt(evidence.baselineMedianMinor)}.`;
   }
 
   const categoryName = evidence.categoryName ?? "this category";
   const count = evidence.baselineExpenseCount;
-  return `${formatMinor(evidence.amountMinor)} is above your usual range for ${categoryName}, based on ${count} earlier expense${count === 1 ? "" : "s"}.`;
+  return `${fmt(evidence.amountMinor)} is above your usual range for ${categoryName}, based on ${count} earlier expense${count === 1 ? "" : "s"}.`;
 }
 
 export type EvidenceFact =

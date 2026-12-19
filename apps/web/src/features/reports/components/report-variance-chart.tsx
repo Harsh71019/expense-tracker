@@ -186,23 +186,28 @@ export function ReportVarianceChart({
         <div
           role="img"
           aria-label="Category spending comparison with previous month"
-          className="h-[240px] w-full min-w-0"
+          style={{ height: `${Math.max(240, overview.categoryVariance.length * 42)}px` }}
+          className="w-full min-w-0"
         >
           <ResponsiveContainer
             width="100%"
             height="100%"
-            initialDimension={{ width: 640, height: 240 }}
+            initialDimension={{
+              width: 640,
+              height: Math.max(240, overview.categoryVariance.length * 42)
+            }}
           >
             <BarChart
+              layout="vertical"
               data={[...overview.categoryVariance]}
-              margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
+              margin={{ top: 8, right: 16, left: 4, bottom: 8 }}
             >
-              <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--color-grid)" />
+              <CartesianGrid strokeDasharray="3 5" horizontal={false} stroke="var(--color-grid)" />
               <XAxis
-                dataKey="name"
+                type="number"
                 axisLine={false}
                 tickLine={false}
-                tickMargin={8}
+                tickFormatter={(v: number) => formatYAxisTick(v, privacyMode)}
                 tick={{
                   fill: "var(--color-foreground-muted)",
                   fontSize: 11,
@@ -210,10 +215,14 @@ export function ReportVarianceChart({
                 }}
               />
               <YAxis
+                type="category"
+                dataKey="name"
                 axisLine={false}
                 tickLine={false}
-                width={56}
-                tickFormatter={(v: number) => formatYAxisTick(v, privacyMode)}
+                width={136}
+                tickFormatter={(label: string) =>
+                  label.length > 18 ? `${label.slice(0, 17)}…` : label
+                }
                 tick={{
                   fill: "var(--color-foreground-muted)",
                   fontSize: 11,
@@ -225,14 +234,14 @@ export function ReportVarianceChart({
                 dataKey="previousMinor"
                 name={overview.prevMonth}
                 fill="var(--color-surface-muted)"
-                radius={[6, 6, 0, 0]}
+                radius={[0, 6, 6, 0]}
                 isAnimationActive={false}
               />
               <Bar
                 dataKey="currentMinor"
                 name={overview.month}
                 fill="var(--color-chart-1)"
-                radius={[6, 6, 0, 0]}
+                radius={[0, 6, 6, 0]}
                 isAnimationActive={false}
               />
             </BarChart>

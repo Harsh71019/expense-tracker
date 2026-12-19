@@ -4,6 +4,8 @@ import { formatMinor, parseMinor } from "@treasury-ops/shared";
 import { useEffect, useState } from "react";
 import type { ReactNode, Ref } from "react";
 
+import { usePrivacy } from "@/lib/privacy/privacy-context";
+
 type AmountInputProps = Readonly<{
   id: string;
   label: string;
@@ -11,6 +13,7 @@ type AmountInputProps = Readonly<{
   onChange: (minor: number) => void;
   error?: string;
   inputRef?: Ref<HTMLInputElement>;
+  maskInPrivacyMode?: boolean;
 }>;
 
 export function evaluateMathExpression(raw: string): string {
@@ -97,10 +100,14 @@ export function AmountInput({
   value,
   onChange,
   error,
-  inputRef
+  inputRef,
+  maskInPrivacyMode = false
 }: AmountInputProps): ReactNode {
+  const { privacyMode } = usePrivacy();
   const [draft, setDraft] = useState(() => formatMinor(value));
   const [parseError, setParseError] = useState<string | null>(null);
+  const [isFocused, setIsFocused] = useState(false);
+  const isMasked = privacyMode && maskInPrivacyMode && !isFocused;
 
   useEffect(() => {
     setDraft(formatMinor(value));
@@ -160,15 +167,21 @@ export function AmountInput({
         <input
           ref={inputRef}
           id={id}
-          value={draft}
+          value={isMasked ? "₹ ••••••" : draft}
           type="text"
           inputMode="decimal"
           autoComplete="off"
           spellCheck={false}
           aria-invalid={message === undefined || message === null ? undefined : true}
           aria-describedby={message === undefined || message === null ? undefined : `${id}-error`}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={commit}
+          onFocus={() => setIsFocused(true)}
+          onChange={(event) => {
+            if (!isMasked) setDraft(event.target.value);
+          }}
+          onBlur={() => {
+            setIsFocused(false);
+            commit();
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               commit();
@@ -179,27 +192,29 @@ export function AmountInput({
       </div>
 
       {/* Fast Preset adjustment buttons */}
-      <div className="grid grid-cols-3 gap-1.5 pt-0.5">
-        {[100, 500, 1000].map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            onClick={() => addPreset(preset)}
-            className="min-h-11 rounded-lg border border-border/60 bg-surface-muted/60 px-2 py-2 font-mono text-xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-accent-glow hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            +₹{preset}
-          </button>
-        ))}
-        {draft !== "0.00" && draft !== "0" && (
-          <button
-            type="button"
-            onClick={clearAmount}
-            className="col-span-3 min-h-11 rounded-lg border border-border/40 bg-surface-muted/30 px-2 py-2 font-mono text-xs font-medium text-foreground-muted/70 transition-colors hover:border-expense/40 hover:text-expense focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            Clear
-          </button>
-        )}
-      </div>
+      {isMasked ? null : (
+        <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+          {[100, 500, 1000].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => addPreset(preset)}
+              className="min-h-11 rounded-lg border border-border/60 bg-surface-muted/60 px-2 py-2 font-mono text-xs font-semibold text-foreground-muted transition-colors hover:border-accent/40 hover:bg-accent-glow hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              +₹{preset}
+            </button>
+          ))}
+          {draft !== "0.00" && draft !== "0" && (
+            <button
+              type="button"
+              onClick={clearAmount}
+              className="col-span-3 min-h-11 rounded-lg border border-border/40 bg-surface-muted/30 px-2 py-2 font-mono text-xs font-medium text-foreground-muted/70 transition-colors hover:border-expense/40 hover:text-expense focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      )}
 
       {message === undefined || message === null ? null : (
         <p

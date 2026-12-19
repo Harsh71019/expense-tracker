@@ -13,6 +13,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { SpotlightCard } from "@/components/bits";
 import { SignedMoney } from "@/components/ui/money";
 import { tint } from "@/features/categories";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 import { useValuations } from "../hooks/use-valuations";
 import { ASSET_KIND_COLOR, ASSET_KIND_ICON, ASSET_KIND_SHORT_LABEL } from "../model/asset-visuals";
@@ -57,6 +58,7 @@ export function AssetCard({
   overviewItem,
   onAddValuation
 }: AssetCardProps): ReactNode {
+  const { privacyMode } = usePrivacy();
   const valuations = useValuations(asset.id, undefined, overviewItem === undefined);
   const items = valuations.data?.items ?? [];
   const latest = items[0];
@@ -160,8 +162,9 @@ export function AssetCard({
                   overviewItem.unrealizedGainMinor >= 0 ? "text-income" : "text-expense"
                 }`}
               >
-                {overviewItem.unrealizedGainMinor >= 0 ? "+" : ""}
-                {formatSignedCompactMinor(overviewItem.unrealizedGainMinor)}
+                {privacyMode
+                  ? "••••"
+                  : `${overviewItem.unrealizedGainMinor >= 0 ? "+" : ""}${formatSignedCompactMinor(overviewItem.unrealizedGainMinor)}`}
                 {overviewItem.unrealizedGainPct !== null
                   ? ` (${overviewItem.unrealizedGainPct >= 0 ? "+" : ""}${overviewItem.unrealizedGainPct.toFixed(1)}%)`
                   : ""}

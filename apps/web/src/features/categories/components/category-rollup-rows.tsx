@@ -1,5 +1,7 @@
-import { formatMinor, type CategoryRollupNode } from "@treasury-ops/shared";
+import { type CategoryRollupNode } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
+
+import { Money } from "@/components/ui/money";
 
 import { rollupRowsBeneath } from "../model/rollup-rows";
 
@@ -29,7 +31,11 @@ export function CategoryRollupRows({ root, descendants }: CategoryRollupRowsProp
             </span>
           ) : null}
           <div className="flex-1" />
-          <span className="tnum shrink-0 font-mono">{formatMinor(row.amountMinor)}</span>
+          <Money
+            minor={row.amountMinor}
+            size="sm"
+            className="tnum shrink-0 text-xs font-normal text-foreground-muted"
+          />
         </li>
       ))}
     </ul>

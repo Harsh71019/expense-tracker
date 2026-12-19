@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
 import { ConflictError } from "@/lib/errors";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 import {
   useArchiveCategory,
@@ -70,6 +71,7 @@ export function CategoryManager({
   currentMonth,
   initialOverview
 }: CategoryManagerProps): ReactNode {
+  const { privacyMode } = usePrivacy();
   const overviewQuery = useCategoriesOverview(currentMonth, initialOverview);
   const overview = overviewQuery.data ?? initialOverview ?? undefined;
   const categories = useCategories(overview?.categories ?? initialCategories, true);
@@ -330,7 +332,7 @@ export function CategoryManager({
           <StatCard padding="sm" spotlightColor="var(--color-expense)">
             <StatCardLabel>This Month Spend</StatCardLabel>
             <p className="tnum mt-1.5 font-mono text-2xl font-bold text-expense">
-              {formatMinor(totalMonthlyExpenseSpent)}
+              {privacyMode ? "₹ ••••••" : formatMinor(totalMonthlyExpenseSpent)}
             </p>
             <p className="mt-1 text-2xs text-foreground-muted">
               {overview !== undefined

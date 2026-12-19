@@ -88,4 +88,29 @@ test.describe("mobile route hardening", () => {
     const addBox = await addTab.boundingBox();
     expect(addBox?.height).toBeGreaterThanOrEqual(44);
   });
+
+  test("does not truncate mobile bottom-nav labels on /transactions at 320px", async ({
+    page,
+    isMobile
+  }) => {
+    test.skip(!isMobile, "The dedicated mobile projects own this contract.");
+    test.setTimeout(60_000);
+    await signIn(page);
+    await page.goto("/transactions");
+
+    const nav = page.getByRole("navigation", { name: "Mobile navigation" });
+    await expect(nav).toBeVisible();
+
+    const truncated = await nav.evaluate((el) => {
+      const spans = Array.from(el.querySelectorAll("a span"));
+      return spans
+        .filter((span) => {
+          const style = window.getComputedStyle(span);
+          return style.display !== "none" && span.clientWidth > 0;
+        })
+        .filter((span) => span.scrollWidth > span.clientWidth)
+        .map((span) => span.textContent);
+    });
+    expect(truncated).toEqual([]);
+  });
 });

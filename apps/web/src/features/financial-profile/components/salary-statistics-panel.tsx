@@ -1,8 +1,11 @@
+"use client";
+
 import { formatMinor, type SalaryStatistics } from "@treasury-ops/shared";
 import type { ReactNode } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatCard, StatCardLabel, StatCardValue } from "@/components/ui/stat-card";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -39,6 +42,8 @@ export function SalaryStatisticsPanel({
   isStale = false,
   error = null
 }: SalaryStatisticsPanelProps): ReactNode {
+  const { privacyMode } = usePrivacy();
+  const fmt = (minor: number): string => (privacyMode ? "₹ ••••••" : formatMinor(minor));
   if (isLoading) {
     return (
       <section
@@ -79,7 +84,7 @@ export function SalaryStatisticsPanel({
       <div className="grid gap-3 sm:grid-cols-2">
         <StatCard as="article" aria-label="Current net monthly salary" padding="xs">
           <StatCardLabel>Net monthly in-hand</StatCardLabel>
-          <StatCardValue>{formatMinor(statistics.currentNetMonthlySalaryMinor)}</StatCardValue>
+          <StatCardValue>{fmt(statistics.currentNetMonthlySalaryMinor)}</StatCardValue>
           <p className="mt-1.5 text-xs text-foreground-muted">
             Effective from {formatEffectiveDate(statistics.effectiveFrom)}
           </p>
@@ -87,7 +92,7 @@ export function SalaryStatisticsPanel({
 
         <StatCard as="article" aria-label="Annualized net income" padding="xs">
           <StatCardLabel>Annualized net income</StatCardLabel>
-          <StatCardValue>{formatMinor(statistics.annualizedNetIncomeMinor)}</StatCardValue>
+          <StatCardValue>{fmt(statistics.annualizedNetIncomeMinor)}</StatCardValue>
           <p className="mt-1.5 text-xs text-foreground-muted">
             Net in-hand salary × {statistics.assumptions.monthsPerYear} months. Annual CTC is not
             included.
@@ -96,7 +101,7 @@ export function SalaryStatisticsPanel({
 
         <StatCard as="article" aria-label="Net hourly wage" padding="xs">
           <StatCardLabel>Net hourly wage</StatCardLabel>
-          <StatCardValue>{formatMinor(statistics.netHourlyWageMinor)}</StatCardValue>
+          <StatCardValue>{fmt(statistics.netHourlyWageMinor)}</StatCardValue>
           <p className="mt-1.5 text-xs text-foreground-muted">
             Based on {statistics.monthlyWorkMinutes / statistics.assumptions.minutesPerHour} working
             hours a month.
@@ -105,7 +110,7 @@ export function SalaryStatisticsPanel({
 
         <StatCard as="article" aria-label="Eight-hour workday equivalent" padding="xs">
           <StatCardLabel>Eight-hour workday</StatCardLabel>
-          <StatCardValue>{formatMinor(statistics.eightHourWorkdayEquivalentMinor)}</StatCardValue>
+          <StatCardValue>{fmt(statistics.eightHourWorkdayEquivalentMinor)}</StatCardValue>
           <p className="mt-1.5 text-xs text-foreground-muted">
             What {statistics.assumptions.standardWorkdayMinutes / 60} hours of work is worth.
           </p>

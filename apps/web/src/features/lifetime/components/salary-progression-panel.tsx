@@ -75,73 +75,135 @@ export function SalaryProgressionPanel({ progression }: SalaryProgressionPanelPr
       ? `Average monthly salary grew ${progression.growthMultiple}× from ${firstYear.year} to ${latestYear.year}`
       : `${progression.paycheckCount} salary credits tracked`;
 
-  const tableView = (
-    <div
-      tabIndex={0}
-      role="region"
-      aria-labelledby="salary-progression-table-caption"
-      className="max-h-[320px] overflow-auto rounded-xl border border-line"
-    >
-      <table className="w-full border-separate border-spacing-0 text-left text-xs">
-        <caption id="salary-progression-table-caption" className="sr-only">
-          Annual salary progression and year-over-year growth
-        </caption>
-        <thead className="sticky top-0 z-10 bg-surface-elevated/95 backdrop-blur-sm">
-          <tr className="border-b border-line font-mono text-2xs tracking-wider text-foreground-muted uppercase">
-            <th scope="col" className="px-3 py-2.5 font-semibold">
-              Year
-            </th>
-            <th scope="col" className="px-3 py-2.5 text-right font-semibold">
-              Annual Total
-            </th>
-            <th scope="col" className="px-3 py-2.5 text-right font-semibold">
-              Avg / Month
-            </th>
-            <th scope="col" className="px-3 py-2.5 text-right font-semibold">
-              Peak Month
-            </th>
-            <th scope="col" className="px-3 py-2.5 text-right font-semibold">
-              Months
-            </th>
-            <th scope="col" className="px-3 py-2.5 text-right font-semibold">
-              YoY Avg
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line/60">
-          {progression.yearly.map((row) => (
-            <tr key={row.year} className="transition-colors hover:bg-surface-muted/40">
-              <th scope="row" className="tnum px-3 py-2.5 font-semibold text-foreground">
-                {row.year}
+  const tableView =
+    mode === "yearly" ? (
+      <div
+        tabIndex={0}
+        role="region"
+        aria-labelledby="salary-progression-table-caption"
+        className="max-h-[320px] overflow-auto rounded-xl border border-line"
+      >
+        <table className="w-full border-separate border-spacing-0 text-left text-xs">
+          <caption id="salary-progression-table-caption" className="sr-only">
+            Annual salary progression and year-over-year growth
+          </caption>
+          <thead className="sticky top-0 z-10 bg-surface-elevated/95 backdrop-blur-sm">
+            <tr className="border-b border-line font-mono text-2xs tracking-wider text-foreground-muted uppercase">
+              <th scope="col" className="px-3 py-2.5 font-semibold">
+                Year
               </th>
-              <td className="tnum px-3 py-2.5 text-right font-medium text-foreground">
-                {fmtExact(row.totalMinor)}
-              </td>
-              <td className="tnum px-3 py-2.5 text-right text-foreground">
-                {fmtCompact(row.avgMonthlyMinor)}
-              </td>
-              <td className="tnum px-3 py-2.5 text-right text-foreground-muted">
-                {fmtCompact(row.maxMonthMinor)}
-              </td>
-              <td className="tnum px-3 py-2.5 text-right text-foreground-muted">
-                {row.monthsPaid}
-              </td>
-              <td className="tnum px-3 py-2.5 text-right font-mono">
-                {row.yoyGrowthPct === null ? (
-                  <span className="text-foreground-muted">—</span>
-                ) : (
-                  <span className={row.yoyGrowthPct >= 0 ? "text-income" : "text-expense"}>
-                    {row.yoyGrowthPct >= 0 ? "+" : ""}
-                    {Math.round(row.yoyGrowthPct)}%
-                  </span>
-                )}
-              </td>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">
+                Annual Total
+              </th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">
+                Avg / Month
+              </th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">
+                Peak Month
+              </th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">
+                Months
+              </th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">
+                YoY Avg
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+          </thead>
+          <tbody className="divide-y divide-line/60">
+            {progression.yearly.map((row) => (
+              <tr key={row.year} className="transition-colors hover:bg-surface-muted/40">
+                <th scope="row" className="tnum px-3 py-2.5 font-semibold text-foreground">
+                  {row.year}
+                </th>
+                <td className="tnum px-3 py-2.5 text-right font-medium text-foreground">
+                  {fmtExact(row.totalMinor)}
+                </td>
+                <td className="tnum px-3 py-2.5 text-right text-foreground">
+                  {fmtCompact(row.avgMonthlyMinor)}
+                </td>
+                <td className="tnum px-3 py-2.5 text-right text-foreground-muted">
+                  {fmtCompact(row.maxMonthMinor)}
+                </td>
+                <td className="tnum px-3 py-2.5 text-right text-foreground-muted">
+                  {row.monthsPaid}
+                </td>
+                <td className="tnum px-3 py-2.5 text-right font-mono">
+                  {row.yoyGrowthPct === null ? (
+                    <span className="text-foreground-muted">—</span>
+                  ) : (
+                    <span className={row.yoyGrowthPct >= 0 ? "text-income" : "text-expense"}>
+                      {row.yoyGrowthPct >= 0 ? "+" : ""}
+                      {Math.round(row.yoyGrowthPct)}%
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div
+        tabIndex={0}
+        role="region"
+        aria-labelledby="salary-progression-table-caption"
+        className="max-h-[320px] overflow-auto rounded-xl border border-line"
+      >
+        <table className="w-full border-separate border-spacing-0 text-left text-xs">
+          <caption id="salary-progression-table-caption" className="sr-only">
+            Monthly salary credits and month-over-month change
+          </caption>
+          <thead className="sticky top-0 z-10 bg-surface-elevated/95 backdrop-blur-sm">
+            <tr className="border-b border-line font-mono text-2xs tracking-wider text-foreground-muted uppercase">
+              <th scope="col" className="px-3 py-2.5 font-semibold">
+                Month
+              </th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">
+                Salary
+              </th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">
+                Credits
+              </th>
+              <th scope="col" className="px-3 py-2.5 text-right font-semibold">
+                MoM
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line/60">
+            {progression.monthly.map((row, index) => {
+              const prev = index > 0 ? progression.monthly[index - 1] : undefined;
+              const momPct =
+                prev !== undefined && prev.amountMinor > 0
+                  ? ((row.amountMinor - prev.amountMinor) / prev.amountMinor) * 100
+                  : null;
+              return (
+                <tr key={row.month} className="transition-colors hover:bg-surface-muted/40">
+                  <th scope="row" className="tnum px-3 py-2.5 font-semibold text-foreground">
+                    {formatMonthLabel(row.month)}
+                  </th>
+                  <td className="tnum px-3 py-2.5 text-right font-medium text-foreground">
+                    {fmtExact(row.amountMinor)}
+                  </td>
+                  <td className="tnum px-3 py-2.5 text-right text-foreground-muted">
+                    {row.txnCount}
+                  </td>
+                  <td className="tnum px-3 py-2.5 text-right font-mono">
+                    {momPct === null ? (
+                      <span className="text-foreground-muted">—</span>
+                    ) : (
+                      <span className={momPct >= 0 ? "text-income" : "text-expense"}>
+                        {momPct >= 0 ? "+" : ""}
+                        {Math.round(momPct)}%
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
 
   const legend =
     mode === "yearly" ? (
@@ -172,7 +234,7 @@ export function SalaryProgressionPanel({ progression }: SalaryProgressionPanelPr
           options={MODE_OPTIONS}
           value={mode}
           onChange={setMode}
-          ariaLabel="Salary chart granularity"
+          ariaLabel="Salary granularity"
           size="sm"
         />
       }

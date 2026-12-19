@@ -104,7 +104,7 @@ export function BudgetsAnalyticsPanel({
         className="flex flex-col justify-between p-6 lg:col-span-2"
       >
         <div>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-mono text-2xs font-semibold tracking-[1.3px] text-foreground-muted uppercase">
               Monthly pace gauge
             </p>
@@ -144,28 +144,34 @@ export function BudgetsAnalyticsPanel({
                 style={{ left: `${expectedPct}%` }}
               />
             </div>
-            <div className="flex justify-between font-mono text-2xs text-foreground-muted">
-              <span>0%</span>
-              <span>Calendar benchmark: {expectedPct}%</span>
-              <span>100%</span>
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono text-2xs text-foreground-muted">
+              <span className="shrink-0">0%</span>
+              <span className="text-center">Benchmark: {expectedPct}%</span>
+              <span className="shrink-0">100%</span>
             </div>
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-3 gap-2.5 border-t border-line pt-4">
-          <div className="rounded-2xl border border-line bg-surface-muted/45 p-3 text-center">
+        <div className="mt-6 grid grid-cols-3 gap-2 border-t border-line pt-4">
+          <div className="min-w-0 rounded-2xl border border-line bg-surface-muted/45 px-1.5 py-2.5 text-center xl:p-3">
             <p className="tnum font-mono text-lg font-bold text-income">{summary.onTrackCount}</p>
-            <p className="mt-0.5 font-mono text-2xs text-foreground-muted uppercase">On track</p>
+            <p className="mt-0.5 text-[11px] leading-tight font-medium text-foreground-muted">
+              On track
+            </p>
           </div>
-          <div className="rounded-2xl border border-line bg-surface-muted/45 p-3 text-center">
+          <div className="min-w-0 rounded-2xl border border-line bg-surface-muted/45 px-1.5 py-2.5 text-center xl:p-3">
             <p className="tnum font-mono text-lg font-bold text-warning">
               {summary.approachingCount}
             </p>
-            <p className="mt-0.5 font-mono text-2xs text-foreground-muted uppercase">Approaching</p>
+            <p className="mt-0.5 text-[11px] leading-tight font-medium text-foreground-muted">
+              Approaching
+            </p>
           </div>
-          <div className="rounded-2xl border border-line bg-surface-muted/45 p-3 text-center">
+          <div className="min-w-0 rounded-2xl border border-line bg-surface-muted/45 px-1.5 py-2.5 text-center xl:p-3">
             <p className="tnum font-mono text-lg font-bold text-expense">{summary.reachedCount}</p>
-            <p className="mt-0.5 font-mono text-2xs text-foreground-muted uppercase">Reached</p>
+            <p className="mt-0.5 text-[11px] leading-tight font-medium text-foreground-muted">
+              Reached
+            </p>
           </div>
         </div>
       </BorderGlow>

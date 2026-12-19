@@ -23,6 +23,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { StatCard, StatCardLabel } from "@/components/ui/stat-card";
 import { glyphFor, IconGlyph, lighten, useCategories } from "@/features/categories";
 import { userErrorMessage } from "@/lib/errors";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 import { toast } from "@/lib/toast";
 
 import {
@@ -57,6 +58,7 @@ export function CategoryRuleManager({
   initialRules: CategoryRule[];
   initialOverview?: CategoryRulesOverview | null | undefined;
 }>): ReactNode {
+  const { privacyMode } = usePrivacy();
   const overviewQuery = useCategoryRulesOverview(initialOverview);
   const overview = overviewQuery.data ?? initialOverview ?? undefined;
   const rules = useCategoryRules(overview?.rules ?? initialRules);
@@ -315,7 +317,8 @@ export function CategoryRuleManager({
               >
                 <span className="max-w-44 truncate font-semibold">{merchant.description}</span>
                 <span className="tnum font-mono text-2xs text-foreground-muted">
-                  {merchant.count}× · {formatSignedCompactMinor(merchant.totalMinor)}
+                  {merchant.count}× ·{" "}
+                  {privacyMode ? "₹ ••••" : formatSignedCompactMinor(merchant.totalMinor)}
                 </span>
               </button>
             ))}

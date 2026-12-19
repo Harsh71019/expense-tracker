@@ -13,6 +13,7 @@ import type { FormEvent, ReactNode } from "react";
 import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
 import { DialogSurface } from "@/components/ui/dialog";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 import { toast } from "@/lib/toast";
 
 import { useSaveSafetyBuffer } from "../hooks/use-goals";
@@ -34,7 +35,9 @@ export function SafetyBufferDrawer({
   state,
   activeGoals
 }: SafetyBufferDrawerProps): ReactNode {
+  const { privacyMode } = usePrivacy();
   const router = useRouter();
+  const fmt = (minor: number): string => (privacyMode ? "₹ ••••••" : formatMinor(minor));
   const saveSafetyBuffer = useSaveSafetyBuffer();
   const [mode, setMode] = useState<SafetyBufferMode>("essential_months");
   const [amountMinor, setAmountMinor] = useState(0);
@@ -119,24 +122,26 @@ export function SafetyBufferDrawer({
           <div className="flex justify-between">
             <span>Current Liquid Reserve:</span>
             <span className="tnum font-mono font-semibold text-foreground">
-              {formatMinor(state.liquidBalanceMinor)}
+              {fmt(state.liquidBalanceMinor)}
             </span>
           </div>
           <div className="flex justify-between">
             <span>Target Safety Cushion:</span>
             <span className="tnum font-mono font-semibold text-foreground">
-              {formatMinor(state.targetMinor)}
+              {fmt(state.targetMinor)}
             </span>
           </div>
           {state.bufferGapMinor > 0 ? (
             <div className="flex justify-between font-medium text-warning">
               <span>Reserve Shortfall (to replenish first):</span>
-              <span className="tnum font-mono">{formatMinor(state.bufferGapMinor)}</span>
+              <span className="tnum font-mono">{fmt(state.bufferGapMinor)}</span>
             </div>
           ) : (
             <div className="flex justify-between font-medium text-income">
               <span>Buffer Surplus (fully funded):</span>
-              <span className="tnum font-mono">+{formatMinor(state.bufferSurplusMinor)}</span>
+              <span className="tnum font-mono">
+                {privacyMode ? "₹ ••••••" : `+${formatMinor(state.bufferSurplusMinor)}`}
+              </span>
             </div>
           )}
         </div>
@@ -216,6 +221,7 @@ export function SafetyBufferDrawer({
             label="Fixed Liquid Cushion"
             value={amountMinor}
             onChange={setAmountMinor}
+            maskInPrivacyMode
             {...(error === undefined ? {} : { error })}
           />
         ) : null}
@@ -239,7 +245,7 @@ export function SafetyBufferDrawer({
               >
                 {activeGoals.map((goal) => (
                   <option key={goal.id} value={goal.id}>
-                    {goal.name} ({formatMinor(goal.targetMinor)})
+                    {goal.name} ({fmt(goal.targetMinor)})
                   </option>
                 ))}
               </select>

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 import { formatEffectiveDate } from "./salary-statistics-panel";
 
@@ -35,6 +36,8 @@ export function SalaryHistory({
   onLoadMore,
   onAddSalaryChange
 }: SalaryHistoryProps): ReactNode {
+  const { privacyMode } = usePrivacy();
+  const fmt = (minor: number): string => (privacyMode ? "₹ ••••••" : formatMinor(minor));
   if (isLoading) {
     return (
       <section aria-label="Salary history" aria-busy="true" className="space-y-2">
@@ -75,7 +78,7 @@ export function SalaryHistory({
             >
               <div className="min-w-0">
                 <p className="font-mono text-base font-bold tabular-nums text-foreground">
-                  {formatMinor(version.netMonthlySalaryMinor)}
+                  {fmt(version.netMonthlySalaryMinor)}
                   <span className="ml-1.5 font-sans text-xs font-medium text-foreground-muted">
                     net in-hand / month
                   </span>
@@ -85,8 +88,8 @@ export function SalaryHistory({
                 </p>
                 {version.annualCtcMinor === null ? null : (
                   <p className="mt-0.5 text-xs text-foreground-muted">
-                    Annual CTC {formatMinor(version.annualCtcMinor)} — recorded for reference, not
-                    spendable income.
+                    Annual CTC {fmt(version.annualCtcMinor)} — recorded for reference, not spendable
+                    income.
                   </p>
                 )}
               </div>

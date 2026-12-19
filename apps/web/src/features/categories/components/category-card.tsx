@@ -13,6 +13,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { glyphFor, lighten, tint } from "../model/palette";
 import { IconGlyph } from "./icon-glyph";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 function swatchStyle(color: string | undefined): CSSProperties | undefined {
   if (color === undefined) return undefined;
@@ -53,6 +54,7 @@ export function CategoryCard({
   onAddSubcategory,
   onUpdateGroup
 }: CategoryCardProps): ReactNode {
+  const { privacyMode } = usePrivacy();
   const [menuOpen, setMenuOpen] = useState(false);
   const [groupDropdownOpen, setGroupDropdownOpen] = useState(false);
 
@@ -201,8 +203,8 @@ export function CategoryCard({
           <span className="tnum font-semibold text-foreground">
             {hasActivity
               ? isExpense
-                ? `${formatMinor(spentMinor)} spent`
-                : `${formatMinor(incomeMinor)} earned`
+                ? `${privacyMode ? "₹ ••••••" : formatMinor(spentMinor)} spent`
+                : `${privacyMode ? "₹ ••••••" : formatMinor(incomeMinor)} earned`
               : "No activity this month"}
           </span>
           {hasActivity ? (
@@ -230,9 +232,12 @@ export function CategoryCard({
             <span className="font-medium text-foreground-muted">
               Monthly Budget:{" "}
               <span className="tnum font-semibold text-foreground">
-                {formatSignedCompactMinor(budget.spentMinor)}
+                {privacyMode ? "₹ ••••" : formatSignedCompactMinor(budget.spentMinor)}
               </span>{" "}
-              / <span className="tnum">{formatSignedCompactMinor(budget.budget.limitMinor)}</span>
+              /{" "}
+              <span className="tnum">
+                {privacyMode ? "₹ ••••" : formatSignedCompactMinor(budget.budget.limitMinor)}
+              </span>
             </span>
             <span
               className={`tnum font-mono font-bold ${
@@ -273,6 +278,7 @@ export function CategoryCard({
               category={child}
               categories={categories}
               stats={categoryStatsMap?.get(child.id)}
+              categoryStatsMap={categoryStatsMap}
               depth={0}
               onEdit={onEdit}
               onArchive={onArchive}
@@ -288,6 +294,7 @@ type CategoryTreeItemProps = Readonly<{
   category: Category;
   categories: readonly Category[];
   stats?: CategoryStats | undefined;
+  categoryStatsMap?: ReadonlyMap<string, CategoryStats> | undefined;
   depth: number;
   onEdit: ((category: Category) => void) | undefined;
   onArchive: (category: Category) => void;
@@ -297,13 +304,16 @@ function CategoryTreeItem({
   category,
   categories,
   stats,
+  categoryStatsMap,
   depth,
   onEdit,
   onArchive
 }: CategoryTreeItemProps): ReactNode {
+  const { privacyMode } = usePrivacy();
   const [menuOpen, setMenuOpen] = useState(false);
   const children = categories.filter((item) => item.parentId === category.id);
-  const spentMinor = stats?.spentMinor ?? 0;
+  const amountMinor =
+    category.kind === "income" ? (stats?.incomeMinor ?? 0) : (stats?.spentMinor ?? 0);
   const txnCount = stats?.txnCount ?? 0;
 
   return (
@@ -336,7 +346,7 @@ function CategoryTreeItem({
               href={`/transactions?categoryId=${category.id}`}
               className="tnum font-mono text-2xs font-medium text-foreground-muted transition-colors hover:text-accent hover:underline"
             >
-              {formatMinor(spentMinor)} ({txnCount})
+              {privacyMode ? "₹ ••••••" : formatMinor(amountMinor)} ({txnCount})
             </Link>
           ) : null}
 
@@ -369,6 +379,8 @@ function CategoryTreeItem({
               key={child.id}
               category={child}
               categories={categories}
+              stats={categoryStatsMap?.get(child.id)}
+              categoryStatsMap={categoryStatsMap}
               depth={depth + 1}
               onEdit={onEdit}
               onArchive={onArchive}

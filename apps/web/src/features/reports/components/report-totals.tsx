@@ -1,3 +1,5 @@
+"use client";
+
 import {
   formatSignedCompactMinor,
   type MonthlyRollup,
@@ -7,11 +9,15 @@ import type { ReactNode } from "react";
 
 import { SpotlightCard } from "@/components/bits";
 import { Money, SignedMoney } from "@/components/ui/money";
+import { usePrivacy } from "@/lib/privacy/privacy-context";
 
 export function ReportTotals({
   rollup,
   deltas
 }: Readonly<{ rollup: MonthlyRollup; deltas?: ReportDeltas | undefined }>): ReactNode {
+  const { privacyMode } = usePrivacy();
+  const formatDelta = (minor: number): string =>
+    privacyMode ? "••••" : formatSignedCompactMinor(minor);
   const savings = rollup.totalIncomeMinor - rollup.totalConsumptionMinor;
   const consumptionTxns = rollup.consumptionByCategory.reduce(
     (sum, category) => sum + category.txnCount,
@@ -35,9 +41,7 @@ export function ReportTotals({
         </div>
         <p className="tnum mt-1.5 text-xs font-medium text-foreground-muted">
           {consumptionTxns} transaction{consumptionTxns === 1 ? "" : "s"}
-          {deltas !== undefined
-            ? ` · ${formatSignedCompactMinor(deltas.consumptionDeltaMinor)} MoM`
-            : ""}
+          {deltas !== undefined ? ` · ${formatDelta(deltas.consumptionDeltaMinor)} MoM` : ""}
         </p>
       </SpotlightCard>
 
@@ -50,7 +54,7 @@ export function ReportTotals({
         </div>
         <p className="tnum mt-1.5 text-xs font-medium text-foreground-muted">
           {deltas !== undefined
-            ? `${formatSignedCompactMinor(deltas.assetFundingDeltaMinor)} vs prev month`
+            ? `${formatDelta(deltas.assetFundingDeltaMinor)} vs prev month`
             : "Moved into assets"}
         </p>
       </SpotlightCard>
@@ -74,7 +78,7 @@ export function ReportTotals({
         </div>
         {deltas !== undefined ? (
           <p className="tnum mt-1.5 text-xs font-medium text-foreground-muted">
-            {formatSignedCompactMinor(deltas.incomeDeltaMinor)} vs prev month
+            {formatDelta(deltas.incomeDeltaMinor)} vs prev month
           </p>
         ) : null}
       </SpotlightCard>

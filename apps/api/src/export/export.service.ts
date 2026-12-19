@@ -36,8 +36,8 @@ export class ExportService {
   async generateCsv(userId: string, query: ExportCsvQuery): Promise<string> {
     const [transactions, accounts, categories] = await Promise.all([
       this.fetchPosted(userId, query),
-      this.accounts.list(userId),
-      this.categories.list(userId)
+      this.accounts.listAll(userId),
+      this.categories.list(userId, true)
     ]);
 
     const accountNames = new Map(accounts.map((account) => [account.id, account.name]));

@@ -14,6 +14,7 @@ export function createMockDrizzleDb(defaultReturnRows: unknown[] = []): MockDriz
   const methods = [
     "select",
     "selectDistinct",
+    "selectDistinctOn",
     "from",
     "innerJoin",
     "leftJoin",

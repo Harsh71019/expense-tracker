@@ -25,6 +25,7 @@ import { withTxn } from "../common/db/db-txn.js";
 import type { DbTx } from "../common/db/db-txn.js";
 import { postgresConstraint } from "../common/db/postgres-error.js";
 import { EntityNotFoundError } from "../common/errors/entity-not-found.error.js";
+import { GoalContributionNotAllowedError } from "../common/errors/goal-contribution-not-allowed.error.js";
 import { GoalFundingSourceInUseError } from "../common/errors/goal-funding-source-in-use.error.js";
 import { InvalidGoalOrderError } from "../common/errors/invalid-goal-order.error.js";
 import { ForecastingService } from "../insights/forecasting/forecasting.service.js";
@@ -166,10 +167,12 @@ export class GoalService {
     const goal = await this.goals.findById(userId, goalId, tx);
     if (goal === null) throw new EntityNotFoundError("Goal");
     if (goal.status !== "active") {
-      throw new Error("Cannot record contributions on inactive goals.");
+      throw new GoalContributionNotAllowedError("Cannot record contributions on inactive goals.");
     }
     if (goal.fundingMode !== "manual_envelope") {
-      throw new Error("Contributions can only be recorded on manual envelope goals.");
+      throw new GoalContributionNotAllowedError(
+        "Contributions can only be recorded on manual envelope goals."
+      );
     }
 
     const contribution = await this.goals.createContribution(userId, goalId, input, tx);

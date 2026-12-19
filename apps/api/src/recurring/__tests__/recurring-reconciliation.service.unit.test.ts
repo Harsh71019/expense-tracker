@@ -431,7 +431,9 @@ describe("RecurringReconciliationService.listPending", () => {
     const { service } = buildService({
       reconciliations: { findPending: vi.fn(async () => [pendingRow]) },
       transactions: {
-        findById: vi.fn(async (_userId: string, id: string) => transactionWithId(id))
+        findByIds: vi.fn(async (_userId: string, ids: readonly string[]) =>
+          ids.map((id) => transactionWithId(id))
+        )
       }
     });
 
@@ -452,7 +454,7 @@ describe("RecurringReconciliationService.listPending", () => {
   it("skips a row whose incoming transaction can no longer be found", async () => {
     const { service } = buildService({
       reconciliations: { findPending: vi.fn(async () => [pendingRow]) },
-      transactions: { findById: vi.fn(async () => null) }
+      transactions: { findByIds: vi.fn(async () => []) }
     });
 
     expect(await service.listPending("user-a")).toEqual([]);
@@ -462,8 +464,8 @@ describe("RecurringReconciliationService.listPending", () => {
     const { service } = buildService({
       reconciliations: { findPending: vi.fn(async () => [pendingRow]) },
       transactions: {
-        findById: vi.fn(async (_userId: string, id: string) =>
-          id === RECURRING_TXN_ID ? null : transactionWithId(id)
+        findByIds: vi.fn(async (_userId: string, ids: readonly string[]) =>
+          ids.filter((id) => id !== RECURRING_TXN_ID).map((id) => transactionWithId(id))
         )
       }
     });

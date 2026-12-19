@@ -23,6 +23,15 @@ export interface NtfyNotification {
  */
 const NTFY_TIMEOUT_MS = 5_000;
 
+function encodeNtfyHeader(value: string): string {
+  // Undici/Fetch requires ISO-8859-1 (ByteString) header values; ntfy natively
+  // decodes RFC 2047 UTF-8 Base64 words for non-ASCII titles (such as emojis).
+  if (/^[\x20-\x7E]*$/.test(value)) {
+    return value;
+  }
+  return `=?UTF-8?B?${Buffer.from(value, "utf8").toString("base64")}?=`;
+}
+
 @Injectable()
 export class NtfyOpsNotifierService {
   constructor(
@@ -36,7 +45,7 @@ export class NtfyOpsNotifierService {
       return;
     }
 
-    const headers: Record<string, string> = { Title: notification.title };
+    const headers: Record<string, string> = { Title: encodeNtfyHeader(notification.title) };
     if (notification.priority !== undefined) {
       headers.Priority = notification.priority;
     }

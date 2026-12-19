@@ -63,8 +63,7 @@ export class FinancialDiagnosticService {
       protectionState,
       declaredDebts,
       safetyBufferState,
-      reserveSourceFacts,
-      safetyEvaluation
+      reserveSourceFacts
     ] = await Promise.all([
       this.accounts.getAccountDiagnosticFacts(userId),
       this.categories.getCategoryDiagnosticFacts(userId),
@@ -75,9 +74,18 @@ export class FinancialDiagnosticService {
       this.protection.getState(userId, asOf),
       this.loadAllActiveDebts(userId),
       this.safetyBuffer.getState(userId, asOf),
-      this.reserveSources.getReserveSourceDiagnosticFacts(userId, asOf),
-      this.safetyEvaluation.getEvaluation(userId, asOf)
+      this.reserveSources.getReserveSourceDiagnosticFacts(userId, asOf)
     ]);
+
+    const safetyEvaluation = await this.safetyEvaluation.getEvaluation(userId, asOf, {
+      protectionState,
+      financialProfileState,
+      debtFacts: {
+        activeDebtCount: declaredDebts.items.length,
+        highCostDebtCount: declaredDebts.highCost.highCostCount
+      },
+      safetyBufferState
+    });
 
     const diagnostic = evaluateFinancialReadiness({
       userId,

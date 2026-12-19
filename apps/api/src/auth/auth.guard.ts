@@ -72,7 +72,7 @@ export class AuthGuard implements CanActivate {
       throw new UnauthenticatedError();
     }
 
-    await this.profiles.ensure(session.user.id, session.user.name);
+    await this.profiles.ensureExists(session.user.id, session.user.name);
     this.loggingContext.set({ userId: session.user.id });
     request.authUser = { id: session.user.id };
     request.authMethod = "session";

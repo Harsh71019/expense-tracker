@@ -111,13 +111,15 @@ export class BillReconciliationService {
         return upload;
       }
     );
-    await this.queue.enqueueParse({
-      uploadId: result.result.id,
-      billId,
-      userId,
-      mapping,
-      fileContentBase64: buffer.toString("base64")
-    });
+    if (!result.replayed) {
+      await this.queue.enqueueParse({
+        uploadId: result.result.id,
+        billId,
+        userId,
+        mapping,
+        fileContentBase64: buffer.toString("base64")
+      });
+    }
     return result;
   }
 

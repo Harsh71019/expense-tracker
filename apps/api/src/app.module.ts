@@ -3,7 +3,7 @@ import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { ScheduleModule } from "@nestjs/schedule";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import type { ExecutionContext } from "@nestjs/common";
-import { LoggerModule } from "nestjs-pino";
+import { Logger, LoggerModule } from "nestjs-pino";
 import pino from "pino";
 import type { Request } from "express";
 
@@ -85,12 +85,12 @@ function isUnthrottledPath(context: ExecutionContext): boolean {
     SchedulerModule,
     ScheduleModule.forRoot(),
     ThrottlerModule.forRootAsync({
-      inject: [RedisService, RuntimeConfigService],
-      useFactory: (redis: RedisService, config: RuntimeConfigService) => ({
+      inject: [RedisService, RuntimeConfigService, Logger],
+      useFactory: (redis: RedisService, config: RuntimeConfigService, logger: Logger) => ({
         skipIf: (context: ExecutionContext) =>
           config.env.DISABLE_RATE_LIMITING || isUnthrottledPath(context),
         getTracker: (request) => throttleTracker(request),
-        storage: new RedisThrottlerStorage(redis),
+        storage: new RedisThrottlerStorage(redis, logger),
         throttlers: [{ ttl: 60_000, limit: 300, blockDuration: 60_000 }]
       })
     }),

@@ -54,9 +54,18 @@ export class SafetyEvaluationService {
     private readonly idempotency: IdempotencyPostgresService
   ) {}
 
-  async getEvaluation(userId: string, asOf: Date = new Date()): Promise<SafetyEvaluation> {
+  async getEvaluation(
+    userId: string,
+    asOf: Date = new Date(),
+    prefetched?: Readonly<{
+      protectionState?: SafetyFingerprintInput["protectionState"];
+      financialProfileState?: SafetyFingerprintInput["financialProfileState"];
+      debtFacts?: Readonly<{ activeDebtCount: number; highCostDebtCount: number }>;
+      safetyBufferState?: SafetyFingerprintInput["safetyBufferState"];
+    }>
+  ): Promise<SafetyEvaluation> {
     const startTime = performance.now();
-    const facts = await this.gatherFacts(userId, asOf);
+    const facts = await this.gatherFacts(userId, asOf, prefetched);
     const inputFingerprint = computeSafetyInputFingerprint(facts);
 
     const persisted = await this.repository.findByFingerprint(
@@ -171,7 +180,16 @@ export class SafetyEvaluationService {
     };
   }
 
-  private async gatherFacts(userId: string, asOf: Date): Promise<SafetyFingerprintInput> {
+  private async gatherFacts(
+    userId: string,
+    asOf: Date,
+    prefetched?: Readonly<{
+      protectionState?: SafetyFingerprintInput["protectionState"];
+      financialProfileState?: SafetyFingerprintInput["financialProfileState"];
+      debtFacts?: Readonly<{ activeDebtCount: number; highCostDebtCount: number }>;
+      safetyBufferState?: SafetyFingerprintInput["safetyBufferState"];
+    }>
+  ): Promise<SafetyFingerprintInput> {
     const [
       essentialBurn,
       reserves,
@@ -182,10 +200,18 @@ export class SafetyEvaluationService {
     ] = await Promise.all([
       this.essentialBurn.getEssentialBurn(userId, asOf),
       this.reserveValue.getSummary(userId, asOf),
-      this.protection.getState(userId, asOf),
-      this.financialProfile.getState(userId, asOf),
-      this.loadActiveDebtFacts(userId),
-      this.safetyBuffer.getState(userId, asOf)
+      prefetched?.protectionState !== undefined
+        ? Promise.resolve(prefetched.protectionState)
+        : this.protection.getState(userId, asOf),
+      prefetched?.financialProfileState !== undefined
+        ? Promise.resolve(prefetched.financialProfileState)
+        : this.financialProfile.getState(userId, asOf),
+      prefetched?.debtFacts !== undefined
+        ? Promise.resolve(prefetched.debtFacts)
+        : this.loadActiveDebtFacts(userId),
+      prefetched?.safetyBufferState !== undefined
+        ? Promise.resolve(prefetched.safetyBufferState)
+        : this.safetyBuffer.getState(userId, asOf)
     ]);
 
     return {

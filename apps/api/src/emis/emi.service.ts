@@ -590,6 +590,16 @@ export class EmiService {
       throw new EntityNotFoundError("Account");
     }
 
+    if (
+      input.principalTransactionId !== undefined &&
+      input.interestTransactionId !== undefined &&
+      input.principalTransactionId === input.interestTransactionId
+    ) {
+      throw new EmiTransactionIneligibleError(
+        "Principal and interest transactions must be distinct."
+      );
+    }
+
     const principalTxn =
       input.principalTransactionId !== undefined
         ? await this.assertEligibleTransaction(

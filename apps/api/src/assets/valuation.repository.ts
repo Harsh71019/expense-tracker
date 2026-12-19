@@ -47,11 +47,9 @@ export class ValuationRepository {
   }
 
   /**
-   * Postgres's `DISTINCT ON` is the idiomatic replacement for Mongo's
-   * `$group`-with-`$first`, but the pinned drizzle-orm version (0.45.2) has
-   * no `.distinctOn()` query-builder method (checked: absent from
-   * pg-core's select builder) -- fall back to an in-memory dedupe over a
-   * single ORDER BY query instead. Revisit if drizzle-orm is upgraded.
+   * Uses Postgres `DISTINCT ON (asset_id)` so the database returns at most one
+   * latest valuation row per asset instead of streaming full valuation history
+   * into Node memory.
    */
   async findLatestForAssets(
     userId: string,
@@ -60,7 +58,7 @@ export class ValuationRepository {
     if (assetIds.length === 0) return new Map();
 
     const rows = await this.db
-      .select({
+      .selectDistinctOn([assetValuations.assetId], {
         assetId: assetValuations.assetId,
         valueMinor: assetValuations.valueMinor,
         valuedAt: assetValuations.valuedAt

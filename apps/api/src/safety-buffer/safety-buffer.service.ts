@@ -15,6 +15,7 @@ import type { DrizzleDb } from "../common/db/db.module.js";
 import { withTxn } from "../common/db/db-txn.js";
 import type { DbTx } from "../common/db/db-txn.js";
 import { EntityNotFoundError } from "../common/errors/entity-not-found.error.js";
+import { InvalidSafetyBufferPreferenceError } from "../common/errors/invalid-safety-buffer-preference.error.js";
 import { istCalendarDateStartUtc } from "../common/time/ist.js";
 import { ForecastingRepository } from "../insights/forecasting/forecasting.repository.js";
 import {
@@ -43,10 +44,10 @@ export class SafetyBufferService {
   }
 
   async getState(userId: string, asOf: Date = new Date()): Promise<SafetyBufferState> {
-    const [pref, userAccounts, forecastInputs] = await Promise.all([
+    const [pref, userAccounts, scheduleInputs] = await Promise.all([
       this.repository.findEffective(userId, asOf),
       this.accounts.list(userId),
-      this.forecasting.findInputs(userId, asOf)
+      this.forecasting.findScheduleInputs(userId, asOf)
     ]);
 
     const liquidAccounts = userAccounts.filter(
@@ -63,10 +64,10 @@ export class SafetyBufferService {
     }
 
     const monthlyEssentialOutflowMinor =
-      forecastInputs.knownStreams
+      scheduleInputs.knownStreams
         .filter((s) => s.transactionType === "expense")
         .reduce((sum, s) => sum + s.amountMinor, 0) +
-      forecastInputs.billsDue.reduce((sum, b) => sum + b.amountDueMinor, 0);
+      scheduleInputs.billsDue.reduce((sum, b) => sum + b.amountDueMinor, 0);
 
     const resolved = resolveSafetyBufferTarget(
       pref,
@@ -113,7 +114,9 @@ export class SafetyBufferService {
   ): Promise<SafetyBufferPreference> {
     if (input.mode === "emergency_fund_goal") {
       if (!input.emergencyFundGoalId) {
-        throw new Error("emergencyFundGoalId is required for emergency_fund_goal mode.");
+        throw new InvalidSafetyBufferPreferenceError(
+          "emergencyFundGoalId is required for emergency_fund_goal mode."
+        );
       }
       const goal = await this.repository.findGoal(userId, input.emergencyFundGoalId, tx);
       if (goal === null) {

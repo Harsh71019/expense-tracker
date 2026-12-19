@@ -5,6 +5,7 @@ import {
   deriveAssetCurrentPosition,
   type MarketValuation
 } from "@treasury-ops/shared";
+import { Logger } from "nestjs-pino";
 
 import { AuditRepository } from "../audit/audit.repository.js";
 import { RuntimeConfigService } from "../common/config/runtime-config.service.js";
@@ -30,7 +31,8 @@ export class MarketValuationRefreshService {
     private readonly market: AssetMarketRepository,
     private readonly assets: AssetService,
     private readonly audit: AuditRepository,
-    @Optional() private readonly scheduler?: ScheduledRunCoordinator
+    @Optional() private readonly scheduler?: ScheduledRunCoordinator,
+    @Optional() @Inject(Logger) private readonly logger?: Pick<Logger, "error">
   ) {}
 
   @Cron("15 19 * * *", { timeZone: "Asia/Kolkata" })
@@ -53,8 +55,21 @@ export class MarketValuationRefreshService {
     for (const target of targets) {
       const quote = quotesBySchemeCode.get(target.providerInstrumentId);
       if (quote === undefined) continue;
-      const valuation = await this.persistTarget(target, quote, fetchedAt);
-      if (valuation !== null) refreshed += 1;
+      try {
+        const valuation = await this.persistTarget(target, quote, fetchedAt);
+        if (valuation !== null) refreshed += 1;
+      } catch (error) {
+        this.logger?.error(
+          {
+            event: "assets.amfi_nav_refresh_target_failed",
+            assetId: target.assetId,
+            assetMarketLinkId: target.assetMarketLinkId,
+            providerInstrumentId: target.providerInstrumentId,
+            err: error
+          },
+          "AMFI NAV refresh failed for target"
+        );
+      }
     }
     return refreshed;
   }

@@ -48,6 +48,17 @@ describe("SpendingWarningsService.getOverview", () => {
         historyStart: new Date("2026-01-01T00:00:00.000Z"),
         baselineExpenseCount: 40,
         eligibleKinds: ["category_spend_spike"]
+      }),
+      getOverviewCounts: vi.fn().mockResolvedValue({
+        activeCount: 1,
+        dismissedCount: 2,
+        highSeverityCount: 1,
+        attentionSeverityCount: 0,
+        byKind: {
+          overall_spend_spike: 0,
+          category_spend_spike: 1,
+          unusually_large_expense: 0
+        }
       })
     };
 
@@ -61,6 +72,7 @@ describe("SpendingWarningsService.getOverview", () => {
     const overview = await service.getOverview("user-1");
 
     expect(overview.summary.activeCount).toBe(1);
+    expect(overview.summary.dismissedCount).toBe(2);
     expect(overview.summary.highSeverityCount).toBe(1);
     expect(overview.summary.estimatedMonthlySavingsMinor).toBe(250_000);
     expect(overview.summary.topAffectedCategoryName).toBe("Dining");

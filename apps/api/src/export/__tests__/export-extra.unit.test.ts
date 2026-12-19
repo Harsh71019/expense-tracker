@@ -41,7 +41,7 @@ describe("ExportService Extra Unit Tests", () => {
     };
 
     const mockAccounts = {
-      list: vi.fn(async () => [{ id: "acc_1", name: "+Bank" }])
+      listAll: vi.fn(async () => [{ id: "acc_1", name: "+Bank" }])
     };
 
     const mockCategories = {

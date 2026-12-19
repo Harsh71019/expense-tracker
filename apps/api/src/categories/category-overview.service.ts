@@ -6,19 +6,25 @@ import {
   buildCategoryRollupNodes,
   collectAncestorIds,
   MonthlyRollupSchema,
+  parseSafeIntegerMinor,
   type CategoriesOverview,
   type Month,
   type TopCategorySpendItem
 } from "@treasury-ops/shared";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, lt, sql } from "drizzle-orm";
 
+import { isActiveAssetFunding } from "../common/db/asset-funding-active.js";
 import { DATABASE_CONNECTION, type DrizzleDb } from "../common/db/db.module.js";
 import { stripNulls } from "../common/db/strip-nulls.js";
-import { budgets, categoryRules, monthlyRollups, transactions } from "../common/db/schema/index.js";
-import { toISTMonth } from "../common/time/ist.js";
+import {
+  assetFundings,
+  budgets,
+  categoryRules,
+  monthlyRollups,
+  transactions
+} from "../common/db/schema/index.js";
+import { istMonthBounds, toISTMonth } from "../common/time/ist.js";
 import { CategoryRepository } from "./category.repository.js";
-
-const IST_TZ = "Asia/Kolkata";
 
 @Injectable()
 export class CategoryOverviewService {
@@ -29,6 +35,7 @@ export class CategoryOverviewService {
 
   async getOverview(userId: string, requestedPeriod?: Month): Promise<CategoriesOverview> {
     const period = requestedPeriod ?? MonthSchema.parse(toISTMonth(new Date()));
+    const { start: periodStart, end: periodEnd } = istMonthBounds(period);
 
     const [allCategories, rulesRows, budgetRows, rollupRow, uncategorizedRows] = await Promise.all([
       this.categories.list(userId, true),
@@ -54,14 +61,25 @@ export class CategoryOverviewService {
           spentMinor: sql<string>`coalesce(sum(${transactions.amountMinor}), 0)::bigint`
         })
         .from(transactions)
+        .leftJoin(
+          assetFundings,
+          and(
+            eq(assetFundings.userId, userId),
+            eq(assetFundings.transactionId, transactions.id),
+            isActiveAssetFunding()
+          )
+        )
         .where(
           and(
             eq(transactions.userId, userId),
             eq(transactions.status, "posted"),
             eq(transactions.type, "expense"),
-            sql`${transactions.categoryId} IS NULL`,
-            sql`${transactions.transferGroupId} IS NULL`,
-            sql`to_char(${transactions.occurredAt} AT TIME ZONE ${IST_TZ}, 'YYYY-MM') = ${period}`
+            eq(transactions.purpose, "ordinary"),
+            isNull(transactions.categoryId),
+            isNull(transactions.transferGroupId),
+            isNull(assetFundings.id),
+            gte(transactions.occurredAt, periodStart),
+            lt(transactions.occurredAt, periodEnd)
           )
         )
     ]);
@@ -127,7 +145,10 @@ export class CategoryOverviewService {
         expenseCount: active.filter((c) => c.kind === "expense").length,
         incomeCount: active.filter((c) => c.kind === "income").length,
         uncategorizedTxnCount: uncategorizedRows[0]?.txnCount ?? 0,
-        uncategorizedSpentMinor: Number(uncategorizedRows[0]?.spentMinor ?? 0),
+        uncategorizedSpentMinor:
+          uncategorizedRows[0] === undefined
+            ? 0
+            : parseSafeIntegerMinor(uncategorizedRows[0].spentMinor),
         ruleCoveredCount: active.filter((c) => (ruleCountByCat.get(c.id) ?? 0) > 0).length,
         budgetedCount: active.filter((c) => activeBudgetsMap.has(c.id)).length
       },

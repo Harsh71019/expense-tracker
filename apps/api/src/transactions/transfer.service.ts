@@ -175,7 +175,8 @@ export class TransferService {
         if (legs.length !== 2) {
           const existing = await this.transactions.findLegsByTransferGroupId(
             userId,
-            transferGroupId
+            transferGroupId,
+            tx
           );
           if (existing.length === 0) throw new EntityNotFoundError("Transfer");
           throw new TransactionNotReversibleError();

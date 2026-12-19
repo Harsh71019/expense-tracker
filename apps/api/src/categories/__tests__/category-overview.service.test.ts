@@ -6,6 +6,7 @@ function mockDbWithResponses(responses: unknown[][]) {
   let idx = 0;
   const builder = (): Record<string, unknown> => ({
     from: () => builder(),
+    leftJoin: () => builder(),
     where: () => Promise.resolve(responses[idx++] ?? [])
   });
   return { select: () => builder() };

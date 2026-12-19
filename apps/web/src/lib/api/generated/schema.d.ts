@@ -10462,6 +10462,7 @@ export interface components {
         | "asset_position_event.not_reversible"
         | "goal.funding_source_in_use"
         | "goal.invalid_order"
+        | "goal.contribution_not_allowed"
         | "import.invalid_file"
         | "import.file_too_large"
         | "import.already_committed"
@@ -10509,6 +10510,7 @@ export interface components {
         | "asset_market.tax_context_unsupported"
         | "asset_market.disposal_context_insufficient"
         | "financial_safety.unsupported_reserve_source"
+        | "safety_buffer.invalid_preference"
         | "emi.invalid_account_type"
         | "emi.transaction_ineligible"
         | "emi.transaction_already_linked"
@@ -21346,7 +21348,7 @@ export interface operations {
           quantityMicroUnits?: number;
           /**
            * Format: date-time
-           * @default 2026-12-17T18:23:14.044Z
+           * @default 2026-12-19T03:26:56.855Z
            */
           disposalDate?: string | null;
           quoteOverrideMicroRupeesPerUnit?: number;

@@ -52,21 +52,56 @@ export class BudgetAlertCron {
 
     await runScheduled(this.scheduler, "budgets.alerts", "daily", async () => {
       const active = await this.budgets.findAllActive();
-      let alertedCount = 0;
+      const now = new Date();
+      const month = toISTMonth(now);
+      const budgetsByUser = new Map<string, Budget[]>();
       for (const budget of active) {
-        const alerted = await this.checkOne(budget, new Date()).catch((error: unknown) => {
+        const list = budgetsByUser.get(budget.userId);
+        if (list === undefined) {
+          budgetsByUser.set(budget.userId, [budget]);
+        } else {
+          list.push(budget);
+        }
+      }
+
+      let alertedCount = 0;
+      for (const [userId, userBudgets] of budgetsByUser) {
+        let rolledUpSpend: Map<string, number> | undefined;
+        try {
+          const [spendByCategory, hierarchy] = await Promise.all([
+            this.budgets.categorySpendForMonth(userId, month),
+            this.categories.list(userId, true)
+          ]);
+          rolledUpSpend = rollUpMinorAmounts(buildCategoryForest(hierarchy), spendByCategory);
+        } catch (error: unknown) {
           this.logger.error(
             {
               event: LogEvent.BudgetAlertCheckFailed,
-              userId: budget.userId,
-              budgetId: budget.id,
+              userId,
               err: error
             },
-            "budget alert check failed"
+            "budget alert spend preload failed"
           );
-          return false;
-        });
-        if (alerted) alertedCount += 1;
+          continue;
+        }
+
+        for (const budget of userBudgets) {
+          const alerted = await this.checkOne(budget, month, rolledUpSpend).catch(
+            (error: unknown) => {
+              this.logger.error(
+                {
+                  event: LogEvent.BudgetAlertCheckFailed,
+                  userId: budget.userId,
+                  budgetId: budget.id,
+                  err: error
+                },
+                "budget alert check failed"
+              );
+              return false;
+            }
+          );
+          if (alerted) alertedCount += 1;
+        }
       }
 
       this.logger.log(
@@ -77,7 +112,11 @@ export class BudgetAlertCron {
     });
   }
 
-  private async checkOne(candidate: Budget, now: Date): Promise<boolean> {
+  private async checkOne(
+    candidate: Budget,
+    month: string,
+    rolledUpSpend: ReadonlyMap<string, number>
+  ): Promise<boolean> {
     const alerted = await withTxn(this.db, async (tx) => {
       // Lock first: a concurrent pass over the same budget blocks here, then
       // (under read committed) re-reads the winner's committed alert-event
@@ -88,11 +127,6 @@ export class BudgetAlertCron {
       const category = await this.categories.findActiveById(budget.userId, budget.categoryId, tx);
       if (category === null) return false; // archived category => ineffective, no alert
 
-      const month = toISTMonth(now);
-      const spendByCategory = await this.budgets.categorySpendForMonth(budget.userId, month, tx);
-      // Same subtree total the budgets page shows, archived descendants included.
-      const hierarchy = await this.categories.list(budget.userId, true, tx);
-      const rolledUpSpend = rollUpMinorAmounts(buildCategoryForest(hierarchy), spendByCategory);
       const spentMinor = rolledUpSpend.get(budget.categoryId) ?? 0;
       const utilizationBps = computeUtilizationBps(spentMinor, budget.limitMinor);
       const crossed = ALERT_THRESHOLDS_BPS.filter((threshold) => utilizationBps >= threshold);

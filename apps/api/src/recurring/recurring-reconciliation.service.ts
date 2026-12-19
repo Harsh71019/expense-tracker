@@ -263,36 +263,35 @@ export class RecurringReconciliationService implements TransactionCreatedHook {
   /**
    * A bare `RecurringReconciliation` only carries transaction ids -- not
    * enough for a human to judge "is this really the same charge" -- so this
-   * populates the incoming and candidate transactions at read time. Pending
-   * rows are expected to be few (an exception queue, not a ledger view), so
-   * one lookup per referenced transaction is simpler than adding a batch
-   * fetch method to TransactionRepository for this one caller.
+   * populates the incoming and candidate transactions in a single batched
+   * `findByIds` lookup instead of N+1 per-row reads.
    */
   async listPending(userId: string): Promise<RecurringReconciliationReviewItem[]> {
     const rows = await this.reconciliations.findPending(userId);
+    if (rows.length === 0) return [];
+
+    const idSet = new Set<string>();
+    for (const row of rows) {
+      idSet.add(row.incomingTransactionId);
+      for (const candidateId of row.candidateRecurringTransactionIds) {
+        idSet.add(candidateId);
+      }
+    }
+    const txns = await this.transactions.findByIds(userId, [...idSet]);
+    const txnById = new Map<string, Transaction>(txns.map((txn) => [txn.id, txn]));
+
     const items: RecurringReconciliationReviewItem[] = [];
     for (const row of rows) {
-      const incomingTransaction = await this.transactions.findById(
-        userId,
-        row.incomingTransactionId
-      );
-      if (incomingTransaction === null) continue;
-      const candidateTransactions = await this.findCandidateTransactions(userId, row);
+      const incomingTransaction = txnById.get(row.incomingTransactionId);
+      if (incomingTransaction === undefined) continue;
+      const candidateTransactions: Transaction[] = [];
+      for (const candidateId of row.candidateRecurringTransactionIds) {
+        const candidate = txnById.get(candidateId);
+        if (candidate !== undefined) candidateTransactions.push(candidate);
+      }
       items.push({ ...row, incomingTransaction, candidateTransactions });
     }
     return items;
-  }
-
-  private async findCandidateTransactions(
-    userId: string,
-    row: RecurringReconciliation
-  ): Promise<Transaction[]> {
-    const transactions: Transaction[] = [];
-    for (const candidateId of row.candidateRecurringTransactionIds) {
-      const candidate = await this.transactions.findById(userId, candidateId);
-      if (candidate !== null) transactions.push(candidate);
-    }
-    return transactions;
   }
 
   resolve(

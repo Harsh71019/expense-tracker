@@ -50,14 +50,10 @@ export class PendingTransactionService {
   }
 
   /**
-   * Deliberately does not go through IdempotencyPostgresService: the
-   * underlying ledger write (transactions.create) already opens its own
-   * top-level transaction and already has its own idempotency-key column,
-   * exactly like TransactionController.create bypasses
-   * TransactionMutationService for the same reason. Wrapping this in a
-   * second, outer withTxn/idempotency layer would just open a second,
-   * unrelated Postgres transaction around the ledger write rather than
-   * nesting inside it.
+   * Locks the pending row with FOR UPDATE, posts the ledger transaction via
+   * `transactions.createInTx`, marks the pending row confirmed, and records the
+   * audit entry in a single database transaction so concurrent confirms cannot
+   * double-post and partial failures roll back cleanly.
    */
   async confirm(
     userId: string,
@@ -65,40 +61,39 @@ export class PendingTransactionService {
     input: ConfirmPendingTransaction,
     idempotencyKey: string
   ): Promise<PendingTransaction> {
-    const existing = await this.pending.findById(userId, id);
-    if (existing === null) throw new EntityNotFoundError("Pending transaction");
-    if (existing.status === "confirmed") return existing;
-    if (existing.status !== "pending") throw new PendingTransactionAlreadyResolvedError();
+    return withTxn(this.db, async (tx) => {
+      const existing = await this.pending.findByIdForUpdate(userId, id, tx);
+      if (existing === null) throw new EntityNotFoundError("Pending transaction");
+      if (existing.status === "confirmed") return existing;
+      if (existing.status !== "pending") throw new PendingTransactionAlreadyResolvedError();
 
-    const created = await this.transactions.create(
-      userId,
-      {
-        accountId: existing.accountId,
-        type: existing.type,
-        amountMinor: input.amountMinor,
-        occurredAt: existing.occurredAt,
-        description: existing.description,
-        tags: []
-      },
-      idempotencyKey,
-      "manual"
-    );
+      const created = await this.transactions.createInTx(
+        userId,
+        {
+          accountId: existing.accountId,
+          type: existing.type,
+          amountMinor: input.amountMinor,
+          occurredAt: existing.occurredAt,
+          description: existing.description,
+          tags: []
+        },
+        "manual",
+        tx,
+        { idempotencyKey }
+      );
 
-    const updated = await withTxn(this.db, (tx) =>
-      this.pending.markConfirmed(userId, id, created.transaction.id, tx)
-    );
-    if (updated === null) {
-      const refreshed = await this.pending.findById(userId, id);
-      if (refreshed === null) throw new EntityNotFoundError("Pending transaction");
-      return refreshed;
-    }
+      const updated = await this.pending.markConfirmed(userId, id, created.id, tx);
+      if (updated === null) {
+        const refreshed = await this.pending.findById(userId, id, tx);
+        if (refreshed === null) throw new EntityNotFoundError("Pending transaction");
+        return refreshed;
+      }
 
-    await withTxn(this.db, (tx) =>
-      this.audit.record(userId, "pending_transaction.confirm", id, tx, {
-        resultingTransactionId: created.transaction.id
-      })
-    );
-    return updated;
+      await this.audit.record(userId, "pending_transaction.confirm", id, tx, {
+        resultingTransactionId: created.id
+      });
+      return updated;
+    });
   }
 
   dismiss(userId: string, id: PendingTransactionId): Promise<PendingTransaction> {
